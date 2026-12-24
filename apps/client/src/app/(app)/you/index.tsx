@@ -8,6 +8,7 @@ import Page from "@/components/Page";
 import { SettingsLink, SettingsSection } from "@/components/Settings";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
+import { downloads } from "@/player/downloads";
 import { session } from "@/session";
 import { setAppearance, useAppearance, useColors, type TAppearance } from "@/theme";
 
@@ -55,6 +56,11 @@ export default function You() {
           })}
         </View>
       </View>
+      {downloads.isSupported && (
+        <SettingsSection title="Listening">
+          <SettingsLink href="/you/downloads" label="Downloads" />
+        </SettingsSection>
+      )}
       <SettingsSection title="Account">
         <SettingsLink href="/you/account" label="Change password" />
         <SettingsLink href="/you/devices" label="Signed-in devices" />

@@ -1,23 +1,25 @@
 import { Directory, File, Paths } from "expo-file-system";
+import { Image } from "expo-image";
 import { Platform } from "react-native";
 
+import { coverSource } from "@/coverSource";
 import type { TTrack } from "@/player/Player";
-import { session } from "@/session";
 
 /** The lock screen can't send our token, so native apps give it a file instead. */
 export async function getLockScreenCover(track: TTrack) {
   if (!track.artworkUrl) return undefined;
-  const { serverURL, token } = session.get();
-  const url = `${serverURL}/api/v1/episodes/${track.id}/cover?size=large`;
-  if (Platform.OS === "web") return url;
+  const { cacheKey, headers, uri } = coverSource(`/episodes/${track.id}/cover`, track.artworkUrl, "large");
+  if (Platform.OS === "web") return uri;
 
   try {
+    // Downloaded episodes already have it, which also works without a connection.
+    const cached = await Image.getCachePathAsync(cacheKey);
+    if (cached) return new File(`file://${cached}`).uri;
+
     const folder = new Directory(Paths.cache, "lock-screen");
     if (folder.exists) folder.delete(); // Only the latest one is needed.
     folder.create();
-    const file = await File.downloadFileAsync(url, new File(folder, `${track.id}.jpg`), {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    });
+    const file = await File.downloadFileAsync(uri, new File(folder, `${track.id}.jpg`), { headers });
     return file.uri;
   } catch {
     return undefined; // Playing matters more than the cover.

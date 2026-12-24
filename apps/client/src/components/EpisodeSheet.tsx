@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 
 import Sheet, { SheetItem } from "@/components/Sheet";
+import { downloads } from "@/player/downloads";
 import { playback } from "@/player/playback";
 import type { TTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
@@ -15,6 +16,7 @@ interface TProps {
 export default function EpisodeSheet({ onClose, showLinks = false, track }: TProps) {
   const router = useRouter();
   const isCurrent = playback.use((state) => state.track?.id === track.id);
+  const download = downloads.use(({ items }) => items.find((item) => item.track.id === track.id)?.state);
   const played = progress.use((state) => state.episodes[track.id]?.played ?? false);
   const index = queue.use(({ tracks }) => tracks.findIndex(({ id }) => id === track.id));
   const isLast = queue.use(({ tracks }) => index >= 0 && index === tracks.length - 1);
@@ -47,6 +49,20 @@ export default function EpisodeSheet({ onClose, showLinks = false, track }: TPro
         label={played ? "Mark as unplayed" : "Mark as played"}
         onPress={choose(() => playback.setPlayed(track.id, !played))}
       />
+      {downloads.isSupported && (!download || download === "failed") && (
+        <SheetItem
+          icon="download"
+          label={download ? "Try downloading again" : "Download"}
+          onPress={choose(() => downloads.start(track))}
+        />
+      )}
+      {download && (
+        <SheetItem
+          icon={download === "done" ? "delete-outline" : "close"}
+          label={download === "done" || download === "failed" ? "Remove download" : "Cancel download"}
+          onPress={choose(() => downloads.remove(track.id))}
+        />
+      )}
       {showLinks && (
         <>
           <SheetItem

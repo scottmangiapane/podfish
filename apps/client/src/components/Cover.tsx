@@ -3,28 +3,28 @@ import { useState } from "react";
 import { View, type DimensionValue } from "react-native";
 
 import Text from "@/components/Text";
+import { coverSource } from "@/coverSource";
 import { session } from "@/session";
 import { useColors } from "@/theme";
 
 interface TProps {
   large?: boolean;
-  path: string; // of the copy on our server
+  path: string;
   radius?: number;
   size?: DimensionValue;
   title: string;
-  url: string; // of the original, which only tells us when the cover changes
+  url: string;
 }
 
 export default function Cover({ large = false, path, radius = 10, size = "100%", title, url }: TProps) {
   const colors = useColors();
-  const { serverURL, token } = session.use((state) => state);
-  const [failedURL, setFailedURL] = useState<string | null>(null);
-  const showImage = url !== "" && url !== failedURL;
-  const small = {
-    cacheKey: `small:${url}`,
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    uri: `${serverURL}/api/v1${path}`,
-  };
+  session.use((state) => state); // The sources below depend on it.
+  const [failed, setFailed] = useState<{ large: boolean; url: string } | null>(null);
+  const failure = failed?.url === url ? failed : null;
+  // Without a connection, sometimes only the small one is still in the cache.
+  const showLarge = large && !failure;
+  const showImage = url !== "" && (!failure || (large && failure.large));
+  const small = coverSource(path, url, "small");
   return (
     <View
       style={{
@@ -40,11 +40,11 @@ export default function Cover({ large = false, path, radius = 10, size = "100%",
       {showImage ? (
         <Image
           accessibilityLabel={`${title} cover`}
-          onError={() => setFailedURL(url)}
-          placeholder={large ? small : undefined}
+          onError={() => setFailed({ large: showLarge, url })}
+          placeholder={showLarge ? small : undefined}
           placeholderContentFit="cover"
           recyclingKey={url}
-          source={large ? { ...small, cacheKey: `large:${url}`, uri: `${small.uri}?size=large` } : small}
+          source={showLarge ? coverSource(path, url, "large") : small}
           style={{ height: "100%", width: "100%" }}
           transition={150}
         />

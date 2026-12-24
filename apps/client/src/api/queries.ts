@@ -1,9 +1,11 @@
-import { QueryClient, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { focusManager, QueryClient, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
+import { AppState, Platform } from "react-native";
 
 import { ApiError, request } from "@/api/request";
 import type { TDevice, TEpisode, TEpisodeDetails, TImportResult, TInvite, TPodcast, TUser } from "@/api/types";
+import { downloads } from "@/player/downloads";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
 
@@ -18,6 +20,11 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// Browsers already reload old or failed pages when someone comes back to them.
+if (Platform.OS !== "web") {
+  AppState.addEventListener("change", (state) => focusManager.setFocused(state === "active"));
+}
 
 export function useSubscriptions() {
   return useQuery({
@@ -54,10 +61,15 @@ export function useEpisodes(podcast: TPodcast | undefined) {
 }
 
 export function useEpisode(id: string) {
-  return useQuery({
+  const saved = downloads.use(({ items }) => items.find(({ track }) => track.id === id)?.episode);
+  // Finishing an episode removes its download, but someone may still be reading.
+  const [opened, setOpened] = useState(saved);
+  if (saved && saved !== opened) setOpened(saved);
+  const { data = saved ?? (opened?.episode_id === id ? opened : undefined), error } = useQuery({
     queryKey: ["episodes", "details", id],
     queryFn: () => request<TEpisodeDetails>(`/episodes/${id}`),
   });
+  return { data, error };
 }
 
 export function useNewEpisodes() {

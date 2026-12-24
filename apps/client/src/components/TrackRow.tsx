@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import CoverRow from "@/components/CoverRow";
+import DownloadMark from "@/components/DownloadMark";
 import EpisodeSheet from "@/components/EpisodeSheet";
 import PlayEpisodeButton from "@/components/PlayEpisodeButton";
 import { formatDuration } from "@/format";
@@ -24,6 +25,7 @@ export default function TrackRow({ children, showProgress = false, track }: TPro
         artworkUrl={track.artworkUrl}
         coverPath={`/episodes/${track.id}/cover`}
         label={`Options for ${track.title}`}
+        mark={<DownloadMark episodeId={track.id} />}
         onPress={() => setOpen(true)}
         podcastTitle={track.podcastTitle}
         progress={showProgress && track.duration > 0 ? position / track.duration : undefined}

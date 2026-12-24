@@ -10,6 +10,7 @@ import Message from "@/components/Message";
 import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/PodcastTile";
 import Text from "@/components/Text";
+import { downloads } from "@/player/downloads";
 import { filterPodcasts } from "@/podcasts";
 import { useColors, useIsWide } from "@/theme";
 
@@ -18,6 +19,7 @@ export default function Podcasts() {
   const isWide = useIsWide();
   const router = useRouter();
   const { data: podcasts, error, isRefetching, refetch } = useSubscriptions();
+  const hasDownloads = downloads.use(({ items }) => items.length > 0);
   const [width, setWidth] = useState(0);
   const [search, setSearch] = useState<string | null>(null);
 
@@ -55,6 +57,9 @@ export default function Podcasts() {
       {!podcasts && error && (
         <View style={{ alignItems: "flex-start", gap: 16, padding }}>
           <Message error={error} />
+          {hasDownloads && (
+            <Button icon="download-done" label="Go to your downloads" onPress={() => router.push("/you/downloads")} />
+          )}
           <Button label="Try again" onPress={() => void refetch()} variant="secondary" />
         </View>
       )}

@@ -3,7 +3,7 @@
 A free, self-hostable podcast app for Android and web.
 
 - `apps/api`: Go server for accounts, subscriptions, and episodes. It also serves the web app.
-- `apps/client`: Expo app for Android and web
+- `apps/client`: Expo app for Android and web. Episodes can be downloaded on Android.
 
 ## Run it
 

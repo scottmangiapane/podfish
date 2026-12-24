@@ -6,6 +6,7 @@ import { useEpisode } from "@/api/queries";
 import type { TEpisodeDetails } from "@/api/types";
 import Button from "@/components/Button";
 import Cover from "@/components/Cover";
+import DownloadMark from "@/components/DownloadMark";
 import EpisodeMenu from "@/components/EpisodeMenu";
 import FormattedText from "@/components/FormattedText";
 import IconButton from "@/components/IconButton";
@@ -86,6 +87,7 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
           onPress={() => isCurrent ? playback.toggle() : playback.playTrack(track)}
         />
         <EpisodeMenu track={track} />
+        <DownloadMark episodeId={track.id} />
       </View>
       {plainText(episode.description) === ""
         ? <Text color="dim">{"This episode doesn't have show notes."}</Text>

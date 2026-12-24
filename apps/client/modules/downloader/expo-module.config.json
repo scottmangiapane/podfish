@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["com.podcastapp.downloader.DownloaderModule"]
+  }
+}

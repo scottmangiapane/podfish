@@ -1,6 +1,7 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from "expo-audio";
 import { Platform } from "react-native";
 
+import { downloads } from "@/player/downloads";
 import { getLockScreenCover } from "@/player/lockScreenCover";
 import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type TPlayer, type TPlayerStatus, type TTrack } from "@/player/Player";
 
@@ -51,7 +52,7 @@ export function createExpoAudioPlayer(): TPlayer {
       current = track;
       pending = { startAt };
       rate = newRate;
-      audio.replace({ uri: track.audioUrl });
+      audio.replace({ uri: downloads.open(track.id) ?? track.audioUrl });
       const metadata = { title: track.title, artist: track.podcastTitle };
       // Android stops background audio after a few minutes unless this is active.
       audio.setActiveForLockScreen(
@@ -74,6 +75,7 @@ export function createExpoAudioPlayer(): TPlayer {
       audio.pause();
       audio.clearLockScreenControls();
       audio.replace(null);
+      downloads.open(undefined);
     },
     play: () => audio.play(),
     pause: () => audio.pause(),

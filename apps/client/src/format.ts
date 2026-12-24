@@ -37,3 +37,9 @@ export function formatDay(iso: string) {
   const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
   return date >= weekAgo && date < now ? date.toLocaleDateString(undefined, { weekday: "long" }) : label;
 }
+
+/** 850 KB, 48 MB, or 1.2 GB */
+export function formatBytes(bytes: number) {
+  if (bytes < 1e6) return `${Math.round(bytes / 1e3)} KB`;
+  return bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1)} GB`;
+}

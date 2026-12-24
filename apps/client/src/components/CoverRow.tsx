@@ -12,6 +12,7 @@ interface TProps {
   children: ReactNode;
   coverPath: string;
   label: string;
+  mark?: ReactNode; // Goes before the subtitle.
   onPress: () => void;
   podcastTitle: string;
   progress?: number; // from 0 to 1
@@ -20,7 +21,7 @@ interface TProps {
 }
 
 /** An episode from any podcast. The children go at the end of the row. */
-export default function CoverRow({ artworkUrl, children, coverPath, label, onPress, podcastTitle, progress, subtitle, title }: TProps) {
+export default function CoverRow({ artworkUrl, children, coverPath, label, mark, onPress, podcastTitle, progress, subtitle, title }: TProps) {
   const colors = useColors();
   return (
     <View style={{ alignItems: "center", flexDirection: "row", gap: 14, height: COVER_ROW_HEIGHT }}>
@@ -32,7 +33,10 @@ export default function CoverRow({ artworkUrl, children, coverPath, label, onPre
       >
         <Cover path={coverPath} radius={8} size={54} title={podcastTitle} url={artworkUrl} />
         <View style={{ flex: 1 }}>
-          <Text color="dim" numberOfLines={1} size={13}>{subtitle}</Text>
+          <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
+            {mark}
+            <Text color="dim" numberOfLines={1} size={13} style={{ flexShrink: 1 }}>{subtitle}</Text>
+          </View>
           <Text numberOfLines={progress === undefined ? 2 : 1} size={16} style={{ lineHeight: 20 }} weight="semibold">{title}</Text>
           {progress !== undefined && (
             <View style={{ backgroundColor: colors.line, borderRadius: 2, height: 3, marginTop: 6, overflow: "hidden" }}>

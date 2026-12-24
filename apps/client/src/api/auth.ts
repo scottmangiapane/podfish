@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import { queryClient } from "@/api/queries";
 import { request } from "@/api/request";
 import type { TUser } from "@/api/types";
+import { downloads } from "@/player/downloads";
 import { playback } from "@/player/playback";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
@@ -42,6 +43,7 @@ export async function signOut(force: boolean) {
     await syncAll();
     await request("/auth/sign-out", { method: "POST" });
   }
+  downloads.forget();
   progress.forget();
   queue.forget();
   session.clear();

@@ -38,6 +38,7 @@ load();
 session.subscribe(load);
 
 export const progress = {
+  subscribe: store.subscribe,
   use: store.use,
 
   get(episodeId: string): TProgress {

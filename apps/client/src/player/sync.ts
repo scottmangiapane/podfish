@@ -1,5 +1,6 @@
 import { AppState } from "react-native";
 
+import { downloads } from "@/player/downloads";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
 
@@ -12,7 +13,11 @@ export async function syncAll() {
 /** Keeps this device up to date while the app is open. */
 export function startSyncing() {
   void syncAll();
-  const subscription = AppState.addEventListener("change", () => void syncAll());
+  downloads.sync();
+  const subscription = AppState.addEventListener("change", () => {
+    void syncAll();
+    downloads.sync();
+  });
   const timer = setInterval(() => {
     if (AppState.currentState === "active") void syncAll();
   }, REFRESH_MS);
