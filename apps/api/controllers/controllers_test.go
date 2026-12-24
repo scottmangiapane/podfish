@@ -1,14 +1,10 @@
 package controllers
 
 import (
-	"bufio"
 	"encoding/json"
 	"fmt"
-	"net"
 	"net/http"
 	"net/http/httptest"
-	"regexp"
-	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -91,7 +87,7 @@ func (a *app) signUp(kind, username string) string {
 
 func (a *app) signIn(username, password string, want int) string {
 	a.Helper()
-	_, data := a.request("POST", "/auth/sign-in", "", gin.H{"login": username, "password": password, "use_token": true}, want)
+	_, data := a.request("POST", "/auth/sign-in", "", gin.H{"username": username, "password": password, "use_token": true}, want)
 	token, _ := data["token"].(string)
 	return token
 }
@@ -166,7 +162,7 @@ func TestSessions(t *testing.T) {
 	a.signIn("scott", "wrong password", 401)
 	a.signIn("nobody", password, 401)
 
-	res, data := a.request("POST", "/auth/sign-in", "", gin.H{"login": "SCOTT", "password": password}, 200)
+	res, data := a.request("POST", "/auth/sign-in", "", gin.H{"username": "SCOTT", "password": password}, 200)
 	cookie := res.Result().Cookies()[0]
 	if !cookie.HttpOnly || !cookie.Secure || cookie.SameSite != http.SameSiteLaxMode || data["token"] != nil {
 		t.Errorf("unexpected cookie: %v", cookie)
@@ -214,33 +210,6 @@ func TestAdminPasswordReset(t *testing.T) {
 	a.request("GET", "/users/me", admin, nil, 200)
 	a.signIn("friend", password, 401)
 	a.signIn("friend", "new password", 200)
-	a.request("POST", "/auth/reset-password", "", gin.H{"login": "friend"}, 501)
-}
-
-func TestEmailPasswordReset(t *testing.T) {
-	host, port, messages := smtpServer(t)
-	a := newApp(t, func(cfg *config.Config) {
-		cfg.SMTP = config.SMTP{Host: host, Port: port, From: "Podcasts <pods@example.com>"}
-	})
-	token := a.signUp(models.LinkInvite, "scott")
-	a.request("PUT", "/users/me/email", token, gin.H{"email": "me@example.com", "current_password": "wrong"}, 403)
-	a.request("PUT", "/users/me/email", token, gin.H{"email": "a@b.c\r\nBcc: x@y.z", "current_password": password}, 422)
-	a.request("PUT", "/users/me/email", token, gin.H{"email": "Me@Example.com", "current_password": password}, 200)
-
-	a.request("POST", "/auth/reset-password", "", gin.H{"login": "nobody"}, 204)
-	a.request("POST", "/auth/reset-password", "", gin.H{"login": "me@example.com"}, 204)
-	var message string
-	select {
-	case message = <-messages:
-	case <-time.After(5 * time.Second):
-		t.Fatal("no email was sent")
-	}
-	match := regexp.MustCompile(`https://pods\.example\.com/reset-password#token=(\S+)`).FindStringSubmatch(message)
-	if match == nil || !strings.Contains(message, "To: <me@example.com>") {
-		t.Fatalf("unexpected email: %s", message)
-	}
-	a.request("POST", "/auth/reset-password/confirm", "", gin.H{"token": match[1], "password": "new password"}, 204)
-	a.signIn("me@example.com", "new password", 200)
 }
 
 func TestChangePasswordKeepsThisDevice(t *testing.T) {
@@ -348,46 +317,6 @@ func TestImport(t *testing.T) {
 	a.request("POST", "/subscriptions/import", "", opml, 401)
 }
 
-// smtpServer accepts any email and passes on what it was sent.
-func smtpServer(t *testing.T) (string, int, <-chan string) {
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { listener.Close() })
-	messages := make(chan string, 10)
-	go func() {
-		for {
-			conn, err := listener.Accept()
-			if err != nil {
-				return
-			}
-			fmt.Fprint(conn, "220 test\r\n")
-			scanner := bufio.NewScanner(conn)
-			for scanner.Scan() {
-				switch line := scanner.Text(); {
-				case line == "DATA":
-					fmt.Fprint(conn, "354 go\r\n")
-					var message strings.Builder
-					for scanner.Scan() && scanner.Text() != "." {
-						message.WriteString(scanner.Text() + "\n")
-					}
-					messages <- message.String()
-					fmt.Fprint(conn, "250 ok\r\n")
-				case line == "QUIT":
-					fmt.Fprint(conn, "221 bye\r\n")
-					conn.Close()
-				default:
-					fmt.Fprint(conn, "250 ok\r\n")
-				}
-			}
-		}
-	}()
-	host, port, _ := net.SplitHostPort(listener.Addr().String())
-	number, _ := strconv.Atoi(port)
-	return host, number, messages
-}
-
 func TestCancelInvite(t *testing.T) {
 	a := newApp(t, nil)
 	admin := a.signUp(models.LinkSetup, "admin")
@@ -441,17 +370,4 @@ func TestRemoveUser(t *testing.T) {
 		t.Fatal("their subscriptions are still there")
 	}
 	a.signUp(models.LinkInvite, "friend") // The name is free again
-}
-
-func TestChangingEmailCancelsResetLinks(t *testing.T) {
-	a := newApp(t, nil)
-	token := a.signUp(models.LinkInvite, "scott")
-	_, me := a.request("GET", "/users/me", token, nil, 200)
-	userID := me["user_id"].(string)
-	url, err := security.CreateLink(a.db, a.cfg.PublicURL, models.LinkReset, &userID, time.Hour)
-	if err != nil {
-		t.Fatal(err)
-	}
-	a.request("PUT", "/users/me/email", token, gin.H{"email": "new@example.com", "current_password": password}, 200)
-	a.request("POST", "/auth/reset-password/confirm", "", gin.H{"token": tokenFrom(url), "password": "new password"}, 403)
 }

@@ -52,7 +52,7 @@ export default function You() {
         </View>
       </View>
       <SettingsSection title="Account">
-        <SettingsLink href="/you/account" label="Password and email" />
+        <SettingsLink href="/you/account" label="Change password" />
         <SettingsLink href="/you/devices" label="Signed-in devices" />
         <SettingsLink href="/add" label="Import podcasts" />
       </SettingsSection>

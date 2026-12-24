@@ -30,51 +30,6 @@ func (ctl *Controller) GetMe(c *gin.Context) {
 	c.JSON(http.StatusOK, middleware.GetSession(c).User)
 }
 
-type emailRequest struct {
-	CurrentPassword string `json:"current_password" binding:"required,max=128"`
-	Email           string `json:"email"` // empty to remove
-}
-
-// @Tags users
-// @Router /users/me/email [put]
-// @Param request body controllers.emailRequest true "Request body"
-// @Success 200 {object} models.User
-func (ctl *Controller) PutMyEmail(c *gin.Context) {
-	var req emailRequest
-	if !bind(c, &req) {
-		return
-	}
-	email, ok := parseEmail(req.Email)
-	if !ok {
-		middleware.Abort(c, http.StatusUnprocessableEntity, "Email is invalid")
-		return
-	}
-	user := middleware.GetSession(c).User
-	// Whoever controls the email can reset the password.
-	if !security.CheckPassword(user.PasswordHash, req.CurrentPassword) {
-		middleware.Abort(c, http.StatusForbidden, "Current password is incorrect")
-		return
-	}
-
-	err := ctl.db.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Model(&user).Update("email", email).Error; err != nil {
-			return err
-		}
-		// Reset links may have been sent to the old email.
-		return tx.Delete(&models.Link{}, "user_id = ?", user.UserID).Error
-	})
-	if errors.Is(err, gorm.ErrDuplicatedKey) {
-		middleware.Abort(c, http.StatusConflict, "That email is already in use")
-		return
-	}
-	if err != nil {
-		middleware.AbortInternal(c, "change email", err)
-		return
-	}
-	user.Email = email
-	c.JSON(http.StatusOK, user)
-}
-
 type passwordRequest struct {
 	CurrentPassword string `json:"current_password" binding:"required,max=128"`
 	NewPassword     string `json:"new_password" binding:"required,min=8,max=128"`

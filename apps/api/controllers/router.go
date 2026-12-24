@@ -45,9 +45,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 	requireAuth := middleware.RequireAuth(db, cfg.UsesTLS())
 
 	// Auth
-	v1.GET("/auth/options", ctl.GetAuthOptions)
 	limited := v1.Group("/auth", middleware.RateLimit(20, 5*time.Minute))
-	limited.POST("/reset-password", ctl.PostResetPassword)
 	limited.POST("/reset-password/confirm", ctl.PostResetPasswordConfirm)
 	limited.POST("/sign-in", ctl.PostSignIn)
 	limited.POST("/sign-up", ctl.PostSignUp)
@@ -82,7 +80,6 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 	// Users
 	authorized.GET("/users/me", ctl.GetMe)
 	passwordLimit := middleware.RateLimit(20, 5*time.Minute)
-	authorized.PUT("/users/me/email", passwordLimit, ctl.PutMyEmail)
 	authorized.PUT("/users/me/password", passwordLimit, ctl.PutMyPassword)
 
 	// Admin

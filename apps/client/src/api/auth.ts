@@ -16,9 +16,9 @@ interface TSessionResponse {
 
 const isWeb = Platform.OS === "web";
 
-export async function signIn(login: string, password: string, rememberMe: boolean, serverURL?: string) {
+export async function signIn(username: string, password: string, rememberMe: boolean, serverURL?: string) {
   const res = await request<TSessionResponse>("/auth/sign-in", {
-    body: { login, password, ...sessionOptions(rememberMe) },
+    body: { username, password, ...sessionOptions(rememberMe) },
     method: "POST",
     serverURL,
   });
@@ -26,9 +26,9 @@ export async function signIn(login: string, password: string, rememberMe: boolea
   session.start(res.user, res.token);
 }
 
-export async function signUp(token: string, username: string, email: string, password: string) {
+export async function signUp(token: string, username: string, password: string) {
   const res = await request<TSessionResponse>("/auth/sign-up", {
-    body: { token, username, email, password, ...sessionOptions(true) },
+    body: { token, username, password, ...sessionOptions(true) },
     method: "POST",
   });
   playback.unload(); // Someone else may have been signed in.
@@ -48,10 +48,6 @@ export async function signOut() {
 export function reset() {
   playback.unload();
   queryClient.clear();
-}
-
-export function checkCurrentPassword(password: string) {
-  if (!password) throw new Error("Enter your current password");
 }
 
 export function checkNewPassword(password: string) {

@@ -48,6 +48,20 @@ func Open(path string) (*gorm.DB, error) {
 func Now() time.Time { return time.Now().UTC().Truncate(time.Microsecond) }
 
 func migrate(db *gorm.DB) error {
+	return db.Connection(func(conn *gorm.DB) error {
+		// Otherwise, replacing a table would also delete the rows that refer to it.
+		// This has no effect inside of a transaction, so it has to come first.
+		if err := conn.Exec("PRAGMA foreign_keys = OFF").Error; err != nil {
+			return err
+		}
+		if err := runMigrations(conn); err != nil {
+			return err
+		}
+		return conn.Exec("PRAGMA foreign_keys = ON").Error
+	})
+}
+
+func runMigrations(db *gorm.DB) error {
 	files, err := fs.Glob(migrations, "migrations/*.sql")
 	if err != nil {
 		return err

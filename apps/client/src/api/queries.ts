@@ -149,14 +149,6 @@ export function useCancelInvite() {
   });
 }
 
-export function useAuthOptions(enabled: boolean) {
-  return useQuery({
-    enabled,
-    queryKey: ["auth-options"],
-    queryFn: () => request<{ email_reset_enabled: boolean }>("/auth/options"),
-  });
-}
-
 function refreshSubscriptions() {
   return queryClient.invalidateQueries({ exact: true, queryKey: ["subscriptions"] });
 }

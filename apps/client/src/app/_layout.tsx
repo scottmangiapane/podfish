@@ -46,7 +46,6 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Protected guard={userId === undefined}>
           <Stack.Screen name="sign-in" />
-          <Stack.Screen name="forgot-password" />
         </Stack.Protected>
         <Stack.Screen name="sign-up" />
         <Stack.Screen name="reset-password" />

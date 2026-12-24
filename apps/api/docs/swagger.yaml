@@ -1,21 +1,5 @@
 basePath: /api/v1
 definitions:
-  controllers.authOptions:
-    properties:
-      email_reset_enabled:
-        type: boolean
-    type: object
-  controllers.emailRequest:
-    properties:
-      current_password:
-        maxLength: 128
-        type: string
-      email:
-        description: empty to remove
-        type: string
-    required:
-    - current_password
-    type: object
   controllers.importResponse:
     properties:
       added:
@@ -164,14 +148,6 @@ definitions:
     - password
     - token
     type: object
-  controllers.resetPasswordRequest:
-    properties:
-      login:
-        maxLength: 254
-        type: string
-    required:
-    - login
-    type: object
   controllers.sessionResponse:
     properties:
       token:
@@ -184,10 +160,6 @@ definitions:
       device_name:
         maxLength: 100
         type: string
-      login:
-        description: username or email
-        maxLength: 254
-        type: string
       password:
         maxLength: 128
         type: string
@@ -196,16 +168,16 @@ definitions:
       use_token:
         description: Native apps set this to get a token back instead of a cookie.
         type: boolean
+      username:
+        type: string
     required:
-    - login
     - password
+    - username
     type: object
   controllers.signUpRequest:
     properties:
       device_name:
         maxLength: 100
-        type: string
-      email:
         type: string
       password:
         maxLength: 128
@@ -307,8 +279,6 @@ definitions:
     properties:
       created_at:
         type: string
-      email:
-        type: string
       is_admin:
         type: boolean
       user_id:
@@ -321,32 +291,6 @@ info:
   title: Podcast API
   version: "1"
 paths:
-  /auth/options:
-    get:
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/controllers.authOptions'
-      tags:
-      - auth
-  /auth/reset-password:
-    post:
-      description: Succeeds even if there's no such account, so it can't be used to
-        find out who has one.
-      parameters:
-      - description: Request body
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/controllers.resetPasswordRequest'
-      responses:
-        "204":
-          description: No Content
-      summary: Email a password reset link
-      tags:
-      - auth
   /auth/reset-password/confirm:
     post:
       parameters:
@@ -703,22 +647,6 @@ paths:
       - admin
   /users/me:
     get:
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.User'
-      tags:
-      - users
-  /users/me/email:
-    put:
-      parameters:
-      - description: Request body
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/controllers.emailRequest'
       responses:
         "200":
           description: OK

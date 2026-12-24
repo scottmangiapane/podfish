@@ -1,7 +1,6 @@
 export interface TUser {
   user_id: string;
   username: string;
-  email: string | null;
   is_admin: boolean;
   created_at: string;
 }

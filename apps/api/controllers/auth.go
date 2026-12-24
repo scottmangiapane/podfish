@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"errors"
-	"log"
 	"net/http"
 	"regexp"
 	"strings"
@@ -13,7 +12,6 @@ import (
 	"gorm.io/gorm"
 
 	"podcastapp/api/database"
-	"podcastapp/api/mail"
 	"podcastapp/api/middleware"
 	"podcastapp/api/models"
 	"podcastapp/api/security"
@@ -22,8 +20,6 @@ import (
 const (
 	longSession  = 90 * 24 * time.Hour
 	shortSession = 12 * time.Hour
-
-	emailResetLifetime = time.Hour
 )
 
 var (
@@ -43,19 +39,8 @@ type sessionResponse struct {
 	User  models.User `json:"user"`
 }
 
-type authOptions struct {
-	EmailResetEnabled bool `json:"email_reset_enabled"`
-}
-
-// @Tags auth
-// @Router /auth/options [get]
-// @Success 200 {object} controllers.authOptions
-func (ctl *Controller) GetAuthOptions(c *gin.Context) {
-	c.JSON(http.StatusOK, authOptions{EmailResetEnabled: ctl.cfg.SMTP.Enabled()})
-}
-
 type signInRequest struct {
-	Login    string `json:"login" binding:"required,max=254"` // username or email
+	Username string `json:"username" binding:"required"`
 	Password string `json:"password" binding:"required,max=128"`
 	sessionRequest
 }
@@ -70,7 +55,8 @@ func (ctl *Controller) PostSignIn(c *gin.Context) {
 		return
 	}
 
-	user, err := findByLogin(ctl.db, req.Login)
+	var user models.User
+	err := ctl.db.First(&user, "username = ?", normalizeUsername(req.Username)).Error
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		middleware.AbortInternal(c, "sign in", err)
 		return
@@ -86,7 +72,6 @@ func (ctl *Controller) PostSignIn(c *gin.Context) {
 type signUpRequest struct {
 	Token    string `json:"token" binding:"required"`
 	Username string `json:"username" binding:"required"`
-	Email    string `json:"email"`
 	Password string `json:"password" binding:"required,min=8,max=128"`
 	sessionRequest
 }
@@ -101,22 +86,15 @@ func (ctl *Controller) PostSignUp(c *gin.Context) {
 	if !bind(c, &req) {
 		return
 	}
-	username := strings.ToLower(strings.TrimSpace(req.Username))
+	username := normalizeUsername(req.Username)
 	if !usernamePattern.MatchString(username) {
 		middleware.Abort(c, http.StatusUnprocessableEntity,
 			"Usernames must be 3 to 32 letters, numbers, dots, dashes, or underscores")
 		return
 	}
-	email, ok := parseEmail(req.Email)
-	if !ok {
-		middleware.Abort(c, http.StatusUnprocessableEntity, "Email is invalid")
-		return
-	}
-
 	user := models.User{
 		UserID:       uuid.NewString(),
 		Username:     username,
-		Email:        email,
 		PasswordHash: security.HashPassword(req.Password),
 		CreatedAt:    database.Now(),
 	}
@@ -141,7 +119,7 @@ func (ctl *Controller) PostSignUp(c *gin.Context) {
 	case errors.Is(err, security.ErrInvalidLink), errors.Is(err, errAlreadySetUp):
 		middleware.Abort(c, http.StatusForbidden, "This link is invalid or has expired")
 	case errors.Is(err, gorm.ErrDuplicatedKey):
-		middleware.Abort(c, http.StatusConflict, "That username or email is already in use")
+		middleware.Abort(c, http.StatusConflict, "That username is already in use")
 	case err != nil:
 		middleware.AbortInternal(c, "create account", err)
 	default:
@@ -159,56 +137,6 @@ func (ctl *Controller) PostSignOut(c *gin.Context) {
 	}
 	middleware.SetSessionCookie(c, "", -time.Second, ctl.cfg.UsesTLS())
 	c.Status(http.StatusNoContent)
-}
-
-type resetPasswordRequest struct {
-	Login string `json:"login" binding:"required,max=254"`
-}
-
-// @Tags auth
-// @Summary Email a password reset link
-// @Description Succeeds even if there's no such account, so it can't be used to find out who has one.
-// @Router /auth/reset-password [post]
-// @Param request body controllers.resetPasswordRequest true "Request body"
-// @Success 204
-func (ctl *Controller) PostResetPassword(c *gin.Context) {
-	var req resetPasswordRequest
-	if !bind(c, &req) {
-		return
-	}
-	if !ctl.cfg.SMTP.Enabled() {
-		middleware.Abort(c, http.StatusNotImplemented, "Email isn't set up. Ask your admin for a reset link.")
-		return
-	}
-	// Runs in the background so the response time doesn't reveal anything.
-	go func() {
-		if err := ctl.emailResetLink(req.Login); err != nil {
-			log.Printf("Failed to email reset link: %v", err)
-		}
-	}()
-	c.Status(http.StatusNoContent)
-}
-
-func (ctl *Controller) emailResetLink(login string) error {
-	var user models.User
-	var link string
-	// In a transaction so that the email can't change before the link exists.
-	err := ctl.db.Transaction(func(tx *gorm.DB) (err error) {
-		if user, err = findByLogin(tx, login); err != nil || user.Email == nil {
-			return err
-		}
-		link, err = security.CreateLink(tx, ctl.cfg.PublicURL, models.LinkReset, &user.UserID, emailResetLifetime)
-		return err
-	})
-	if errors.Is(err, gorm.ErrRecordNotFound) || (err == nil && user.Email == nil) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	return mail.Send(ctl.cfg.SMTP, *user.Email, "Reset your password",
-		"Hi "+user.Username+",\n\nUse this link to choose a new password. It works once and expires in an hour.\n\n"+
-			link+"\n\nIf you didn't ask for this, you can ignore this email.")
 }
 
 type resetPasswordConfirmRequest struct {
@@ -256,13 +184,6 @@ func setPassword(tx *gorm.DB, userID, hash, keepSessionID string) error {
 	return tx.Delete(&models.Link{}, "user_id = ?", userID).Error
 }
 
-func findByLogin(db *gorm.DB, login string) (user models.User, err error) {
-	login = strings.ToLower(strings.TrimSpace(login))
-	// Usernames can't contain "@", so this never matches two people.
-	err = db.First(&user, "username = ? OR email = ?", login, login).Error
-	return
-}
-
 func (ctl *Controller) startSession(c *gin.Context, code int, user models.User, req sessionRequest) {
 	lifetime := shortSession
 	if req.RememberMe || req.UseToken {
@@ -293,3 +214,5 @@ func (ctl *Controller) startSession(c *gin.Context, code int, user models.User, 
 	}
 	c.JSON(code, res)
 }
+
+func normalizeUsername(input string) string { return strings.ToLower(strings.TrimSpace(input)) }

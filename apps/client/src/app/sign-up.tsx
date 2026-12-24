@@ -15,13 +15,12 @@ export default function SignUp() {
   const token = useLinkToken();
   const router = useRouter();
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const mutation = useMutation({
     mutationFn: async () => {
       if (!username.trim()) throw new Error("Choose a username");
       checkNewPassword(password);
-      await signUp(token, username, email, password);
+      await signUp(token, username, password);
     },
     onSuccess: () => router.replace("/"),
   });
@@ -37,14 +36,6 @@ export default function SignUp() {
   return (
     <AuthPage title="Create your account">
       <Field autoComplete="username" label="Username" onChangeText={setUsername} value={username} />
-      <Field
-        autoComplete="email"
-        hint="Optional. Lets you reset your password by email, if your server supports it."
-        inputMode="email"
-        label="Email"
-        onChangeText={setEmail}
-        value={email}
-      />
       <Field
         autoComplete="new-password"
         hint="At least 8 characters"

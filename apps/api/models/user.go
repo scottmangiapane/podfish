@@ -5,7 +5,6 @@ import "time"
 type User struct {
 	UserID       string    `json:"user_id" gorm:"primaryKey"`
 	Username     string    `json:"username"`
-	Email        *string   `json:"email"`
 	PasswordHash string    `json:"-"`
 	IsAdmin      bool      `json:"is_admin"`
 	CreatedAt    time.Time `json:"created_at"`
