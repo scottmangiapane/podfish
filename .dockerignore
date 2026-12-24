@@ -1,0 +1,10 @@
+**/.DS_Store
+**/.env
+**/.env.*
+**/.expo
+**/data
+**/dist
+**/node_modules
+.git
+apps/client/android
+apps/client/ios

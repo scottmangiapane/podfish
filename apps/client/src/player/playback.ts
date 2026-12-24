@@ -1,120 +1,130 @@
-import 'expo-sqlite/localStorage/install';
-import { createExpoAudioPlayer } from './expoAudioPlayer';
-import type { Track } from './Player';
+import { createExpoAudioPlayer } from "@/player/expoAudioPlayer";
+import type { TTrack } from "@/player/Player";
+import { read, remove, write } from "@/storage";
+import { createStore } from "@/store";
 
 // Playback state lives here and in storage, never in React state, so that a car
 // interface or a restarted app can resume without the UI having been open.
 
 // expo-audio's documented maximum on Android is 2x.
 export const RATES = [1, 1.25, 1.5, 1.75, 2] as const;
+export const SLEEP_MINUTES = [15, 30, 45, 60] as const;
 
-export interface PlaybackState {
-  track: Track | null;
+interface TPlayback {
+  track: TTrack | null;
   position: number;
   duration: number;
   playing: boolean;
   loading: boolean;
   rate: number;
+  sleepAt: number | null;
 }
 
 const SAVE_INTERVAL_MS = 5000;
 const player = createExpoAudioPlayer();
-const listeners = new Set<() => void>();
 
-const track = read<Track | null>('playback.track', null);
+const savedTrack = read<TTrack | null>("playback.track", null);
 let loaded = false;
 let lastSave = 0;
-let state: PlaybackState = {
-  track,
-  position: track ? savedPosition(track) : 0,
-  duration: 0,
+const store = createStore<TPlayback>({
+  track: savedTrack,
+  position: savedTrack ? savedPosition(savedTrack.id) : 0,
+  duration: savedTrack?.duration ?? 0,
   playing: false,
   loading: false,
-  rate: read('playback.rate', 1),
-};
+  rate: read("playback.rate", 1),
+  sleepAt: null,
+});
 
 player.subscribe((status) => {
-  const stopped = state.playing && !status.playing;
-  update({
+  const { duration, playing, sleepAt, track } = store.get();
+  // Ads can make the audio longer than the feed says, so remember the real length.
+  if (track && status.duration && Math.abs(status.duration - track.duration) >= 1) {
+    const updated = { ...track, duration: status.duration };
+    write("playback.track", updated);
+    store.set({ track: updated });
+  }
+  const stopped = playing && !status.playing;
+  store.set({
     position: status.position,
-    duration: status.duration,
+    duration: status.duration || duration,
     playing: status.playing,
     loading: status.loading,
   });
   if (status.finished) savePosition(0);
   else if (stopped || (status.playing && Date.now() - lastSave > SAVE_INTERVAL_MS)) savePosition(status.position);
+
+  // Checked here because timers aren't reliable while the screen is off.
+  if (sleepAt !== null && Date.now() >= sleepAt) {
+    store.set({ sleepAt: null });
+    // If it ran out while paused, pressing play shouldn't pause again.
+    if (playing) player.pause();
+  }
 });
 
 export const playback = {
-  getState: () => state,
-  subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => void listeners.delete(listener);
-  },
+  get: store.get,
+  use: store.use,
+  savedPosition,
 
-  playTrack(next: Track) {
-    if (loaded && state.track && key(state.track) === key(next)) return player.play();
-    if (loaded) savePosition(state.position);
-    const position = savedPosition(next);
-    write('playback.track', next);
-    update({ track: next, position, duration: 0, loading: true });
+  playTrack(track: TTrack) {
+    const current = store.get();
+    if (loaded && current.track?.id === track.id) return player.play();
+    if (loaded) savePosition(current.position);
+    const position = savedPosition(track.id);
+    write("playback.track", track);
+    store.set({ track, position, duration: track.duration, loading: true });
     loaded = true;
-    player.load(next, position, state.rate);
+    player.load(track, position, current.rate);
     player.play();
   },
 
   toggle() {
-    if (!state.track) return;
-    if (!loaded) return playback.playTrack(state.track); // Restored after a restart.
-    if (state.playing) player.pause();
+    const { playing, track } = store.get();
+    if (!track) return;
+    if (!loaded) return playback.playTrack(track); // Restored after a restart.
+    if (playing) player.pause();
     else player.play();
   },
 
   skip(seconds: number) {
-    if (!loaded) return;
-    const end = state.duration || Infinity;
-    const position = Math.min(Math.max(state.position + seconds, 0), end);
-    update({ position });
-    player.seekTo(position);
+    playback.seekTo(store.get().position + seconds);
+  },
+
+  seekTo(seconds: number) {
+    if (!store.get().track) return;
+    const position = Math.min(Math.max(seconds, 0), store.get().duration || Infinity);
+    store.set({ position });
+    if (loaded) player.seekTo(position);
     savePosition(position);
   },
 
   setRate(rate: number) {
-    write('playback.rate', rate);
-    update({ rate });
+    write("playback.rate", rate);
+    store.set({ rate });
     player.setRate(rate);
+  },
+
+  setSleepTimer(minutes: number | null) {
+    store.set({ sleepAt: minutes === null ? null : Date.now() + minutes * 60_000 });
+  },
+
+  unload() {
+    if (loaded) savePosition(store.get().position);
+    loaded = false;
+    player.unload();
+    remove("playback.track");
+    store.set({ track: null, position: 0, duration: 0, playing: false, loading: false, sleepAt: null });
   },
 };
 
-function update(patch: Partial<PlaybackState>) {
-  state = { ...state, ...patch };
-  listeners.forEach((listener) => listener());
-}
-
-// Episode ids are only unique within a feed, so the audio URL is part of the key.
-function key(track: Track) {
-  return `position:${track.id}:${track.audioUrl}`;
-}
-
-function savedPosition(track: Track) {
-  return read(key(track), 0);
+function savedPosition(trackId: string) {
+  return read(`position:${trackId}`, 0);
 }
 
 function savePosition(position: number) {
-  if (!state.track) return;
+  const { track } = store.get();
+  if (!track) return;
   lastSave = Date.now();
-  write(key(state.track), position);
-}
-
-function read<T>(name: string, fallback: T): T {
-  try {
-    const value = globalThis.localStorage.getItem(name);
-    return value === null ? fallback : (JSON.parse(value) as T);
-  } catch {
-    return fallback;
-  }
-}
-
-function write(name: string, value: unknown) {
-  globalThis.localStorage.setItem(name, JSON.stringify(value));
+  write(`position:${track.id}`, position);
 }

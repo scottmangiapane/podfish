@@ -3,9 +3,9 @@
     "name": "Podcast App",
     "slug": "podcast-app",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
@@ -20,7 +20,8 @@
       "package": "com.podcastapp.client"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single"
     },
     "plugins": [
       [
@@ -31,7 +32,28 @@
           "enableBackgroundPlayback": true
         }
       ],
-      "expo-sqlite"
-    ]
+      "expo-sqlite",
+      "expo-router",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "expo-image",
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "scheme": "podcastapp",
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

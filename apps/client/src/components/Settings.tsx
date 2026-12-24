@@ -1,0 +1,59 @@
+import { Link, type Href } from "expo-router";
+import { Children, type ReactNode } from "react";
+import { Pressable, View } from "react-native";
+
+import Icon from "@/components/Icon";
+import Text from "@/components/Text";
+import { useColors } from "@/theme";
+
+interface TSectionProps {
+  children: ReactNode;
+  title: string;
+}
+
+export function SettingsSection({ children, title }: TSectionProps) {
+  const colors = useColors();
+  return (
+    <View style={{ gap: 8 }}>
+      <Text color="dim" role="heading" weight="semibold">{title}</Text>
+      <View style={{ backgroundColor: colors.card, borderRadius: 14 }}>
+        {Children.toArray(children).map((child, index) => (
+          <View key={index} style={{ borderColor: colors.line, borderTopWidth: index > 0 ? 1 : 0 }}>{child}</View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+interface TRowProps {
+  children?: ReactNode;
+  detail?: string;
+  label: string;
+}
+
+export function SettingsRow({ children, detail, label }: TRowProps) {
+  return (
+    <View style={{ alignItems: "center", flexDirection: "row", gap: 12, minHeight: 52, paddingHorizontal: 16, paddingVertical: 6 }}>
+      <View style={{ flex: 1 }}>
+        <Text size={16}>{label}</Text>
+        {detail && <Text color="dim" size={13}>{detail}</Text>}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+interface TLinkProps {
+  href: Href;
+  label: string;
+}
+
+export function SettingsLink({ href, label }: TLinkProps) {
+  return (
+    <Link asChild href={href}>
+      <Pressable accessibilityLabel={label}>
+        <SettingsRow label={label}><Icon color="dim" name="chevron-right" /></SettingsRow>
+      </Pressable>
+    </Link>
+  );
+}

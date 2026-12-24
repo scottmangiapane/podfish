@@ -1,0 +1,125 @@
+import { Link, usePathname, type Href } from "expo-router";
+import { useState, type ReactNode } from "react";
+import { FlatList, Pressable, TextInput, View } from "react-native";
+
+import { useSubscriptions } from "@/api/queries";
+import Cover from "@/components/Cover";
+import Icon from "@/components/Icon";
+import Text, { FONTS } from "@/components/Text";
+import { filterPodcasts } from "@/podcasts";
+import { session } from "@/session";
+import { useColors } from "@/theme";
+
+export default function Sidebar() {
+  const colors = useColors();
+  const path = usePathname();
+  const username = session.use((state) => state.user?.username);
+  const { data: podcasts = [] } = useSubscriptions();
+  const [search, setSearch] = useState("");
+
+  return (
+    <View style={{ backgroundColor: colors.sidebar, gap: 4, padding: 12, paddingTop: 18, width: 256 }}>
+      <View
+        style={{
+          alignItems: "center",
+          backgroundColor: colors.background,
+          borderColor: colors.line,
+          borderRadius: 10,
+          borderWidth: 1,
+          flexDirection: "row",
+          gap: 10,
+          marginBottom: 8,
+          paddingLeft: 12,
+        }}
+      >
+        <Icon color="dim" name="search" size={20} />
+        <TextInput
+          accessibilityLabel="Search your podcasts"
+          onChangeText={setSearch}
+          placeholder="Search your podcasts"
+          placeholderTextColor={colors.dim}
+          style={{ color: colors.text, flex: 1, fontFamily: FONTS.regular, fontSize: 15, minHeight: 44, minWidth: 0 }}
+          value={search}
+        />
+      </View>
+      <SidebarLink href="/" label="Podcasts" selected={path === "/"}>
+        <Icon color={path === "/" ? "accent" : "text"} name="grid-view" size={22} />
+      </SidebarLink>
+      <View
+        style={{
+          alignItems: "center",
+          borderColor: colors.line,
+          borderTopWidth: 1,
+          flexDirection: "row",
+          justifyContent: "space-between",
+          marginTop: 8,
+          paddingLeft: 12,
+          paddingTop: 4,
+        }}
+      >
+        <Text color="dim" role="heading" size={14} weight="semibold">Your podcasts</Text>
+        <Link asChild href="/add">
+          <Pressable accessibilityLabel="Add a podcast" style={{ alignItems: "center", height: 44, justifyContent: "center", width: 44 }}>
+            <Icon name="add" size={22} />
+          </Pressable>
+        </Link>
+      </View>
+      <FlatList
+        data={filterPodcasts(podcasts, search)}
+        keyExtractor={(podcast) => podcast.podcast_id}
+        ListEmptyComponent={search ? <Text color="dim" style={{ padding: 12 }}>No matches</Text> : undefined}
+        renderItem={({ item }) => {
+          const title = item.title || item.rss;
+          return (
+            <SidebarLink
+              href={{ pathname: "/podcasts/[id]", params: { id: item.podcast_id } }}
+              label={title}
+              selected={path === `/podcasts/${item.podcast_id}`}
+            >
+              <Cover radius={6} size={32} title={title} url={item.image_url} />
+            </SidebarLink>
+          );
+        }}
+        style={{ flex: 1 }}
+      />
+      <View style={{ borderColor: colors.line, borderTopWidth: 1, paddingTop: 6 }}>
+        <SidebarLink href="/you" label={username ?? "You"} selected={path.startsWith("/you")}>
+          <Icon color={path.startsWith("/you") ? "accent" : "text"} name="person-outline" size={22} />
+        </SidebarLink>
+      </View>
+    </View>
+  );
+}
+
+interface TLinkProps {
+  children: ReactNode;
+  href: Href;
+  label: string;
+  selected: boolean;
+}
+
+function SidebarLink({ children, href, label, selected }: TLinkProps) {
+  const colors = useColors();
+  return (
+    <Link asChild dismissTo href={href}>
+      <Pressable
+        accessibilityLabel={label}
+        accessibilityState={{ selected }}
+        style={{
+          alignItems: "center",
+          backgroundColor: selected ? colors.selected : undefined,
+          borderRadius: 10,
+          flexDirection: "row",
+          gap: 12,
+          minHeight: 44,
+          paddingHorizontal: 10,
+        }}
+      >
+        <View style={{ alignItems: "center", width: 32 }}>{children}</View>
+        <Text color={selected ? "accent" : "text"} numberOfLines={1} style={{ flex: 1 }} weight={selected ? "semibold" : "regular"}>
+          {label}
+        </Text>
+      </Pressable>
+    </Link>
+  );
+}

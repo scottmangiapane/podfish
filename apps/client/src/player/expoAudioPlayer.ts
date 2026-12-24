@@ -1,10 +1,11 @@
-import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from 'expo-audio';
-import { Platform } from 'react-native';
-import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type Player, type PlayerStatus, type Track } from './Player';
+import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from "expo-audio";
+import { Platform } from "react-native";
 
-export function createExpoAudioPlayer(): Player {
+import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type TPlayer, type TPlayerStatus, type TTrack } from "@/player/Player";
+
+export function createExpoAudioPlayer(): TPlayer {
   const audio = createAudioPlayer(null, { updateInterval: 500 });
-  const listeners = new Set<(status: PlayerStatus) => void>();
+  const listeners = new Set<(status: TPlayerStatus) => void>();
   // Seeking and rate changes only stick once the new source has loaded.
   let pending: { startAt: number } | null = null;
   let rate = 1;
@@ -12,13 +13,13 @@ export function createExpoAudioPlayer(): Player {
   setAudioModeAsync({
     playsInSilentMode: true,
     shouldPlayInBackground: true,
-    interruptionMode: 'doNotMix',
-  }).catch((error) => console.warn('Could not configure background audio', error));
+    interruptionMode: "doNotMix",
+  }).catch((error) => console.warn("Could not configure background audio", error));
 
   function applyRate() {
-    // Web only preserves pitch when asked for 'high'; Android preserves it already,
+    // Web only preserves pitch when asked for "high"; Android preserves it already,
     // and its native function rejects a second argument.
-    if (Platform.OS === 'web') audio.setPlaybackRate(rate, 'high');
+    if (Platform.OS === "web") audio.setPlaybackRate(rate, "high");
     else audio.setPlaybackRate(rate);
   }
 
@@ -30,7 +31,7 @@ export function createExpoAudioPlayer(): Player {
       if (startAt > 0) void audio.seekTo(startAt);
       return; // This status still has the position from before the seek.
     }
-    const next: PlayerStatus = {
+    const next: TPlayerStatus = {
       position: status.currentTime,
       duration: Number.isFinite(status.duration) ? status.duration : 0,
       playing: status.playing,
@@ -39,17 +40,17 @@ export function createExpoAudioPlayer(): Player {
     };
     if (!pending) listeners.forEach((listener) => listener(next));
   }
-  audio.addListener('playbackStatusUpdate', onStatus);
+  audio.addListener("playbackStatusUpdate", onStatus);
 
   return {
-    load(track: Track, startAt, newRate) {
+    load(track: TTrack, startAt, newRate) {
       pending = { startAt };
       rate = newRate;
       audio.replace({ uri: track.audioUrl });
       // Android stops background audio after a few minutes unless this is active.
       audio.setActiveForLockScreen(
         true,
-        { title: track.title, artist: track.podcastTitle, artworkUrl: track.artworkUrl ?? undefined },
+        { title: track.title, artist: track.podcastTitle, artworkUrl: track.artworkUrl || undefined },
         {
           showSeekBackward: true,
           showSeekForward: true,
@@ -58,9 +59,18 @@ export function createExpoAudioPlayer(): Player {
         },
       );
     },
+    unload() {
+      pending = null;
+      audio.pause();
+      audio.clearLockScreenControls();
+      audio.replace(null);
+    },
     play: () => audio.play(),
     pause: () => audio.pause(),
-    seekTo: (seconds) => void audio.seekTo(seconds),
+    seekTo(seconds) {
+      if (pending) pending.startAt = seconds;
+      else void audio.seekTo(seconds);
+    },
     setRate(newRate) {
       rate = newRate;
       if (!pending) applyRate();

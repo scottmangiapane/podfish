@@ -18,6 +18,7 @@ type Config struct {
 	PublicURL         string
 	SMTP              SMTP
 	TrustedProxies    []string
+	WebDir            string
 	WebOrigin         string
 }
 
@@ -69,6 +70,7 @@ func Load() (Config, error) {
 			Port:     positive("SMTP_PORT", 587),
 			Username: str("SMTP_USERNAME", ""),
 		},
+		WebDir:    str("WEB_DIR", ""),
 		WebOrigin: strings.TrimRight(str("WEB_ORIGIN", ""), "/"),
 	}
 	if proxies := str("TRUSTED_PROXIES", ""); proxies != "" {

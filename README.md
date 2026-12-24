@@ -2,37 +2,44 @@
 
 A free, self-hostable podcast app for Android and web.
 
-- `apps/api`: Go server for accounts, subscriptions, and episodes
+- `apps/api`: Go server for accounts, subscriptions, and episodes. It also serves the web app.
 - `apps/client`: Expo app for Android and web
-- `apps/server`: prototype feed server, still used by the client until it moves to the API
 
-## Run the API
+## Run it
 
     docker compose up --build
 
-The first start prints a link in the logs for creating the admin account. The app doesn't have a page for that link yet, so for now send its token to `POST /api/v1/auth/sign-up`. All endpoints are listed in [swagger.yaml](apps/api/docs/swagger.yaml).
+The first start prints a link in the logs for creating the admin account. After that, the app is at http://localhost:8080. To add more people, go to your account page and choose "People and invites".
 
-Settings are optional. To change them, copy `apps/api/.env.example` to `apps/api/.env`.
+Settings are optional. To change them, copy `apps/api/.env.example` to `apps/api/.env`. If you use another address than localhost, set `PUBLIC_URL` so that invite links work.
 
 If the admin gets locked out:
 
     docker compose exec api api reset-password <username>
 
-## Run the client
+## Build the Android app
 
-    cd apps/server && npm install && npm start
+This needs JDK 17 or later (Android Studio includes one):
+
+    cd apps/client
+    npm install
+    npx expo run:android --variant release
+
+Sign in with your server's address. Docker Compose only accepts connections from the same computer, so put a reverse proxy with HTTPS in front of it, or change the port in `compose.yaml` to `8080:8080` to allow your whole network.
+
+## Develop
+
+Run the API with `WEB_ORIGIN=http://localhost:8081`, so that it accepts requests from the development web app:
+
+    cd apps/api && WEB_ORIGIN=http://localhost:8081 go run .
     cd apps/client && npm install && npm run web
 
-For Android, building needs JDK 17 or later (Android Studio includes one):
+Before committing:
 
-    cd apps/client && npx expo run:android
+    cd apps/api && go vet ./... && go test ./...
+    cd apps/client && npx tsc --noEmit
 
-## Develop the API
+After changing an endpoint, update [swagger.yaml](apps/api/docs/swagger.yaml):
 
     cd apps/api
-    go run .
-    go test ./...
-
-After changing an endpoint, update the docs:
-
     go run github.com/swaggo/swag/cmd/swag@v1.16.6 init --outputTypes yaml -o docs -g controllers/router.go --parseInternal

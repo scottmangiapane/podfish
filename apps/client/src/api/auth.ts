@@ -1,0 +1,73 @@
+import { Platform } from "react-native";
+
+import { queryClient } from "@/api/queries";
+import { request } from "@/api/request";
+import type { TUser } from "@/api/types";
+import { playback } from "@/player/playback";
+import { session } from "@/session";
+
+interface TSessionResponse {
+  token?: string;
+  user: TUser;
+}
+
+const isWeb = Platform.OS === "web";
+
+export async function signIn(login: string, password: string, rememberMe: boolean, serverURL?: string) {
+  const res = await request<TSessionResponse>("/auth/sign-in", {
+    body: { login, password, ...sessionOptions(rememberMe) },
+    method: "POST",
+    serverURL,
+  });
+  if (serverURL !== undefined) session.setServerURL(serverURL);
+  session.start(res.user, res.token);
+}
+
+export async function signUp(token: string, username: string, email: string, password: string) {
+  const res = await request<TSessionResponse>("/auth/sign-up", {
+    body: { token, username, email, password, ...sessionOptions(true) },
+    method: "POST",
+  });
+  session.start(res.user, res.token);
+}
+
+export async function signOut() {
+  await request("/auth/sign-out", { method: "POST" });
+  session.clear();
+}
+
+/** Clears everything that belongs to the previous user. */
+export function reset() {
+  playback.unload();
+  queryClient.clear();
+}
+
+export function checkNewPassword(password: string) {
+  if (password.length < 8) throw new Error("Your password needs at least 8 characters");
+}
+
+/** Adds https:// unless the address says otherwise, so passwords aren't sent in the clear by accident. */
+export function parseServerURL(input: string) {
+  const address = input.trim().replace(/\/+$/, "");
+  return /^https?:\/\//i.test(address) ? address : `https://${address}`;
+}
+
+function sessionOptions(rememberMe: boolean) {
+  return { device_name: deviceName(), remember_me: rememberMe, use_token: !isWeb };
+}
+
+function deviceName() {
+  if (Platform.OS === "android") {
+    const { Brand, Model } = Platform.constants;
+    const brand = Brand.charAt(0).toUpperCase() + Brand.slice(1);
+    return `${brand} ${Model}`.slice(0, 100);
+  }
+  if (!isWeb) return Platform.OS === "ios" ? "iPhone or iPad" : Platform.OS;
+
+  const agent = navigator.userAgent;
+  const browser = [["Edg/", "Edge"], ["Firefox/", "Firefox"], ["Chrome/", "Chrome"], ["Safari/", "Safari"]]
+    .find(([key]) => agent.includes(key))?.[1] ?? "Browser";
+  const system = [["Android", "Android"], ["iPhone", "iPhone"], ["iPad", "iPad"], ["Mac OS", "Mac"], ["Windows", "Windows"], ["Linux", "Linux"]]
+    .find(([key]) => agent.includes(key))?.[1];
+  return system ? `${browser} on ${system}` : browser;
+}

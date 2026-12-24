@@ -1,6 +1,6 @@
 services:
   api:
-    build: apps/api
+    build: .
     env_file:
       - path: apps/api/.env
         required: false

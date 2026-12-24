@@ -38,9 +38,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 		return nil, err
 	}
 	r.Use(gin.Logger(), gin.Recovery(), securityHeaders(cfg.UsesTLS()), protectOrigin)
-	r.NoRoute(func(c *gin.Context) {
-		middleware.Abort(c, http.StatusNotFound, "Not found")
-	})
+	r.NoRoute(serveWeb(cfg.WebDir))
 	r.GET("/healthz", func(c *gin.Context) { c.String(http.StatusOK, "OK") })
 
 	v1 := r.Group("/api/v1", middleware.LimitBody(maxBodySize))
