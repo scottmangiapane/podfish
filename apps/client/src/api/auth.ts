@@ -35,10 +35,13 @@ export async function signUp(token: string, username: string, password: string) 
   session.start(res.user, res.token);
 }
 
-export async function signOut() {
+/** Forcing it skips the server, which may be gone for good. */
+export async function signOut(force: boolean) {
   playback.unload();
-  await syncAll();
-  await request("/auth/sign-out", { method: "POST" });
+  if (!force) {
+    await syncAll();
+    await request("/auth/sign-out", { method: "POST" });
+  }
   progress.forget();
   queue.forget();
   session.clear();
