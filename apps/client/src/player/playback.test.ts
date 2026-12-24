@@ -1,0 +1,152 @@
+import { makeTrack, openApp, resetDevice, type TApp } from "@/testing/app";
+
+const a = makeTrack("a");
+const b = makeTrack("b");
+let app: TApp;
+
+beforeEach(() => {
+  resetDevice();
+  app = openApp();
+});
+
+afterEach(() => jest.useRealTimers());
+
+test("starts where you left off, once the audio has loaded", () => {
+  app.progress.save("a", 90);
+  app.playback.playTrack(a);
+  expect(app.lastSource()).toEqual({ uri: a.audioUrl });
+  expect(app.audio.seekTo).not.toHaveBeenCalled();
+  app.report({});
+  expect(app.audio.seekTo).toHaveBeenCalledWith(90);
+});
+
+test("remembers the episode and position after a restart", async () => {
+  app.play(a);
+  app.report({ currentTime: 42, playing: true });
+  app.report({ currentTime: 42, playing: false });
+  app = openApp();
+  expect(app.playback.get()).toMatchObject({ playing: false, position: 42, track: a });
+  app.playback.toggle();
+  app.report({});
+  expect(app.audio.seekTo).toHaveBeenCalledWith(42);
+});
+
+test("saves the position while playing", () => {
+  jest.useFakeTimers();
+  app.play(a);
+  app.report({ currentTime: 3, playing: true });
+  expect(app.progress.get("a").position).toBe(0);
+  jest.advanceTimersByTime(6000);
+  app.report({ currentTime: 9, playing: true });
+  expect(app.progress.get("a").position).toBe(9);
+});
+
+test("skipping stays within the episode", () => {
+  app.play(a);
+  app.report({ currentTime: 5, duration: 600, playing: true });
+  app.playback.skip(-10);
+  expect(app.audio.seekTo).toHaveBeenLastCalledWith(0);
+  app.playback.seekTo(590);
+  app.playback.skip(30);
+  expect(app.audio.seekTo).toHaveBeenLastCalledWith(600);
+});
+
+describe("losing the connection", () => {
+  beforeEach(() => {
+    app.play(a);
+    app.report({ currentTime: 120, playing: true });
+    app.report({ currentTime: 120, error: "Source error", isLoaded: false });
+    app.audio.replace.mockClear();
+    app.audio.seekTo.mockClear();
+  });
+
+  test("play loads the episode again, from the same place", () => {
+    expect(app.playback.get()).toMatchObject({ loading: false, playing: false, position: 120 });
+    app.playback.toggle();
+    expect(app.lastSource()).toEqual({ uri: a.audioUrl });
+    app.report({});
+    expect(app.audio.seekTo).toHaveBeenCalledWith(120);
+  });
+
+  test("the episode's own play button does too", () => {
+    app.playback.playTrack(a);
+    expect(app.audio.replace).toHaveBeenCalledTimes(1);
+  });
+
+  test("trying again too early doesn't lose your place", () => {
+    app.playback.toggle();
+    app.report({ error: "Source error", isLoaded: false });
+    app.report({ isLoaded: false }); // The player goes on reporting that it's at the start.
+    expect(app.playback.get()).toMatchObject({ loading: false, position: 120 });
+    app.playback.toggle();
+    app.report({});
+    expect(app.audio.seekTo).toHaveBeenCalledWith(120);
+  });
+
+  test("uses the downloaded copy if there is one by now", async () => {
+    app.downloads.start(a);
+    await app.setFiles([{ id: "a", received: 9, state: "done", total: 9 }]);
+    app.playback.toggle();
+    expect(app.lastSource()).toEqual({ uri: "file:///a" });
+  });
+
+  test("the lock screen can start it again by itself", () => {
+    app.report({ currentTime: 120, playing: true });
+    app.playback.toggle();
+    expect(app.audio.pause).toHaveBeenCalled();
+    expect(app.audio.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe("finishing an episode", () => {
+  test("marks it as played and starts the next in the queue", () => {
+    app.queue.playLast(b);
+    app.play(a);
+    app.report({ currentTime: 600, didJustFinish: true });
+    expect(app.progress.get("a")).toEqual({ played: true, position: 0 });
+    expect(app.playback.get().track).toEqual(b);
+    expect(app.lastSource()).toEqual({ uri: b.audioUrl });
+    expect(app.queue.next()).toBeUndefined();
+  });
+
+  test("stops when the queue is empty", () => {
+    app.play(a);
+    app.report({ currentTime: 600, didJustFinish: true });
+    expect(app.playback.get()).toMatchObject({ playing: false, position: 0, track: a });
+    expect(app.audio.clearLockScreenControls).toHaveBeenCalled();
+  });
+});
+
+describe("the sleep timer", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    app.queue.playLast(b);
+    app.play(a);
+    app.playback.setSleepTimer(15);
+  });
+
+  test("pauses when it runs out", () => {
+    jest.advanceTimersByTime(14 * 60_000);
+    app.report({ currentTime: 1, playing: true });
+    expect(app.audio.pause).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(60_000);
+    app.report({ currentTime: 2, playing: true });
+    expect(app.audio.pause).toHaveBeenCalledTimes(1);
+    expect(app.playback.get().sleepAt).toBeNull();
+  });
+
+  test("doesn't start another episode once it has run out", () => {
+    jest.advanceTimersByTime(15 * 60_000);
+    app.report({ currentTime: 600, didJustFinish: true });
+    expect(app.playback.get().track).toEqual(a);
+    expect(app.queue.next()).toEqual(b);
+  });
+});
+
+test("marking the playing episode as played moves on", () => {
+  app.queue.playLast(b);
+  app.play(a);
+  app.playback.setPlayed("a", true);
+  expect(app.progress.get("a").played).toBe(true);
+  expect(app.playback.get().track).toEqual(b);
+});

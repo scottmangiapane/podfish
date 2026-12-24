@@ -1,0 +1,66 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          cache-dependency-path: apps/api/go.sum
+          go-version-file: apps/api/go.mod
+      - name: Check formatting
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - name: Check that the API docs are up to date
+        run: |
+          go run github.com/swaggo/swag/cmd/swag@v1.16.6 init --outputTypes yaml -o docs -g controllers/router.go --parseInternal
+          git diff --exit-code docs
+
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/client
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          cache: npm
+          cache-dependency-path: apps/client/package-lock.json
+          node-version: 24
+      - run: npm ci
+      - name: Generate the types that aren't committed
+        run: npx expo customize tsconfig.json
+      - run: npx tsc --noEmit
+      - run: npm run lint -- --max-warnings 0
+      - run: npm test -- --ci
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build it and wait until it's healthy
+        run: docker compose up --build --wait
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:8080
+      - if: failure()
+        run: docker compose logs

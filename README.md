@@ -37,7 +37,9 @@ Run the API with `WEB_ORIGIN=http://localhost:8081`, so that it accepts requests
 Before committing:
 
     cd apps/api && go vet ./... && go test ./...
-    cd apps/client && npx tsc --noEmit
+    cd apps/client && npx tsc --noEmit && npm run lint && npm test
+
+GitHub runs the same checks on every pull request and every push to `main`.
 
 To browse the API, set `API_DOCS=true` and open http://localhost:8080/api/docs/.
 
