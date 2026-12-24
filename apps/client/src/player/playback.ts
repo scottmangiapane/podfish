@@ -29,6 +29,7 @@ const player = createExpoAudioPlayer();
 
 const savedTrack = read<TTrack | null>("playback.track", null);
 let loaded = false;
+let failed = false;
 let lastSave = 0;
 let lastSync = 0;
 let startedAt = 0;
@@ -44,6 +45,8 @@ const store = createStore<TPlayback>({
 
 player.subscribe((status) => {
   if (!loaded) return;
+  if (status.failed) failed = true;
+  else if (status.playing) failed = false; // The lock screen's play button can recover by itself.
   const { duration, playing, sleepAt, track } = store.get();
   // Ads can make the audio longer than the feed says, so remember the real length.
   if (track && status.duration && Math.abs(status.duration - track.duration) >= 1) {
@@ -87,13 +90,14 @@ export const playback = {
 
   playTrack(track: TTrack) {
     const current = store.get();
-    if (loaded && current.track?.id === track.id) return player.play();
+    if (loaded && !failed && current.track?.id === track.id) return player.play();
     if (loaded) savePosition(current.position);
     queue.remove(track.id);
     const { position } = progress.get(track.id);
     write("playback.track", track);
     store.set({ track, position, duration: track.duration, loading: true });
     loaded = true;
+    failed = false;
     markStarted();
     player.load(track, position, current.rate);
     player.play();
@@ -103,7 +107,7 @@ export const playback = {
   toggle() {
     const { playing, track } = store.get();
     if (!track) return;
-    if (!loaded) return playback.playTrack(track); // Restored after a restart.
+    if (!loaded || failed) return playback.playTrack(track); // Restored after a restart, or lost the connection.
     if (playing) return player.pause();
     player.play();
     sync();

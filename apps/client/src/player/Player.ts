@@ -31,6 +31,7 @@ export interface TPlayerStatus {
   playing: boolean;
   loading: boolean;
   finished: boolean;
+  failed: boolean; // Such as when the connection drops. It has to be loaded again.
 }
 
 /**

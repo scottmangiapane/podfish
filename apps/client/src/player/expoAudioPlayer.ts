@@ -33,14 +33,16 @@ export function createExpoAudioPlayer(): TPlayer {
       if (startAt > 0) void audio.seekTo(startAt);
       return; // This status still has the position from before the seek.
     }
+    const failed = Boolean(status.error);
     const next: TPlayerStatus = {
-      position: status.currentTime,
+      position: pending?.startAt ?? status.currentTime,
       duration: Number.isFinite(status.duration) ? status.duration : 0,
       playing: status.playing,
-      loading: pending !== null || status.isBuffering,
+      loading: !failed && (pending !== null || status.isBuffering),
       finished: status.didJustFinish,
+      failed,
     };
-    if (!pending) listeners.forEach((listener) => listener(next));
+    if (!pending || failed) listeners.forEach((listener) => listener(next));
   }
   audio.addListener("playbackStatusUpdate", onStatus);
 
