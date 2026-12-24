@@ -18,7 +18,7 @@ export default function ResetPassword() {
   const mutation = useMutation({
     mutationFn: async () => {
       checkNewPassword(password);
-      await request("/auth/reset-password/confirm", { body: { password, token }, method: "POST" });
+      await request("/auth/reset-password", { body: { password, token }, method: "POST" });
     },
     onSuccess: session.clear, // The server signs out every device.
   });

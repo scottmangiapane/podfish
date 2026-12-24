@@ -139,18 +139,18 @@ func (ctl *Controller) PostSignOut(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-type resetPasswordConfirmRequest struct {
+type resetPasswordRequest struct {
 	Token    string `json:"token" binding:"required"`
 	Password string `json:"password" binding:"required,min=8,max=128"`
 }
 
 // @Tags auth
 // @Summary Choose a new password from a reset link
-// @Router /auth/reset-password/confirm [post]
-// @Param request body controllers.resetPasswordConfirmRequest true "Request body"
+// @Router /auth/reset-password [post]
+// @Param request body controllers.resetPasswordRequest true "Request body"
 // @Success 204
-func (ctl *Controller) PostResetPasswordConfirm(c *gin.Context) {
-	var req resetPasswordConfirmRequest
+func (ctl *Controller) PostResetPassword(c *gin.Context) {
+	var req resetPasswordRequest
 	if !bind(c, &req) {
 		return
 	}

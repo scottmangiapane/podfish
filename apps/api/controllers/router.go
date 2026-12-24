@@ -54,7 +54,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *co
 
 	// Auth
 	limited := v1.Group("/auth", middleware.RateLimit(20, 5*time.Minute))
-	limited.POST("/reset-password/confirm", ctl.PostResetPasswordConfirm)
+	limited.POST("/reset-password", ctl.PostResetPassword)
 	limited.POST("/sign-in", ctl.PostSignIn)
 	limited.POST("/sign-up", ctl.PostSignUp)
 

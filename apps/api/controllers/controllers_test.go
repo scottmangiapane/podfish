@@ -208,9 +208,9 @@ func TestAdminPasswordReset(t *testing.T) {
 	}
 	first, second := resetLink(), resetLink()
 	a.request("POST", "/auth/sign-up", "", gin.H{"token": first, "username": "sneaky", "password": password}, 403)
-	a.request("POST", "/auth/reset-password/confirm", "", gin.H{"token": first, "password": "new password"}, 204)
-	a.request("POST", "/auth/reset-password/confirm", "", gin.H{"token": first, "password": "new password"}, 403)
-	a.request("POST", "/auth/reset-password/confirm", "", gin.H{"token": second, "password": "new password"}, 403)
+	a.request("POST", "/auth/reset-password", "", gin.H{"token": first, "password": "new password"}, 204)
+	a.request("POST", "/auth/reset-password", "", gin.H{"token": first, "password": "new password"}, 403)
+	a.request("POST", "/auth/reset-password", "", gin.H{"token": second, "password": "new password"}, 403)
 
 	a.request("GET", "/users/me", friend, nil, 401) // Signed out everywhere
 	a.request("GET", "/users/me", admin, nil, 200)

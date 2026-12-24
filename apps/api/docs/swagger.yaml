@@ -136,7 +136,7 @@ definitions:
       version:
         type: integer
     type: object
-  controllers.resetPasswordConfirmRequest:
+  controllers.resetPasswordRequest:
     properties:
       password:
         maxLength: 128
@@ -293,7 +293,7 @@ info:
   title: Podcast API
   version: "1"
 paths:
-  /auth/reset-password/confirm:
+  /auth/reset-password:
     post:
       parameters:
       - description: Request body
@@ -301,7 +301,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/controllers.resetPasswordConfirmRequest'
+          $ref: '#/definitions/controllers.resetPasswordRequest'
       responses:
         "204":
           description: No Content
