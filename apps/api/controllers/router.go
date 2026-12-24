@@ -87,8 +87,11 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 
 	// Admin
 	admin := authorized.Group("/", middleware.RequireAdmin)
+	admin.GET("/invites", ctl.GetInvites)
 	admin.POST("/invites", ctl.PostInvite)
+	admin.DELETE("/invites/:id", ctl.DeleteInvite)
 	admin.GET("/users", ctl.GetUsers)
+	admin.DELETE("/users/:id", ctl.DeleteUser)
 	admin.POST("/users/:id/reset-link", ctl.PostUserResetLink)
 
 	return r, nil

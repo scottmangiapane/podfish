@@ -70,7 +70,7 @@ func (ctl *Controller) PostSignIn(c *gin.Context) {
 		return
 	}
 
-	user, err := ctl.findByLogin(req.Login)
+	user, err := findByLogin(ctl.db, req.Login)
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		middleware.AbortInternal(c, "sign in", err)
 		return
@@ -190,14 +190,19 @@ func (ctl *Controller) PostResetPassword(c *gin.Context) {
 }
 
 func (ctl *Controller) emailResetLink(login string) error {
-	user, err := ctl.findByLogin(login)
+	var user models.User
+	var link string
+	// In a transaction so that the email can't change before the link exists.
+	err := ctl.db.Transaction(func(tx *gorm.DB) (err error) {
+		if user, err = findByLogin(tx, login); err != nil || user.Email == nil {
+			return err
+		}
+		link, err = security.CreateLink(tx, ctl.cfg.PublicURL, models.LinkReset, &user.UserID, emailResetLifetime)
+		return err
+	})
 	if errors.Is(err, gorm.ErrRecordNotFound) || (err == nil && user.Email == nil) {
 		return nil
 	}
-	if err != nil {
-		return err
-	}
-	link, err := security.CreateLink(ctl.db, ctl.cfg.PublicURL, models.LinkReset, &user.UserID, emailResetLifetime)
 	if err != nil {
 		return err
 	}
@@ -251,10 +256,10 @@ func setPassword(tx *gorm.DB, userID, hash, keepSessionID string) error {
 	return tx.Delete(&models.Link{}, "user_id = ?", userID).Error
 }
 
-func (ctl *Controller) findByLogin(login string) (user models.User, err error) {
+func findByLogin(db *gorm.DB, login string) (user models.User, err error) {
 	login = strings.ToLower(strings.TrimSpace(login))
 	// Usernames can't contain "@", so this never matches two people.
-	err = ctl.db.First(&user, "username = ? OR email = ?", login, login).Error
+	err = db.First(&user, "username = ? OR email = ?", login, login).Error
 	return
 }
 

@@ -3,7 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 
 import { ApiError, request } from "@/api/request";
-import type { TDevice, TEpisode, TImportResult, TPodcast, TUser } from "@/api/types";
+import type { TDevice, TEpisode, TImportResult, TInvite, TPodcast, TUser } from "@/api/types";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
 
@@ -129,6 +129,24 @@ export function useSignOutDevice() {
 
 export function useUsers() {
   return useQuery({ queryKey: ["users"], queryFn: () => request<TUser[]>("/users") });
+}
+
+export function useRemoveUser() {
+  return useMutation({
+    mutationFn: (id: string) => request(`/users/${id}`, { method: "DELETE" }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
+  });
+}
+
+export function useInvites() {
+  return useQuery({ queryKey: ["invites"], queryFn: () => request<TInvite[]>("/invites") });
+}
+
+export function useCancelInvite() {
+  return useMutation({
+    mutationFn: (id: string) => request(`/invites/${id}`, { method: "DELETE" }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["invites"] }),
+  });
 }
 
 export function useAuthOptions(enabled: boolean) {

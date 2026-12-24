@@ -8,6 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
+	"podcastapp/api/database"
 	"podcastapp/api/middleware"
 	"podcastapp/api/models"
 	"podcastapp/api/security"
@@ -55,7 +56,13 @@ func (ctl *Controller) PutMyEmail(c *gin.Context) {
 		return
 	}
 
-	err := ctl.db.Model(&user).Update("email", email).Error
+	err := ctl.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(&user).Update("email", email).Error; err != nil {
+			return err
+		}
+		// Reset links may have been sent to the old email.
+		return tx.Delete(&models.Link{}, "user_id = ?", user.UserID).Error
+	})
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
 		middleware.Abort(c, http.StatusConflict, "That email is already in use")
 		return
@@ -129,6 +136,49 @@ func (ctl *Controller) DeleteSession(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
+type inviteResponse struct {
+	InviteID  string    `json:"invite_id"`
+	CreatedAt time.Time `json:"created_at"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// @Tags admin
+// @Summary List invites that haven't been used yet
+// @Router /invites [get]
+// @Success 200 {object} []controllers.inviteResponse
+func (ctl *Controller) GetInvites(c *gin.Context) {
+	var links []models.Link
+	err := ctl.db.Order("created_at DESC").
+		Find(&links, "kind = ? AND expires_at > ?", models.LinkInvite, database.Now()).Error
+	if err != nil {
+		middleware.AbortInternal(c, "get invites", err)
+		return
+	}
+	invites := []inviteResponse{}
+	for _, link := range links {
+		// The hash can't be turned back into a working link.
+		invites = append(invites, inviteResponse{InviteID: link.TokenHash, CreatedAt: link.CreatedAt, ExpiresAt: link.ExpiresAt})
+	}
+	c.JSON(http.StatusOK, invites)
+}
+
+// @Tags admin
+// @Router /invites/{id} [delete]
+// @Param id path string true "Invite ID"
+// @Success 204
+func (ctl *Controller) DeleteInvite(c *gin.Context) {
+	result := ctl.db.Delete(&models.Link{}, "token_hash = ? AND kind = ?", c.Param("id"), models.LinkInvite)
+	if result.Error != nil {
+		middleware.AbortInternal(c, "cancel invite", result.Error)
+		return
+	}
+	if result.RowsAffected == 0 {
+		middleware.Abort(c, http.StatusNotFound, "That invite was already used or canceled")
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
 // @Tags admin
 // @Router /invites [post]
 // @Success 201 {object} controllers.linkResponse
@@ -151,6 +201,29 @@ func (ctl *Controller) GetUsers(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, users)
+}
+
+// @Tags admin
+// @Summary Remove a user and everything they saved
+// @Router /users/{id} [delete]
+// @Param id path string true "User ID"
+// @Success 204
+func (ctl *Controller) DeleteUser(c *gin.Context) {
+	// This also means there's always an admin left.
+	if c.Param("id") == middleware.GetUserID(c) {
+		middleware.Abort(c, http.StatusForbidden, "You can't remove yourself")
+		return
+	}
+	result := ctl.db.Delete(&models.User{}, "user_id = ?", c.Param("id"))
+	if result.Error != nil {
+		middleware.AbortInternal(c, "remove user", result.Error)
+		return
+	}
+	if result.RowsAffected == 0 {
+		middleware.Abort(c, http.StatusNotFound, "User not found")
+		return
+	}
+	c.Status(http.StatusNoContent)
 }
 
 // @Tags admin

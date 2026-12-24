@@ -6,6 +6,12 @@ export interface TUser {
   created_at: string;
 }
 
+export interface TInvite {
+  invite_id: string;
+  created_at: string;
+  expires_at: string;
+}
+
 export interface TPodcast {
   podcast_id: string;
   rss: string;

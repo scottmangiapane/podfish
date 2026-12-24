@@ -25,6 +25,15 @@ definitions:
       invalid:
         type: integer
     type: object
+  controllers.inviteResponse:
+    properties:
+      created_at:
+        type: string
+      expires_at:
+        type: string
+      invite_id:
+        type: string
+    type: object
   controllers.linkResponse:
     properties:
       url:
@@ -466,12 +475,36 @@ paths:
       tags:
       - episodes
   /invites:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.inviteResponse'
+            type: array
+      summary: List invites that haven't been used yet
+      tags:
+      - admin
     post:
       responses:
         "201":
           description: Created
           schema:
             $ref: '#/definitions/controllers.linkResponse'
+      tags:
+      - admin
+  /invites/{id}:
+    delete:
+      parameters:
+      - description: Invite ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
       tags:
       - admin
   /progress/sync:
@@ -637,6 +670,20 @@ paths:
             items:
               $ref: '#/definitions/models.User'
             type: array
+      tags:
+      - admin
+  /users/{id}:
+    delete:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      summary: Remove a user and everything they saved
       tags:
       - admin
   /users/{id}/reset-link:
