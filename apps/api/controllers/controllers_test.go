@@ -247,7 +247,11 @@ func TestUsersOnlySeeTheirOwnPodcasts(t *testing.T) {
 	a.db.First(&episode)
 
 	a.request("GET", "/subscriptions/"+podcastID, owner, nil, 200)
-	a.request("GET", "/episodes/"+episode.EpisodeID, owner, nil, 200)
+	a.db.Model(&episode).Update("description", "<p>Notes</p>")
+	_, details := a.request("GET", "/episodes/"+episode.EpisodeID, owner, nil, 200)
+	if details["description"] != "<p>Notes</p>" || details["podcast_title"] != podcast["title"] || details["audio_url"] != episode.AudioURL {
+		t.Errorf("unexpected details: %v", details)
+	}
 
 	a.request("GET", "/subscriptions/"+podcastID, other, nil, 404)
 	a.request("DELETE", "/subscriptions/"+podcastID, other, nil, 404)

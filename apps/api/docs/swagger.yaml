@@ -1,5 +1,29 @@
 basePath: /api/v1
 definitions:
+  controllers.episodeDetails:
+    properties:
+      audio_url:
+        type: string
+      description:
+        description: sanitized HTML
+        type: string
+      duration:
+        type: integer
+      episode_id:
+        type: string
+      image_url:
+        type: string
+      podcast_id:
+        type: string
+      podcast_image_url:
+        type: string
+      podcast_title:
+        type: string
+      published_at:
+        type: string
+      title:
+        type: string
+    type: object
   controllers.importResponse:
     properties:
       added:
@@ -233,27 +257,6 @@ definitions:
     required:
     - hide_new
     type: object
-  models.Episode:
-    properties:
-      audio_url:
-        type: string
-      description:
-        type: string
-      duration:
-        type: integer
-      episode_id:
-        type: string
-      guid:
-        type: string
-      image_url:
-        type: string
-      podcast_id:
-        type: string
-      published_at:
-        type: string
-      title:
-        type: string
-    type: object
   models.Progress:
     properties:
       episode_id:
@@ -393,7 +396,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Episode'
+            $ref: '#/definitions/controllers.episodeDetails'
       tags:
       - episodes
   /episodes/{id}/cover:

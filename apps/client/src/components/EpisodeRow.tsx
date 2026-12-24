@@ -1,4 +1,5 @@
-import { View } from "react-native";
+import { Link } from "expo-router";
+import { Pressable, View } from "react-native";
 
 import type { TEpisode } from "@/api/types";
 import EpisodeMenu from "@/components/EpisodeMenu";
@@ -38,22 +39,24 @@ export default function EpisodeRow({ episode }: { episode: TEpisode }) {
       }}
     >
       <PlayEpisodeButton track={track} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text color={played ? "dim" : "text"} numberOfLines={2} size={16} weight="semibold">{episode.title}</Text>
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          <Text color="dim" size={14}>{formatDate(episode.published_at)}</Text>
-          {played ? (
-            <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
-              <Icon color="dim" name="check" size={16} />
-              <Text color="dim" size={14}>Played</Text>
-            </View>
-          ) : minutesLeft > 0 ? (
-            <Text color="accent" size={14} weight="semibold">{formatDuration(minutesLeft * 60)} left</Text>
-          ) : episode.duration > 0 && (
-            <Text color="dim" size={14}>{formatDuration(episode.duration)}</Text>
-          )}
-        </View>
-      </View>
+      <Link asChild href={{ pathname: "/episodes/[id]", params: { id: episode.episode_id } }}>
+        <Pressable accessibilityLabel={`Show notes for ${episode.title}`} style={{ flex: 1, gap: 2 }}>
+          <Text color={played ? "dim" : "text"} numberOfLines={2} size={16} weight="semibold">{episode.title}</Text>
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <Text color="dim" size={14}>{formatDate(episode.published_at)}</Text>
+            {played ? (
+              <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
+                <Icon color="dim" name="check" size={16} />
+                <Text color="dim" size={14}>Played</Text>
+              </View>
+            ) : minutesLeft > 0 ? (
+              <Text color="accent" size={14} weight="semibold">{formatDuration(minutesLeft * 60)} left</Text>
+            ) : episode.duration > 0 && (
+              <Text color="dim" size={14}>{formatDuration(episode.duration)}</Text>
+            )}
+          </View>
+        </Pressable>
+      </Link>
       <EpisodeMenu track={track} />
     </View>
   );

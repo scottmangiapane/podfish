@@ -6,14 +6,19 @@ import Sheet, { SheetItem } from "@/components/Sheet";
 import { playback, SLEEP_MINUTES } from "@/player/playback";
 
 export default function PlayerMenu() {
-  const podcastId = playback.use((state) => state.track?.podcastId);
+  const track = playback.use((state) => state.track);
   const sleepAt = playback.use((state) => state.sleepAt);
   const router = useRouter();
   const [open, setOpen] = useState<"menu" | "sleep" | null>(null);
 
+  function openNotes() {
+    setOpen(null);
+    if (track) router.dismissTo({ pathname: "/episodes/[id]", params: { id: track.id } });
+  }
+
   function openPodcast() {
     setOpen(null);
-    if (podcastId) router.dismissTo({ pathname: "/podcasts/[id]", params: { id: podcastId } });
+    if (track) router.dismissTo({ pathname: "/podcasts/[id]", params: { id: track.podcastId } });
   }
 
   function setSleepTimer(minutes: number | null) {
@@ -32,6 +37,7 @@ export default function PlayerMenu() {
             label={stopTime ? `Sleep timer, stops at ${stopTime}` : "Sleep timer"}
             onPress={() => setOpen("sleep")}
           />
+          <SheetItem icon="notes" label="Show notes" onPress={openNotes} />
           <SheetItem icon="podcasts" label="Go to podcast" onPress={openPodcast} />
         </Sheet>
       )}

@@ -29,6 +29,7 @@ export default function AppLayout() {
         {isWide && <Sidebar />}
         <View style={{ flex: 1 }}>
           <Tabs
+            backBehavior="history" // So that going back from an episode returns to wherever it was opened.
             screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
             tabBar={() => null}
           >
@@ -36,6 +37,7 @@ export default function AppLayout() {
             <Tabs.Screen name="new" />
             <Tabs.Screen name="up-next" />
             <Tabs.Screen name="you" />
+            <Tabs.Screen name="episodes/[id]" />
           </Tabs>
         </View>
       </View>

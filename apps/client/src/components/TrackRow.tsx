@@ -32,7 +32,7 @@ export default function TrackRow({ children, showProgress = false, track }: TPro
       >
         {children ?? <PlayEpisodeButton track={track} />}
       </CoverRow>
-      {open && <EpisodeSheet onClose={() => setOpen(false)} showPodcast track={track} />}
+      {open && <EpisodeSheet onClose={() => setOpen(false)} showLinks track={track} />}
     </>
   );
 }

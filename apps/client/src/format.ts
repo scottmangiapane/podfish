@@ -37,17 +37,3 @@ export function formatDay(iso: string) {
   const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
   return date >= weekAgo && date < now ? date.toLocaleDateString(undefined, { weekday: "long" }) : label;
 }
-
-const ENTITIES: Record<string, string> = { "&amp;": "&", "&gt;": ">", "&lt;": "<", "&nbsp;": " ", "&quot;": '"' };
-
-/** Descriptions are HTML, but only their text is shown. */
-export function plainText(html: string) {
-  return html
-    .replace(/<li>/gi, "• ")
-    .replace(/<br\s*\/?>|<\/(li|ol|p|ul)>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&(amp|gt|lt|nbsp|quot);/g, (entity) => ENTITIES[entity])
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}

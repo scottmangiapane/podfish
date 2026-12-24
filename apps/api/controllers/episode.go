@@ -32,6 +32,11 @@ type listedEpisode struct {
 	ImageURL        string    `json:"image_url"`
 }
 
+type episodeDetails struct {
+	listedEpisode
+	Description string `json:"description"` // sanitized HTML
+}
+
 func listEpisodes(db *gorm.DB, userID string) *gorm.DB {
 	return subscribed(db, userID, "episodes").
 		Select("episodes.*, podcasts.title AS podcast_title, podcasts.image_url AS podcast_image_url").
@@ -129,11 +134,21 @@ func (ctl *Controller) GetInProgressEpisodes(c *gin.Context) {
 // @Tags episodes
 // @Router /episodes/{id} [get]
 // @Param id path string true "Episode ID"
-// @Success 200 {object} models.Episode
+// @Success 200 {object} controllers.episodeDetails
 func (ctl *Controller) GetEpisode(c *gin.Context) {
-	if episode, ok := ctl.findEpisode(c, c.Param("id")); ok {
-		c.JSON(http.StatusOK, episode)
+	episode, ok := ctl.findEpisode(c, c.Param("id"))
+	if !ok {
+		return
 	}
+	details := episodeDetails{Description: episode.Description}
+	err := listEpisodes(ctl.db, middleware.GetUserID(c)).
+		Where("episodes.episode_id = ?", episode.EpisodeID).
+		Take(&details.listedEpisode).Error
+	if err != nil {
+		middleware.AbortInternal(c, "get episode", err)
+		return
+	}
+	c.JSON(http.StatusOK, details)
 }
 
 func (ctl *Controller) findEpisode(c *gin.Context, id string) (*models.Episode, bool) {

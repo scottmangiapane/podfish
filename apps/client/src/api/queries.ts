@@ -3,7 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 
 import { ApiError, request } from "@/api/request";
-import type { TDevice, TEpisode, TImportResult, TInvite, TPodcast, TUser } from "@/api/types";
+import type { TDevice, TEpisode, TEpisodeDetails, TImportResult, TInvite, TPodcast, TUser } from "@/api/types";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
 
@@ -50,6 +50,13 @@ export function useEpisodes(podcast: TPodcast | undefined) {
     },
     initialPageParam: "",
     getNextPageParam: (page) => page.length === PAGE_SIZE ? page[page.length - 1].episode_id : undefined,
+  });
+}
+
+export function useEpisode(id: string) {
+  return useQuery({
+    queryKey: ["episodes", "details", id],
+    queryFn: () => request<TEpisodeDetails>(`/episodes/${id}`),
   });
 }
 

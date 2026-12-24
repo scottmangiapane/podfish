@@ -35,6 +35,10 @@ export interface TEpisode {
   image_url: string;
 }
 
+export interface TEpisodeDetails extends TEpisode {
+  description: string; // HTML
+}
+
 export interface TDevice {
   session_id: string;
   device_name: string;

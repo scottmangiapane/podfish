@@ -8,11 +8,11 @@ import { queue } from "@/player/queue";
 
 interface TProps {
   onClose: () => void;
-  showPodcast?: boolean;
+  showLinks?: boolean;
   track: TTrack;
 }
 
-export default function EpisodeSheet({ onClose, showPodcast = false, track }: TProps) {
+export default function EpisodeSheet({ onClose, showLinks = false, track }: TProps) {
   const router = useRouter();
   const isCurrent = playback.use((state) => state.track?.id === track.id);
   const played = progress.use((state) => state.episodes[track.id]?.played ?? false);
@@ -47,12 +47,19 @@ export default function EpisodeSheet({ onClose, showPodcast = false, track }: TP
         label={played ? "Mark as unplayed" : "Mark as played"}
         onPress={choose(() => playback.setPlayed(track.id, !played))}
       />
-      {showPodcast && (
-        <SheetItem
-          icon="podcasts"
-          label="Go to podcast"
-          onPress={choose(() => router.push({ pathname: "/podcasts/[id]", params: { id: track.podcastId } }))}
-        />
+      {showLinks && (
+        <>
+          <SheetItem
+            icon="notes"
+            label="Show notes"
+            onPress={choose(() => router.push({ pathname: "/episodes/[id]", params: { id: track.id } }))}
+          />
+          <SheetItem
+            icon="podcasts"
+            label="Go to podcast"
+            onPress={choose(() => router.push({ pathname: "/podcasts/[id]", params: { id: track.podcastId } }))}
+          />
+        </>
       )}
     </Sheet>
   );

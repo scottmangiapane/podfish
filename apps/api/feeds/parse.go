@@ -29,7 +29,7 @@ type parsedFeed struct {
 // Descriptions come from strangers, so only basic formatting is kept.
 func newDescriptionPolicy() *bluemonday.Policy {
 	policy := bluemonday.NewPolicy()
-	policy.AllowElements("b", "br", "em", "i", "li", "ol", "p", "strong", "ul")
+	policy.AllowElements("b", "blockquote", "br", "div", "em", "h1", "h2", "h3", "h4", "h5", "h6", "i", "li", "ol", "p", "strong", "ul")
 	policy.AllowAttrs("href").OnElements("a")
 	policy.AllowURLSchemes("http", "https", "mailto")
 	policy.RequireNoFollowOnLinks(true)

@@ -13,7 +13,7 @@ import Message from "@/components/Message";
 import Page from "@/components/Page";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
-import { plainText } from "@/format";
+import { plainText } from "@/html";
 import { usePageTitle } from "@/pageTitle";
 import { useColors, useIsWide } from "@/theme";
 
