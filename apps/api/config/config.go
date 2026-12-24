@@ -12,6 +12,7 @@ import (
 type Config struct {
 	Address           string
 	AllowPrivateFeeds bool
+	APIDocs           bool
 	DatabasePath      string
 	FeedPollInterval  time.Duration
 	PublicURL         string
@@ -48,6 +49,7 @@ func Load() (Config, error) {
 	cfg := Config{
 		Address:           str("ADDRESS", ":8080"),
 		AllowPrivateFeeds: boolean("ALLOW_PRIVATE_FEEDS", false),
+		APIDocs:           boolean("API_DOCS", false),
 		DatabasePath:      str("DATABASE_PATH", "data/app.db"),
 		FeedPollInterval:  time.Duration(positive("FEED_POLL_INTERVAL", 60)) * time.Minute,
 		PublicURL:         strings.TrimRight(str("PUBLIC_URL", "http://localhost:8080"), "/"),

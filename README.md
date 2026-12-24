@@ -39,6 +39,8 @@ Before committing:
     cd apps/api && go vet ./... && go test ./...
     cd apps/client && npx tsc --noEmit
 
+To browse the API, set `API_DOCS=true` and open http://localhost:8080/api/docs/.
+
 After changing an endpoint, update [swagger.yaml](apps/api/docs/swagger.yaml):
 
     cd apps/api

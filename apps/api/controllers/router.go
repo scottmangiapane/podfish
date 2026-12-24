@@ -9,6 +9,7 @@ import (
 
 	"podcastapp/api/config"
 	"podcastapp/api/covers"
+	"podcastapp/api/docs"
 	"podcastapp/api/feeds"
 	"podcastapp/api/middleware"
 )
@@ -25,9 +26,10 @@ type Controller struct {
 	feeds  *feeds.Service
 }
 
-// @title    Podcast API
-// @version  1
-// @BasePath /api/v1
+// @title       Podcast API
+// @version     1
+// @description Sign in to the web app first, and requests from this page will use your account. They change your real data.
+// @BasePath    /api/v1
 func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *covers.Store) (*gin.Engine, error) {
 	ctl := &Controller{cfg: cfg, covers: store, db: db, feeds: service}
 
@@ -42,6 +44,10 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *co
 	r.Use(gin.Logger(), gin.Recovery(), securityHeaders(cfg.UsesTLS()), protectOrigin)
 	r.NoRoute(serveWeb(cfg.WebDir))
 	r.GET("/healthz", func(c *gin.Context) { c.String(http.StatusOK, "OK") })
+
+	if cfg.APIDocs {
+		r.GET("/api/docs/*file", docs.Handler)
+	}
 
 	v1 := r.Group("/api/v1", middleware.LimitBody(maxBodySize))
 	requireAuth := middleware.RequireAuth(db, cfg.UsesTLS())
