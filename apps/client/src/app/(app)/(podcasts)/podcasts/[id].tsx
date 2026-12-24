@@ -75,7 +75,7 @@ function PodcastHeader({ podcast }: { podcast: TPodcast }) {
         </View>
       )}
       <View style={{ alignItems: "center", flexDirection: "row", gap: isWide ? 30 : 16 }}>
-        <Cover radius={14} size={isWide ? 200 : 112} title={title} url={podcast.image_url} />
+        <Cover path={`/subscriptions/${podcast.podcast_id}/cover`} radius={14} size={isWide ? 200 : 112} title={title} url={podcast.image_url} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text numberOfLines={4} role="heading" size={isWide ? 40 : 24} weight="bold">{title}</Text>
           {podcast.author !== "" && <Text color="accent" numberOfLines={2} size={16} weight="semibold">{podcast.author}</Text>}

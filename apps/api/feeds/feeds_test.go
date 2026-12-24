@@ -53,7 +53,7 @@ func TestFetchBlocksPrivateAddresses(t *testing.T) {
 	defer server.Close()
 	_, port, _ := strings.Cut(strings.TrimPrefix(server.URL, "http://"), ":")
 
-	client := newClient(false)
+	client := NewClient(false)
 	for _, host := range []string{"127.0.0.1", "localhost", "[::1]", "[::ffff:127.0.0.1]", "0.0.0.0"} {
 		_, err := fetch(context.Background(), client, "http://"+host+":"+port, "", "")
 		if !errors.Is(err, errBlocked) {
@@ -108,7 +108,7 @@ func TestSyncUpdatesAndBacksOff(t *testing.T) {
 	}))
 	defer server.Close()
 
-	service := NewService(db, time.Hour, true)
+	service := NewService(db, time.Hour, NewClient(true))
 	podcast, err := service.Add(context.Background(), server.URL)
 	if err != nil {
 		t.Fatal(err)
@@ -154,7 +154,7 @@ func TestWorkersNeverClaimTheSamePodcast(t *testing.T) {
 	const total = 40
 	now := database.Now()
 	db.Create(&models.User{UserID: "u", Username: "user", CreatedAt: now})
-	service := NewService(db, time.Hour, true)
+	service := NewService(db, time.Hour, NewClient(true))
 	for i := range total {
 		podcast, err := service.AddLater(fmt.Sprintf("https://example.com/%d", i), "")
 		if err != nil {

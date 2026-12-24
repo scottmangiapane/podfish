@@ -79,7 +79,7 @@ export default function Sidebar() {
               label={title}
               selected={path === `/podcasts/${item.podcast_id}`}
             >
-              <Cover radius={6} size={32} title={title} url={item.image_url} />
+              <Cover path={`/subscriptions/${item.podcast_id}/cover`} radius={6} size={32} title={title} url={item.image_url} />
             </SidebarLink>
           );
         }}

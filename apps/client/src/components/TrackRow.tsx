@@ -22,6 +22,7 @@ export default function TrackRow({ children, showProgress = false, track }: TPro
     <>
       <CoverRow
         artworkUrl={track.artworkUrl}
+        coverPath={`/episodes/${track.id}/cover`}
         label={`Options for ${track.title}`}
         onPress={() => setOpen(true)}
         podcastTitle={track.podcastTitle}

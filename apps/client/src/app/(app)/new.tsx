@@ -64,6 +64,7 @@ function GroupRow({ episodes }: { episodes: TEpisode[] }) {
   return (
     <CoverRow
       artworkUrl={podcast_image_url}
+      coverPath={`/subscriptions/${podcast_id}/cover`}
       label={`${title} from ${podcast_title}`}
       onPress={() => router.push({ pathname: "/podcasts/[id]", params: { id: podcast_id } })}
       podcastTitle={podcast_title}

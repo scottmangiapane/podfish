@@ -8,6 +8,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"podcastapp/api/covers"
 	"podcastapp/api/database"
 	"podcastapp/api/feeds"
 	"podcastapp/api/models"
@@ -16,14 +17,23 @@ import (
 const (
 	concurrency  = 4
 	tickInterval = 15 * time.Second
+
+	coverCleanupInterval = 24 * time.Hour
 )
 
-func Run(ctx context.Context, db *gorm.DB, service *feeds.Service) {
+func Run(ctx context.Context, db *gorm.DB, service *feeds.Service, store *covers.Store) {
+	var coversCleanedAt time.Time
 	ticker := time.NewTicker(tickInterval)
 	defer ticker.Stop()
 	for {
-		SyncDue(ctx, service)
+		SyncDue(ctx, service, store)
 		deleteExpired(db)
+		if time.Since(coversCleanedAt) > coverCleanupInterval {
+			coversCleanedAt = time.Now()
+			if err := store.DeleteUnused(); err != nil {
+				log.Printf("Error deleting unused covers: %v", err)
+			}
+		}
 		select {
 		case <-ctx.Done():
 			return
@@ -33,7 +43,7 @@ func Run(ctx context.Context, db *gorm.DB, service *feeds.Service) {
 }
 
 // SyncDue keeps going until every podcast that needs a sync has had one.
-func SyncDue(ctx context.Context, service *feeds.Service) {
+func SyncDue(ctx context.Context, service *feeds.Service, store *covers.Store) {
 	for ctx.Err() == nil {
 		podcasts, err := service.ClaimDue(concurrency)
 		if err != nil {
@@ -49,6 +59,8 @@ func SyncDue(ctx context.Context, service *feeds.Service) {
 				if err := service.Sync(ctx, &podcast); err != nil {
 					log.Printf("Error syncing podcast %v: %v", podcast.PodcastID, err)
 				}
+				// Has it ready for the home screen. Apps can do without, so failing is fine.
+				store.Get(ctx, podcast.ImageURL)
 			})
 		}
 		wg.Wait()

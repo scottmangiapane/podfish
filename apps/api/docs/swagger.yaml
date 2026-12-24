@@ -394,6 +394,25 @@ paths:
             $ref: '#/definitions/models.Episode'
       tags:
       - episodes
+  /episodes/{id}/cover:
+    get:
+      parameters:
+      - description: Episode ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - image/jpeg
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      summary: Get a small copy of an episode's cover, or its podcast's if it doesn't
+        have one
+      tags:
+      - episodes
   /episodes/in-progress:
     get:
       responses:
@@ -583,6 +602,24 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/controllers.subscriptionResponse'
+      tags:
+      - subscriptions
+  /subscriptions/{id}/cover:
+    get:
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - image/jpeg
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      summary: Get a small copy of a podcast's cover
       tags:
       - subscriptions
   /subscriptions/import:

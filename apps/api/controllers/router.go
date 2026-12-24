@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	"podcastapp/api/config"
+	"podcastapp/api/covers"
 	"podcastapp/api/feeds"
 	"podcastapp/api/middleware"
 )
@@ -18,16 +19,17 @@ const (
 )
 
 type Controller struct {
-	cfg   config.Config
-	db    *gorm.DB
-	feeds *feeds.Service
+	cfg    config.Config
+	covers *covers.Store
+	db     *gorm.DB
+	feeds  *feeds.Service
 }
 
 // @title    Podcast API
 // @version  1
 // @BasePath /api/v1
-func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Engine, error) {
-	ctl := &Controller{cfg: cfg, db: db, feeds: service}
+func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *covers.Store) (*gin.Engine, error) {
+	ctl := &Controller{cfg: cfg, covers: store, db: db, feeds: service}
 
 	r := gin.New()
 	if err := r.SetTrustedProxies(cfg.TrustedProxies); err != nil {
@@ -56,6 +58,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 	// Episodes
 	authorized.GET("/episodes", ctl.GetEpisodes)
 	authorized.GET("/episodes/:id", ctl.GetEpisode)
+	authorized.GET("/episodes/:id/cover", ctl.GetEpisodeCover)
 	authorized.GET("/episodes/in-progress", ctl.GetInProgressEpisodes)
 	authorized.GET("/episodes/new", ctl.GetNewEpisodes)
 
@@ -73,6 +76,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 	authorized.GET("/subscriptions", ctl.GetSubscriptions)
 	authorized.POST("/subscriptions", ctl.PostSubscription)
 	authorized.GET("/subscriptions/:id", ctl.GetSubscription)
+	authorized.GET("/subscriptions/:id/cover", ctl.GetSubscriptionCover)
 	authorized.PUT("/subscriptions/:id", ctl.PutSubscription)
 	authorized.DELETE("/subscriptions/:id", ctl.DeleteSubscription)
 	r.POST("/api/v1/subscriptions/import", middleware.LimitBody(maxOPMLSize), requireAuth, ctl.PostSubscriptionsImport)

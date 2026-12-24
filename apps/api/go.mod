@@ -9,7 +9,9 @@ require (
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/mmcdole/gofeed v1.7.0
 	golang.org/x/crypto v0.62.0
+	golang.org/x/image v0.49.0
 	golang.org/x/net v0.65.0
+	golang.org/x/sync v0.25.0
 	gorm.io/gorm v1.31.2
 )
 

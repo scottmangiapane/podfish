@@ -15,7 +15,7 @@ export default function PodcastTile({ podcast, width }: TProps) {
   return (
     <Link asChild href={{ pathname: "/podcasts/[id]", params: { id: podcast.podcast_id } }}>
       <Pressable accessibilityLabel={title} style={{ gap: 6, width }}>
-        <Cover title={title} url={podcast.image_url} />
+        <Cover path={`/subscriptions/${podcast.podcast_id}/cover`} title={title} url={podcast.image_url} />
         <Text numberOfLines={1} size={13}>{title}</Text>
       </Pressable>
     </Link>

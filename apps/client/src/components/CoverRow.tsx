@@ -10,6 +10,7 @@ export const COVER_ROW_HEIGHT = 80;
 interface TProps {
   artworkUrl: string;
   children: ReactNode;
+  coverPath: string;
   label: string;
   onPress: () => void;
   podcastTitle: string;
@@ -19,7 +20,7 @@ interface TProps {
 }
 
 /** An episode from any podcast. The children go at the end of the row. */
-export default function CoverRow({ artworkUrl, children, label, onPress, podcastTitle, progress, subtitle, title }: TProps) {
+export default function CoverRow({ artworkUrl, children, coverPath, label, onPress, podcastTitle, progress, subtitle, title }: TProps) {
   const colors = useColors();
   return (
     <View style={{ alignItems: "center", flexDirection: "row", gap: 14, height: COVER_ROW_HEIGHT }}>
@@ -29,7 +30,7 @@ export default function CoverRow({ artworkUrl, children, label, onPress, podcast
         onPress={onPress}
         style={({ pressed }) => ({ alignItems: "center", flex: 1, flexDirection: "row", gap: 14, opacity: pressed ? 0.6 : 1 })}
       >
-        <Cover radius={8} size={54} title={podcastTitle} url={artworkUrl} />
+        <Cover path={coverPath} radius={8} size={54} title={podcastTitle} url={artworkUrl} />
         <View style={{ flex: 1 }}>
           <Text color="dim" numberOfLines={1} size={13}>{subtitle}</Text>
           <Text numberOfLines={progress === undefined ? 2 : 1} size={16} style={{ lineHeight: 20 }} weight="semibold">{title}</Text>

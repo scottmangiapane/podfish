@@ -52,7 +52,7 @@ export default function Player() {
         <PlayerMenu />
       </View>
       <View style={{ alignItems: "center", flex: 1, justifyContent: "center" }}>
-        <Cover radius={18} size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
+        <Cover full path={`/episodes/${track.id}/cover`} radius={18} size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
       </View>
       <Text numberOfLines={3} role="heading" size={24} weight="bold">{track.title}</Text>
       <Text color="accent" numberOfLines={1} size={16} style={{ marginBottom: 14, marginTop: 4 }} weight="semibold">

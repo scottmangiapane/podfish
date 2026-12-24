@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
@@ -18,6 +19,7 @@ import (
 
 	"podcastapp/api/config"
 	"podcastapp/api/controllers"
+	"podcastapp/api/covers"
 	"podcastapp/api/database"
 	"podcastapp/api/feeds"
 	"podcastapp/api/models"
@@ -55,9 +57,14 @@ func serve(cfg config.Config, db *gorm.DB) error {
 	if err := printSetupLink(cfg, db); err != nil {
 		return err
 	}
-	service := feeds.NewService(db, cfg.FeedPollInterval, cfg.AllowPrivateFeeds)
+	client := feeds.NewClient(cfg.AllowPrivateFeeds)
+	service := feeds.NewService(db, cfg.FeedPollInterval, client)
+	store, err := covers.NewStore(filepath.Join(filepath.Dir(cfg.DatabasePath), "covers"), client)
+	if err != nil {
+		return err
+	}
 	gin.SetMode(gin.ReleaseMode)
-	router, err := controllers.NewRouter(cfg, db, service)
+	router, err := controllers.NewRouter(cfg, db, service, store)
 	if err != nil {
 		return err
 	}
@@ -70,7 +77,7 @@ func serve(cfg config.Config, db *gorm.DB) error {
 	}
 	var wg sync.WaitGroup
 	defer wg.Wait()
-	wg.Go(func() { worker.Run(ctx, db, service) })
+	wg.Go(func() { worker.Run(ctx, db, service, store) })
 	wg.Go(func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

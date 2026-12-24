@@ -19,7 +19,7 @@ export default function MiniPlayer() {
       <View style={{ alignItems: "center", flexDirection: "row", padding: 8 }}>
         <Link asChild href="/player">
           <Pressable accessibilityLabel={`Open player, ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12 }}>
-            <Cover radius={8} size={46} title={track.podcastTitle} url={track.artworkUrl} />
+            <Cover path={`/episodes/${track.id}/cover`} radius={8} size={46} title={track.podcastTitle} url={track.artworkUrl} />
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} weight="semibold">{track.title}</Text>
               <Text color="dim" numberOfLines={1} size={13}>

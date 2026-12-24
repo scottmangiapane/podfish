@@ -14,6 +14,7 @@ import (
 	"gorm.io/gorm"
 
 	"podcastapp/api/config"
+	"podcastapp/api/covers"
 	"podcastapp/api/feeds"
 	"podcastapp/api/internal/testdb"
 	"podcastapp/api/models"
@@ -36,7 +37,12 @@ func newApp(t *testing.T, change func(*config.Config)) *app {
 		change(&cfg)
 	}
 	db := testdb.Open(t)
-	router, err := NewRouter(cfg, db, feeds.NewService(db, time.Hour, true))
+	client := feeds.NewClient(true)
+	store, err := covers.NewStore(t.TempDir(), client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	router, err := NewRouter(cfg, db, feeds.NewService(db, time.Hour, client), store)
 	if err != nil {
 		t.Fatal(err)
 	}

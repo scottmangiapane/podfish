@@ -29,7 +29,7 @@ export default function PlayBar() {
     >
       <Link asChild href="/player">
         <Pressable accessibilityLabel={`Open player, ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 14 }}>
-          <Cover radius={8} size={56} title={track.podcastTitle} url={track.artworkUrl} />
+          <Cover path={`/episodes/${track.id}/cover`} radius={8} size={56} title={track.podcastTitle} url={track.artworkUrl} />
           <View style={{ flex: 1 }}>
             <Text numberOfLines={1} weight="semibold">{track.title}</Text>
             <Text color="dim" numberOfLines={1} size={14}>{track.podcastTitle}</Text>

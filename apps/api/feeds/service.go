@@ -26,8 +26,8 @@ type Service struct {
 	pollInterval time.Duration
 }
 
-func NewService(db *gorm.DB, pollInterval time.Duration, allowPrivate bool) *Service {
-	return &Service{client: newClient(allowPrivate), db: db, pollInterval: pollInterval}
+func NewService(db *gorm.DB, pollInterval time.Duration, client *http.Client) *Service {
+	return &Service{client: client, db: db, pollInterval: pollInterval}
 }
 
 // Add returns the podcast for a feed, fetching it first if it's new. Invalid

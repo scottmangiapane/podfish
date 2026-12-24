@@ -40,7 +40,8 @@ type response struct {
 	notModified  bool
 }
 
-func newClient(allowPrivate bool) *http.Client {
+// NewClient makes a client for URLs that come from users or feeds.
+func NewClient(allowPrivate bool) *http.Client {
 	dialer := &net.Dialer{Timeout: 10 * time.Second}
 	if !allowPrivate {
 		// This runs after DNS resolution on the exact address being dialed, so
