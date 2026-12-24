@@ -1,6 +1,7 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from "expo-audio";
 import { Platform } from "react-native";
 
+import { getLockScreenCover } from "@/player/lockScreenCover";
 import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type TPlayer, type TPlayerStatus, type TTrack } from "@/player/Player";
 
 export function createExpoAudioPlayer(): TPlayer {
@@ -9,6 +10,7 @@ export function createExpoAudioPlayer(): TPlayer {
   // Seeking and rate changes only stick once the new source has loaded.
   let pending: { startAt: number } | null = null;
   let rate = 1;
+  let current: TTrack | null = null;
 
   setAudioModeAsync({
     playsInSilentMode: true,
@@ -44,13 +46,15 @@ export function createExpoAudioPlayer(): TPlayer {
 
   return {
     load(track: TTrack, startAt, newRate) {
+      current = track;
       pending = { startAt };
       rate = newRate;
       audio.replace({ uri: track.audioUrl });
+      const metadata = { title: track.title, artist: track.podcastTitle };
       // Android stops background audio after a few minutes unless this is active.
       audio.setActiveForLockScreen(
         true,
-        { title: track.title, artist: track.podcastTitle, artworkUrl: track.artworkUrl || undefined },
+        metadata,
         {
           showSeekBackward: true,
           showSeekForward: true,
@@ -58,8 +62,12 @@ export function createExpoAudioPlayer(): TPlayer {
           seekForwardIntervalSeconds: SKIP_FORWARD_SECONDS,
         },
       );
+      void getLockScreenCover(track).then((artworkUrl) => {
+        if (artworkUrl && current === track) audio.updateLockScreenMetadata({ ...metadata, artworkUrl });
+      });
     },
     unload() {
+      current = null;
       pending = null;
       audio.pause();
       audio.clearLockScreenControls();

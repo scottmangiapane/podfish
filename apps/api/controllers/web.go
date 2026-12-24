@@ -12,9 +12,9 @@ import (
 	"podcastapp/api/middleware"
 )
 
-// Covers and audio come from anywhere, but scripts and requests only from here.
+// Audio comes from anywhere, but everything else only from here.
 const webContentPolicy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; " +
-	"img-src * blob: data:; media-src * blob:; object-src 'none'; style-src 'self' 'unsafe-inline'"
+	"img-src 'self' blob: data:; media-src * blob:; object-src 'none'; style-src 'self' 'unsafe-inline'"
 
 // serveWeb handles every path the API doesn't. The app has its own router, so
 // pages like /podcasts/123 all load index.html.

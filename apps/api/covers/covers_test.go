@@ -6,6 +6,7 @@ import (
 	"errors"
 	"hash/crc32"
 	"image"
+	"image/color"
 	"image/png"
 	"net/http"
 	"net/http/httptest"
@@ -65,7 +66,7 @@ func TestGet(t *testing.T) {
 	store := newStore(t)
 
 	for path, want := range map[string]image.Point{"/large": {X: 600, Y: 300}, "/small": {X: 100, Y: 100}} {
-		file, err := store.Get(t.Context(), server.URL+path)
+		file, err := store.Get(t.Context(), server.URL+path, Small)
 		if err != nil {
 			t.Fatalf("%s: %v", path, err)
 		}
@@ -77,7 +78,7 @@ func TestGet(t *testing.T) {
 	}
 	for _, path := range []string{"/huge", "/text", "/cut", "/heavy", "/missing"} {
 		for range 2 {
-			if _, err := store.Get(t.Context(), server.URL+path); !errors.Is(err, ErrUnavailable) {
+			if _, err := store.Get(t.Context(), server.URL+path, Small); !errors.Is(err, ErrUnavailable) {
 				t.Errorf("%s: got %v, want it to be unavailable", path, err)
 			}
 		}
@@ -86,14 +87,44 @@ func TestGet(t *testing.T) {
 		t.Errorf("got %d requests, want 7", got)
 	}
 
+	file, err := store.Get(t.Context(), server.URL+"/large", Large)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(file)
+	if config, _, _ := image.DecodeConfig(bytes.NewReader(data)); config.Width != 1200 || config.Height != 600 {
+		t.Errorf("got a %dx%d large copy, want 1200x600", config.Width, config.Height)
+	}
+
 	requests.Store(0)
 	var wg sync.WaitGroup
 	for range 20 {
-		wg.Go(func() { store.Get(t.Context(), server.URL+"/large?again") })
+		wg.Go(func() { store.Get(t.Context(), server.URL+"/large?again", Small) })
 	}
 	wg.Wait()
 	if got := requests.Load(); got != 1 {
 		t.Errorf("20 people at once caused %d downloads, want 1", got)
+	}
+}
+
+func TestAverage(t *testing.T) {
+	src := image.NewNRGBA(image.Rect(10, 10, 15, 14)) // Doesn't start at 0, and has an odd width
+	for y := 10; y < 14; y++ {
+		for x := 10; x < 15; x++ {
+			if y >= 12 { // The top half stays transparent
+				src.Set(x, y, color.NRGBA{R: uint8(100 * (x % 2)), A: 255})
+			}
+		}
+	}
+	got := average(src, 2)
+	if got.Bounds() != image.Rect(0, 0, 2, 2) {
+		t.Fatalf("got %v", got.Bounds())
+	}
+	if top, want := got.RGBAAt(1, 0), (color.RGBA{255, 255, 255, 255}); top != want {
+		t.Errorf("got %v for transparent pixels, want white", top)
+	}
+	if bottom, want := got.RGBAAt(1, 1), (color.RGBA{50, 0, 0, 255}); bottom != want {
+		t.Errorf("got %v, want the average %v", bottom, want)
 	}
 }
 

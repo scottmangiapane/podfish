@@ -60,7 +60,7 @@ func SyncDue(ctx context.Context, service *feeds.Service, store *covers.Store) {
 					log.Printf("Error syncing podcast %v: %v", podcast.PodcastID, err)
 				}
 				// Has it ready for the home screen. Apps can do without, so failing is fine.
-				store.Get(ctx, podcast.ImageURL)
+				store.Get(ctx, podcast.ImageURL, covers.Small)
 			})
 		}
 		wg.Wait()

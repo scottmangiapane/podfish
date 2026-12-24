@@ -15,9 +15,10 @@ import (
 )
 
 // @Tags subscriptions
-// @Summary Get a small copy of a podcast's cover
+// @Summary Get our copy of a podcast's cover
 // @Router /subscriptions/{id}/cover [get]
 // @Param id path string true "Podcast ID"
+// @Param size query string false "Small by default" Enums(large)
 // @Produce jpeg
 // @Success 200 {file} file
 func (ctl *Controller) GetSubscriptionCover(c *gin.Context) {
@@ -28,9 +29,10 @@ func (ctl *Controller) GetSubscriptionCover(c *gin.Context) {
 }
 
 // @Tags episodes
-// @Summary Get a small copy of an episode's cover, or its podcast's if it doesn't have one
+// @Summary Get our copy of an episode's cover, or its podcast's if it doesn't have one
 // @Router /episodes/{id}/cover [get]
 // @Param id path string true "Episode ID"
+// @Param size query string false "Small by default" Enums(large)
 // @Produce jpeg
 // @Success 200 {file} file
 func (ctl *Controller) GetEpisodeCover(c *gin.Context) {
@@ -54,7 +56,11 @@ func (ctl *Controller) serveCover(c *gin.Context, query *gorm.DB) {
 		middleware.Abort(c, http.StatusNotFound, "Cover not found")
 		return
 	}
-	path, err := ctl.covers.Get(c.Request.Context(), urls[0])
+	size := covers.Small
+	if c.Query("size") == "large" {
+		size = covers.Large
+	}
+	path, err := ctl.covers.Get(c.Request.Context(), urls[0], size)
 	if errors.Is(err, covers.ErrUnavailable) {
 		middleware.Abort(c, http.StatusBadGateway, "Cover is unavailable")
 		return
