@@ -1,0 +1,73 @@
+import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from 'expo-audio';
+import { Platform } from 'react-native';
+import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type Player, type PlayerStatus, type Track } from './Player';
+
+export function createExpoAudioPlayer(): Player {
+  const audio = createAudioPlayer(null, { updateInterval: 500 });
+  const listeners = new Set<(status: PlayerStatus) => void>();
+  // Seeking and rate changes only stick once the new source has loaded.
+  let pending: { startAt: number } | null = null;
+  let rate = 1;
+
+  setAudioModeAsync({
+    playsInSilentMode: true,
+    shouldPlayInBackground: true,
+    interruptionMode: 'doNotMix',
+  }).catch((error) => console.warn('Could not configure background audio', error));
+
+  function applyRate() {
+    // Web only preserves pitch when asked for 'high'; Android preserves it already,
+    // and its native function rejects a second argument.
+    if (Platform.OS === 'web') audio.setPlaybackRate(rate, 'high');
+    else audio.setPlaybackRate(rate);
+  }
+
+  function onStatus(status: AudioStatus) {
+    if (pending && status.isLoaded) {
+      const { startAt } = pending;
+      pending = null;
+      applyRate();
+      if (startAt > 0) void audio.seekTo(startAt);
+      return; // This status still has the position from before the seek.
+    }
+    const next: PlayerStatus = {
+      position: status.currentTime,
+      duration: Number.isFinite(status.duration) ? status.duration : 0,
+      playing: status.playing,
+      loading: pending !== null || status.isBuffering,
+      finished: status.didJustFinish,
+    };
+    if (!pending) listeners.forEach((listener) => listener(next));
+  }
+  audio.addListener('playbackStatusUpdate', onStatus);
+
+  return {
+    load(track: Track, startAt, newRate) {
+      pending = { startAt };
+      rate = newRate;
+      audio.replace({ uri: track.audioUrl });
+      // Android stops background audio after a few minutes unless this is active.
+      audio.setActiveForLockScreen(
+        true,
+        { title: track.title, artist: track.podcastTitle, artworkUrl: track.artworkUrl ?? undefined },
+        {
+          showSeekBackward: true,
+          showSeekForward: true,
+          seekBackwardIntervalSeconds: SKIP_BACK_SECONDS,
+          seekForwardIntervalSeconds: SKIP_FORWARD_SECONDS,
+        },
+      );
+    },
+    play: () => audio.play(),
+    pause: () => audio.pause(),
+    seekTo: (seconds) => void audio.seekTo(seconds),
+    setRate(newRate) {
+      rate = newRate;
+      if (!pending) applyRate();
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
