@@ -5,6 +5,8 @@ import { request } from "@/api/request";
 import type { TUser } from "@/api/types";
 import { playback } from "@/player/playback";
 import { progress } from "@/player/progress";
+import { queue } from "@/player/queue";
+import { syncAll } from "@/player/sync";
 import { session } from "@/session";
 
 interface TSessionResponse {
@@ -35,9 +37,10 @@ export async function signUp(token: string, username: string, email: string, pas
 
 export async function signOut() {
   playback.unload();
-  await progress.sync();
+  await syncAll();
   await request("/auth/sign-out", { method: "POST" });
   progress.forget();
+  queue.forget();
   session.clear();
 }
 

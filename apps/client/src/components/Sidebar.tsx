@@ -6,6 +6,7 @@ import { useSubscriptions } from "@/api/queries";
 import Cover from "@/components/Cover";
 import Icon from "@/components/Icon";
 import Text, { FONTS } from "@/components/Text";
+import { SECTIONS } from "@/navigation";
 import { filterPodcasts } from "@/podcasts";
 import { session } from "@/session";
 import { useColors } from "@/theme";
@@ -42,9 +43,11 @@ export default function Sidebar() {
           value={search}
         />
       </View>
-      <SidebarLink href="/" label="Podcasts" selected={path === "/"}>
-        <Icon color={path === "/" ? "accent" : "text"} name="grid-view" size={22} />
-      </SidebarLink>
+      {SECTIONS.filter(({ href }) => href !== "/you").map(({ href, icon, label }) => (
+        <SidebarLink href={href} key={href} label={label} selected={path === href}>
+          <Icon color={path === href ? "accent" : "text"} name={icon} size={22} />
+        </SidebarLink>
+      ))}
       <View
         style={{
           alignItems: "center",

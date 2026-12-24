@@ -1,0 +1,37 @@
+import { useState, type ReactNode } from "react";
+
+import CoverRow from "@/components/CoverRow";
+import EpisodeSheet from "@/components/EpisodeSheet";
+import PlayEpisodeButton from "@/components/PlayEpisodeButton";
+import { formatDuration } from "@/format";
+import type { TTrack } from "@/player/Player";
+import { progress } from "@/player/progress";
+
+interface TProps {
+  children?: ReactNode; // Instead of the play button.
+  showProgress?: boolean;
+  track: TTrack;
+}
+
+export default function TrackRow({ children, showProgress = false, track }: TProps) {
+  const [open, setOpen] = useState(false);
+  const position = progress.use((state) => state.episodes[track.id]?.position ?? 0);
+  const left = track.duration - position;
+  const time = left > 0 && (position > 0 ? `${formatDuration(left)} left` : formatDuration(track.duration));
+  return (
+    <>
+      <CoverRow
+        artworkUrl={track.artworkUrl}
+        label={`Options for ${track.title}`}
+        onPress={() => setOpen(true)}
+        podcastTitle={track.podcastTitle}
+        progress={showProgress && track.duration > 0 ? position / track.duration : undefined}
+        subtitle={[track.podcastTitle, time].filter(Boolean).join(", ")}
+        title={track.title}
+      >
+        {children ?? <PlayEpisodeButton track={track} />}
+      </CoverRow>
+      {open && <EpisodeSheet onClose={() => setOpen(false)} showPodcast track={track} />}
+    </>
+  );
+}

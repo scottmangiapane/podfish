@@ -3,13 +3,40 @@ package controllers
 import (
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
+	"podcastapp/api/database"
 	"podcastapp/api/middleware"
 	"podcastapp/api/models"
 )
+
+const (
+	maxListedEpisodes = 500
+	newEpisodeAge     = 14 * 24 * time.Hour
+)
+
+// listedEpisode has what's needed to show and play an episode. Descriptions are
+// left out because they can be very long.
+type listedEpisode struct {
+	EpisodeID       string    `json:"episode_id"`
+	PodcastID       string    `json:"podcast_id"`
+	PodcastTitle    string    `json:"podcast_title"`
+	PodcastImageURL string    `json:"podcast_image_url"`
+	Title           string    `json:"title"`
+	PublishedAt     time.Time `json:"published_at"`
+	Duration        int       `json:"duration"`
+	AudioURL        string    `json:"audio_url"`
+	ImageURL        string    `json:"image_url"`
+}
+
+func listEpisodes(db *gorm.DB, userID string) *gorm.DB {
+	return subscribed(db, userID, "episodes").
+		Select("episodes.*, podcasts.title AS podcast_title, podcasts.image_url AS podcast_image_url").
+		Joins("JOIN podcasts ON podcasts.podcast_id = episodes.podcast_id")
+}
 
 type episodesQuery struct {
 	Cursor    string `form:"cursor"`
@@ -24,7 +51,7 @@ type episodesQuery struct {
 // @Param limit query int false "Limit" default(50)
 // @Param podcast_id query string false "Podcast ID"
 // @Param sort query string false "Sort by date" Enums(asc, desc) default(desc)
-// @Success 200 {object} []models.Episode
+// @Success 200 {object} []controllers.listedEpisode
 func (ctl *Controller) GetEpisodes(c *gin.Context) {
 	var req episodesQuery
 	if err := c.ShouldBindQuery(&req); err != nil {
@@ -32,7 +59,7 @@ func (ctl *Controller) GetEpisodes(c *gin.Context) {
 		return
 	}
 
-	query := ctl.subscribed(c, "episodes").Select("episodes.*")
+	query := listEpisodes(ctl.db, middleware.GetUserID(c))
 	if req.PodcastID != "" {
 		query = query.Where("episodes.podcast_id = ?", req.PodcastID)
 	}
@@ -49,9 +76,51 @@ func (ctl *Controller) GetEpisodes(c *gin.Context) {
 			last.PublishedAt, last.EpisodeID)
 	}
 
-	episodes := []models.Episode{}
+	episodes := []listedEpisode{}
 	if err := query.Order(order).Limit(req.Limit).Find(&episodes).Error; err != nil {
 		middleware.AbortInternal(c, "get episodes", err)
+		return
+	}
+	c.JSON(http.StatusOK, episodes)
+}
+
+// @Tags episodes
+// @Summary Recent episodes that the user hasn't started
+// @Router /episodes/new [get]
+// @Success 200 {object} []controllers.listedEpisode
+func (ctl *Controller) GetNewEpisodes(c *gin.Context) {
+	userID := middleware.GetUserID(c)
+	episodes := []listedEpisode{}
+	err := listEpisodes(ctl.db, userID).
+		Joins("LEFT JOIN progress ON progress.episode_id = episodes.episode_id AND progress.user_id = ?", userID).
+		Where("NOT subscriptions.hide_new").
+		Where("episodes.published_at > ?", database.Now().Add(-newEpisodeAge)).
+		Where("progress.episode_id IS NULL OR (progress.position = 0 AND NOT progress.played)").
+		Order("episodes.published_at DESC, episodes.episode_id DESC").
+		Limit(maxListedEpisodes).
+		Find(&episodes).Error
+	if err != nil {
+		middleware.AbortInternal(c, "get new episodes", err)
+		return
+	}
+	c.JSON(http.StatusOK, episodes)
+}
+
+// @Tags episodes
+// @Summary Episodes that the user has started but not finished, latest first
+// @Router /episodes/in-progress [get]
+// @Success 200 {object} []controllers.listedEpisode
+func (ctl *Controller) GetInProgressEpisodes(c *gin.Context) {
+	userID := middleware.GetUserID(c)
+	episodes := []listedEpisode{}
+	err := listEpisodes(ctl.db, userID).
+		Joins("JOIN progress ON progress.episode_id = episodes.episode_id AND progress.user_id = ?", userID).
+		Where("progress.position > 0 AND NOT progress.played").
+		Order("progress.updated_at DESC, episodes.episode_id").
+		Limit(maxListedEpisodes).
+		Find(&episodes).Error
+	if err != nil {
+		middleware.AbortInternal(c, "get episodes in progress", err)
 		return
 	}
 	c.JSON(http.StatusOK, episodes)
@@ -69,7 +138,7 @@ func (ctl *Controller) GetEpisode(c *gin.Context) {
 
 func (ctl *Controller) findEpisode(c *gin.Context, id string) (*models.Episode, bool) {
 	var episode models.Episode
-	err := ctl.subscribed(c, "episodes").
+	err := subscribed(ctl.db, middleware.GetUserID(c), "episodes").
 		Select("episodes.*").
 		Where("episodes.episode_id = ?", id).
 		Take(&episode).Error

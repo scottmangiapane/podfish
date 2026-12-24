@@ -1,6 +1,5 @@
-import { AppState } from "react-native";
-
 import { request } from "@/api/request";
+import { oneAtATime } from "@/player/oneAtATime";
 import { session } from "@/session";
 import { read, remove, write } from "@/storage";
 import { createStore } from "@/store";
@@ -28,15 +27,12 @@ interface TSyncResponse {
 }
 
 const MAX_BATCH = 200; // The server's limit.
-const REFRESH_MS = 60_000;
 
 const store = createStore<Pick<TSynced, "episodes">>({ episodes: {} });
 const listeners = new Set<(episodeIds: string[]) => void>();
 let userId: string | undefined;
 let pending: Record<string, TPending> = {};
 let version = 0;
-let syncing: Promise<void> | null = null;
-let syncAgain = false;
 
 load();
 session.subscribe(load);
@@ -64,31 +60,12 @@ export const progress = {
   },
 
   /** Never fails. Anything that couldn't be sent stays pending until the next sync. */
-  sync(): Promise<void> {
-    syncAgain = true;
-    syncing ??= run().finally(() => {
-      syncing = null;
-    });
-    return syncing;
-  },
+  sync: oneAtATime(syncOnce),
 
   /** Removes the current user's progress from this device. */
   forget() {
     remove(key("pending"));
     remove(key("synced"));
-  },
-
-  /** Keeps progress up to date while the app is open. */
-  start() {
-    void progress.sync();
-    const subscription = AppState.addEventListener("change", () => void progress.sync());
-    const timer = setInterval(() => {
-      if (AppState.currentState === "active") void progress.sync();
-    }, REFRESH_MS);
-    return () => {
-      clearInterval(timer);
-      subscription.remove();
-    };
   },
 };
 
@@ -103,28 +80,26 @@ function load() {
   store.set({ episodes: { ...synced?.episodes, ...Object.fromEntries(unsent) } });
 }
 
-async function run() {
-  while (syncAgain && userId) {
-    syncAgain = false;
-    const user = userId;
-    const batch = Object.entries(pending).slice(0, MAX_BATCH);
-    let res: TSyncResponse;
-    try {
-      res = await request<TSyncResponse>("/progress/sync", {
-        body: {
-          changes: batch.map(([episode_id, { at, played, position }]) =>
-            ({ age_ms: Math.max(0, Date.now() - at), episode_id, played, position })),
-          since: version,
-        },
-        method: "POST",
-      });
-    } catch {
-      return;
-    }
-    if (user !== userId) continue;
-    apply(res, batch);
-    if (batch.length === MAX_BATCH) syncAgain = true;
+async function syncOnce() {
+  if (!userId) return false;
+  const user = userId;
+  const batch = Object.entries(pending).slice(0, MAX_BATCH);
+  let res: TSyncResponse;
+  try {
+    res = await request<TSyncResponse>("/progress/sync", {
+      body: {
+        changes: batch.map(([episode_id, { at, played, position }]) =>
+          ({ age_ms: Math.max(0, Date.now() - at), episode_id, played, position })),
+        since: version,
+      },
+      method: "POST",
+    });
+  } catch {
+    return false;
   }
+  if (user !== userId) return false;
+  apply(res, batch);
+  return batch.length === MAX_BATCH;
 }
 
 function apply(res: TSyncResponse, sent: [string, TPending][]) {

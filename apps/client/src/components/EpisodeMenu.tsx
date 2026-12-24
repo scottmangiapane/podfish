@@ -1,35 +1,15 @@
 import { useState } from "react";
 
-import type { TEpisode } from "@/api/types";
+import EpisodeSheet from "@/components/EpisodeSheet";
 import IconButton from "@/components/IconButton";
-import Sheet, { SheetItem } from "@/components/Sheet";
-import { playback } from "@/player/playback";
+import type { TTrack } from "@/player/Player";
 
-interface TProps {
-  episode: TEpisode;
-  played: boolean;
-}
-
-export default function EpisodeMenu({ episode, played }: TProps) {
+export default function EpisodeMenu({ track }: { track: TTrack }) {
   const [open, setOpen] = useState(false);
-
-  function togglePlayed() {
-    playback.setPlayed(episode.episode_id, !played);
-    setOpen(false);
-  }
-
   return (
     <>
-      <IconButton color="dim" icon="more-horiz" label={`Options for ${episode.title}`} onPress={() => setOpen(true)} />
-      {open && (
-        <Sheet onClose={() => setOpen(false)} title={episode.title}>
-          <SheetItem
-            icon={played ? "replay" : "check"}
-            label={played ? "Mark as unplayed" : "Mark as played"}
-            onPress={togglePlayed}
-          />
-        </Sheet>
-      )}
+      <IconButton color="dim" icon="more-horiz" label={`Options for ${track.title}`} onPress={() => setOpen(true)} />
+      {open && <EpisodeSheet onClose={() => setOpen(false)} track={track} />}
     </>
   );
 }

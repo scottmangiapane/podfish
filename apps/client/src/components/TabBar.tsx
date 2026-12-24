@@ -1,22 +1,18 @@
-import { Link, usePathname, type Href } from "expo-router";
+import { Link, usePathname } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import Icon, { type TIconName } from "@/components/Icon";
+import Icon from "@/components/Icon";
 import Text from "@/components/Text";
-
-const TABS: { href: Href; icon: TIconName; label: string }[] = [
-  { href: "/", icon: "grid-view", label: "Podcasts" },
-  { href: "/you", icon: "person-outline", label: "You" },
-];
+import { currentSection, SECTIONS } from "@/navigation";
 
 export default function TabBar() {
   const insets = useSafeAreaInsets();
-  const inYou = usePathname().startsWith("/you");
+  const current = currentSection(usePathname());
   return (
     <View role="navigation" style={{ flexDirection: "row", paddingBottom: insets.bottom + 6, paddingTop: 6 }}>
-      {TABS.map(({ href, icon, label }) => {
-        const selected = inYou === (href === "/you");
+      {SECTIONS.map(({ href, icon, label }) => {
+        const selected = href === current;
         const color = selected ? "accent" : "dim";
         return (
           <Link asChild dismissTo href={href} key={label}>

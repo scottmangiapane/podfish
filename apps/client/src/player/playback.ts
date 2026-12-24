@@ -1,6 +1,7 @@
 import { createExpoAudioPlayer } from "@/player/expoAudioPlayer";
 import type { TTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
+import { queue } from "@/player/queue";
 import { read, remove, write } from "@/storage";
 import { createStore } from "@/store";
 
@@ -88,6 +89,7 @@ export const playback = {
     const current = store.get();
     if (loaded && current.track?.id === track.id) return player.play();
     if (loaded) savePosition(current.position);
+    queue.remove(track.id);
     const { position } = progress.get(track.id);
     write("playback.track", track);
     store.set({ track, position, duration: track.duration, loading: true });
@@ -130,7 +132,11 @@ export const playback = {
   },
 
   setPlayed(episodeId: string, played: boolean) {
-    if (loaded && store.get().track?.id === episodeId) stop();
+    if (played) queue.remove(episodeId);
+    if (loaded && store.get().track?.id === episodeId) {
+      if (played && store.get().playing) return finish();
+      stop();
+    }
     progress.save(episodeId, 0, played);
     if (store.get().track?.id === episodeId) store.set({ position: 0 });
     sync();
@@ -145,10 +151,16 @@ export const playback = {
 };
 
 function finish() {
-  const { track } = store.get();
-  stop();
-  store.set({ position: 0 });
+  const { sleepAt, track } = store.get();
   if (track) progress.save(track.id, 0, true);
+  const next = queue.next();
+  if (next && (sleepAt === null || Date.now() < sleepAt)) {
+    // Not stopped first, because Android won't let a stopped app start again in the background.
+    loaded = false;
+    return playback.playTrack(next);
+  }
+  stop();
+  store.set({ position: 0, sleepAt: null });
   sync();
 }
 

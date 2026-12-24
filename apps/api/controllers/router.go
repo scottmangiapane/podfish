@@ -58,9 +58,14 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 	// Episodes
 	authorized.GET("/episodes", ctl.GetEpisodes)
 	authorized.GET("/episodes/:id", ctl.GetEpisode)
+	authorized.GET("/episodes/in-progress", ctl.GetInProgressEpisodes)
+	authorized.GET("/episodes/new", ctl.GetNewEpisodes)
 
 	// Progress
 	authorized.POST("/progress/sync", ctl.PostProgressSync)
+
+	// Queue
+	authorized.POST("/queue/sync", ctl.PostQueueSync)
 
 	// Sessions
 	authorized.GET("/sessions", ctl.GetSessions)
@@ -70,6 +75,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 	authorized.GET("/subscriptions", ctl.GetSubscriptions)
 	authorized.POST("/subscriptions", ctl.PostSubscription)
 	authorized.GET("/subscriptions/:id", ctl.GetSubscription)
+	authorized.PUT("/subscriptions/:id", ctl.PutSubscription)
 	authorized.DELETE("/subscriptions/:id", ctl.DeleteSubscription)
 	r.POST("/api/v1/subscriptions/import", middleware.LimitBody(maxOPMLSize), requireAuth, ctl.PostSubscriptionsImport)
 

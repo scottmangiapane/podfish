@@ -15,13 +15,15 @@ export interface TPodcast {
   image_url: string;
   last_sync_at: string | null;
   last_sync_error: string;
+  hide_new: boolean;
 }
 
 export interface TEpisode {
   episode_id: string;
   podcast_id: string;
+  podcast_title: string;
+  podcast_image_url: string;
   title: string;
-  description: string;
   published_at: string;
   duration: number;
   audio_url: string;

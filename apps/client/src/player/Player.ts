@@ -1,3 +1,5 @@
+import type { TEpisode } from "@/api/types";
+
 export const SKIP_BACK_SECONDS = 10;
 export const SKIP_FORWARD_SECONDS = 30;
 
@@ -9,6 +11,18 @@ export interface TTrack {
   audioUrl: string;
   artworkUrl: string;
   duration: number; // From the feed, so it's often a little off.
+}
+
+export function toTrack(episode: TEpisode): TTrack {
+  return {
+    id: episode.episode_id,
+    podcastId: episode.podcast_id,
+    title: episode.title,
+    podcastTitle: episode.podcast_title,
+    audioUrl: episode.audio_url,
+    artworkUrl: episode.image_url || episode.podcast_image_url,
+    duration: episode.duration,
+  };
 }
 
 export interface TPlayerStatus {

@@ -46,7 +46,7 @@ export default function Podcast() {
       onEndReached={() => {
         if (episodes.hasNextPage && !episodes.isFetching) void episodes.fetchNextPage();
       }}
-      renderItem={({ item }) => <EpisodeRow episode={item} podcast={podcast} />}
+      renderItem={({ item }) => <EpisodeRow episode={item} />}
       style={{ flex: 1 }}
     />
   );

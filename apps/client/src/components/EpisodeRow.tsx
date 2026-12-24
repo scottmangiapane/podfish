@@ -1,22 +1,19 @@
 import { View } from "react-native";
 
-import type { TEpisode, TPodcast } from "@/api/types";
+import type { TEpisode } from "@/api/types";
 import EpisodeMenu from "@/components/EpisodeMenu";
 import Icon from "@/components/Icon";
-import IconButton from "@/components/IconButton";
+import PlayEpisodeButton from "@/components/PlayEpisodeButton";
 import Text from "@/components/Text";
 import { formatDate, formatDuration } from "@/format";
 import { playback } from "@/player/playback";
+import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
 import { useColors } from "@/theme";
 
-interface TProps {
-  episode: TEpisode;
-  podcast: TPodcast;
-}
-
-export default function EpisodeRow({ episode, podcast }: TProps) {
+export default function EpisodeRow({ episode }: { episode: TEpisode }) {
   const colors = useColors();
+  const track = toTrack(episode);
   const isCurrent = playback.use((state) => state.track?.id === episode.episode_id);
   const isPlaying = playback.use((state) => isCurrent && state.playing);
   const wasPlayed = progress.use((state) => state.episodes[episode.episode_id]?.played ?? false);
@@ -29,19 +26,6 @@ export default function EpisodeRow({ episode, podcast }: TProps) {
     return position > 0 && duration > position ? Math.ceil((duration - position) / 60) : 0;
   });
 
-  function play() {
-    if (isCurrent) return playback.toggle();
-    playback.playTrack({
-      id: episode.episode_id,
-      podcastId: podcast.podcast_id,
-      title: episode.title,
-      podcastTitle: podcast.title,
-      audioUrl: episode.audio_url,
-      artworkUrl: episode.image_url || podcast.image_url,
-      duration: episode.duration,
-    });
-  }
-
   return (
     <View
       style={{
@@ -53,13 +37,7 @@ export default function EpisodeRow({ episode, podcast }: TProps) {
         paddingVertical: 14,
       }}
     >
-      <IconButton
-        background={isCurrent ? "accent" : "card"}
-        color={isCurrent ? "onAccent" : "accent"}
-        icon={isPlaying ? "pause" : "play-arrow"}
-        label={`${isPlaying ? "Pause" : "Play"} ${episode.title}`}
-        onPress={play}
-      />
+      <PlayEpisodeButton track={track} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text color={played ? "dim" : "text"} numberOfLines={2} size={16} weight="semibold">{episode.title}</Text>
         <View style={{ flexDirection: "row", gap: 10 }}>
@@ -76,7 +54,7 @@ export default function EpisodeRow({ episode, podcast }: TProps) {
           )}
         </View>
       </View>
-      <EpisodeMenu episode={episode} played={played} />
+      <EpisodeMenu track={track} />
     </View>
   );
 }

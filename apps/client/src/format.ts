@@ -28,6 +28,16 @@ export function formatDate(iso: string) {
   return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year });
 }
 
+/** Like formatDate, but with the weekday for the past week. */
+export function formatDay(iso: string) {
+  const label = formatDate(iso);
+  if (label === "Today" || label === "Yesterday") return label;
+  const date = new Date(iso);
+  const now = new Date();
+  const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+  return date >= weekAgo && date < now ? date.toLocaleDateString(undefined, { weekday: "long" }) : label;
+}
+
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&gt;": ">", "&lt;": "<", "&nbsp;": " ", "&quot;": '"' };
 
 /** Descriptions are HTML, but only their text is shown. */

@@ -30,6 +30,27 @@ definitions:
       url:
         type: string
     type: object
+  controllers.listedEpisode:
+    properties:
+      audio_url:
+        type: string
+      duration:
+        type: integer
+      episode_id:
+        type: string
+      image_url:
+        type: string
+      podcast_id:
+        type: string
+      podcast_image_url:
+        type: string
+      podcast_title:
+        type: string
+      published_at:
+        type: string
+      title:
+        type: string
+    type: object
   controllers.passwordRequest:
     properties:
       current_password:
@@ -80,6 +101,44 @@ definitions:
       changes:
         items:
           $ref: '#/definitions/models.Progress'
+        type: array
+      version:
+        type: integer
+    type: object
+  controllers.queueChange:
+    properties:
+      action:
+        enum:
+        - append
+        - insert
+        - remove
+        type: string
+      after_id:
+        description: for insert, or empty to go first
+        type: string
+      episode_id:
+        type: string
+    required:
+    - episode_id
+    type: object
+  controllers.queueSyncRequest:
+    properties:
+      changes:
+        items:
+          $ref: '#/definitions/controllers.queueChange'
+        maxItems: 200
+        type: array
+      version:
+        description: from the last sync, or 0
+        minimum: 0
+        type: integer
+    type: object
+  controllers.queueSyncResponse:
+    properties:
+      episodes:
+        description: null if nothing changed since the given version
+        items:
+          $ref: '#/definitions/controllers.listedEpisode'
         type: array
       version:
         type: integer
@@ -164,6 +223,35 @@ definitions:
     required:
     - rss
     type: object
+  controllers.subscriptionResponse:
+    properties:
+      author:
+        type: string
+      description:
+        type: string
+      hide_new:
+        description: from the list of new episodes
+        type: boolean
+      image_url:
+        type: string
+      last_sync_at:
+        type: string
+      last_sync_error:
+        type: string
+      podcast_id:
+        type: string
+      rss:
+        type: string
+      title:
+        type: string
+    type: object
+  controllers.subscriptionSettings:
+    properties:
+      hide_new:
+        type: boolean
+    required:
+    - hide_new
+    type: object
   models.Episode:
     properties:
       audio_url:
@@ -181,25 +269,6 @@ definitions:
       podcast_id:
         type: string
       published_at:
-        type: string
-      title:
-        type: string
-    type: object
-  models.Podcast:
-    properties:
-      author:
-        type: string
-      description:
-        type: string
-      image_url:
-        type: string
-      last_sync_at:
-        type: string
-      last_sync_error:
-        type: string
-      podcast_id:
-        type: string
-      rss:
         type: string
       title:
         type: string
@@ -353,7 +422,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/models.Episode'
+              $ref: '#/definitions/controllers.listedEpisode'
             type: array
       tags:
       - episodes
@@ -370,6 +439,30 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/models.Episode'
+      tags:
+      - episodes
+  /episodes/in-progress:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.listedEpisode'
+            type: array
+      summary: Episodes that the user has started but not finished, latest first
+      tags:
+      - episodes
+  /episodes/new:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.listedEpisode'
+            type: array
+      summary: Recent episodes that the user hasn't started
       tags:
       - episodes
   /invites:
@@ -401,6 +494,23 @@ paths:
       summary: Send and receive playback progress
       tags:
       - progress
+  /queue/sync:
+    post:
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.queueSyncRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.queueSyncResponse'
+      summary: Send and receive changes to the queue
+      tags:
+      - queue
   /sessions:
     get:
       responses:
@@ -432,7 +542,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/models.Podcast'
+              $ref: '#/definitions/controllers.subscriptionResponse'
             type: array
       tags:
       - subscriptions
@@ -448,7 +558,7 @@ paths:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/models.Podcast'
+            $ref: '#/definitions/controllers.subscriptionResponse'
       tags:
       - subscriptions
   /subscriptions/{id}:
@@ -475,7 +585,27 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Podcast'
+            $ref: '#/definitions/controllers.subscriptionResponse'
+      tags:
+      - subscriptions
+    put:
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.subscriptionSettings'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.subscriptionResponse'
       tags:
       - subscriptions
   /subscriptions/import:

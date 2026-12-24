@@ -1,7 +1,11 @@
 import { QueryClient, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { useFocusEffect } from "expo-router";
+import { useCallback } from "react";
 
 import { ApiError, request } from "@/api/request";
 import type { TDevice, TEpisode, TImportResult, TPodcast, TUser } from "@/api/types";
+import { progress } from "@/player/progress";
+import { queue } from "@/player/queue";
 
 const PAGE_SIZE = 50;
 const SYNC_CHECK_MS = 5000;
@@ -49,6 +53,44 @@ export function useEpisodes(podcast: TPodcast | undefined) {
   });
 }
 
+export function useNewEpisodes() {
+  return useEpisodeList("new");
+}
+
+export function useEpisodesInProgress() {
+  return useEpisodeList("in-progress");
+}
+
+function useEpisodeList(list: "in-progress" | "new") {
+  const query = useQuery({
+    queryKey: ["episodes", list],
+    queryFn: async () => {
+      // Both lists depend on what's been played, so the server has to know about it first.
+      await progress.sync();
+      return request<TEpisode[]>(`/episodes/${list}`);
+    },
+  });
+  const { refetch } = query;
+  // Tabs stay open in the background, so going back to one doesn't reload it otherwise.
+  useFocusEffect(useCallback(() => void refetch(), [refetch]));
+  return query;
+}
+
+export function useHideNew() {
+  return useMutation({
+    mutationFn: ({ hide, id }: { hide: boolean; id: string }) =>
+      request<TPodcast>(`/subscriptions/${id}`, { body: { hide_new: hide }, method: "PUT" }),
+    onMutate: ({ hide, id }) => {
+      queryClient.setQueryData<TPodcast[]>(["subscriptions"], (podcasts) =>
+        podcasts?.map((podcast) => podcast.podcast_id === id ? { ...podcast, hide_new: hide } : podcast));
+    },
+    onSettled: () => Promise.all([
+      refreshSubscriptions(),
+      queryClient.invalidateQueries({ queryKey: ["episodes", "new"] }),
+    ]),
+  });
+}
+
 export function useAddPodcast() {
   return useMutation({
     mutationFn: (rss: string) => request<TPodcast>("/subscriptions", { body: { rss }, method: "POST" }),
@@ -67,7 +109,10 @@ export function useImportPodcasts() {
 export function useUnsubscribe() {
   return useMutation({
     mutationFn: (id: string) => request(`/subscriptions/${id}`, { method: "DELETE" }),
-    onSuccess: refreshSubscriptions,
+    onSuccess: () => {
+      void queue.sync(); // The server also takes its episodes out of the queue.
+      return refreshSubscriptions();
+    },
   });
 }
 

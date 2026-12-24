@@ -15,7 +15,8 @@ import (
 )
 
 const (
-	SessionCookie = "session"
+	// Browsers share cookies between ports, so a plain name could clash with other apps on the same server.
+	SessionCookie = "podcastapp_session"
 
 	renewInterval = time.Hour
 	sessionKey    = "session"
