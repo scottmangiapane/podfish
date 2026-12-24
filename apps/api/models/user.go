@@ -1,0 +1,39 @@
+package models
+
+import "time"
+
+type User struct {
+	UserID       string    `json:"user_id" gorm:"primaryKey"`
+	Username     string    `json:"username"`
+	Email        *string   `json:"email"`
+	PasswordHash string    `json:"-"`
+	IsAdmin      bool      `json:"is_admin"`
+	CreatedAt    time.Time `json:"created_at"`
+}
+
+type Session struct {
+	SessionID       string    `json:"session_id" gorm:"primaryKey"`
+	UserID          string    `json:"-"`
+	User            User      `json:"-"`
+	TokenHash       string    `json:"-"`
+	DeviceName      string    `json:"device_name"`
+	LifetimeSeconds int64     `json:"-"`
+	CreatedAt       time.Time `json:"created_at"`
+	LastUsedAt      time.Time `json:"last_used_at"`
+	ExpiresAt       time.Time `json:"-"`
+}
+
+const (
+	LinkInvite = "invite"
+	LinkReset  = "reset"
+	LinkSetup  = "setup"
+)
+
+// Link is a one-time token that gets sent to someone. Its row is deleted on use.
+type Link struct {
+	TokenHash string `gorm:"primaryKey"`
+	Kind      string
+	UserID    *string // set for password resets only
+	CreatedAt time.Time
+	ExpiresAt time.Time
+}

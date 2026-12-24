@@ -1,0 +1,21 @@
+services:
+  api:
+    build: apps/api
+    env_file:
+      - path: apps/api/.env
+        required: false
+    environment:
+      DATABASE_PATH: /data/app.db
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      interval: 30s
+      start_period: 5s
+      timeout: 3s
+    ports:
+      - 127.0.0.1:8080:8080
+    restart: unless-stopped
+    volumes:
+      - data:/data
+
+volumes:
+  data:

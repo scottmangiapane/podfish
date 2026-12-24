@@ -1,0 +1,100 @@
+package controllers
+
+import (
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+
+	"podcastapp/api/config"
+	"podcastapp/api/feeds"
+	"podcastapp/api/middleware"
+)
+
+const (
+	maxBodySize = 64 * 1024
+	maxOPMLSize = 5 * 1024 * 1024
+)
+
+type Controller struct {
+	cfg   config.Config
+	db    *gorm.DB
+	feeds *feeds.Service
+}
+
+// @title    Podcast API
+// @version  1
+// @BasePath /api/v1
+func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Engine, error) {
+	ctl := &Controller{cfg: cfg, db: db, feeds: service}
+
+	r := gin.New()
+	if err := r.SetTrustedProxies(cfg.TrustedProxies); err != nil {
+		return nil, err
+	}
+	protectOrigin, err := middleware.ProtectOrigin(cfg.WebOrigin)
+	if err != nil {
+		return nil, err
+	}
+	r.Use(gin.Logger(), gin.Recovery(), securityHeaders(cfg.UsesTLS()), protectOrigin)
+	r.NoRoute(func(c *gin.Context) {
+		middleware.Abort(c, http.StatusNotFound, "Not found")
+	})
+	r.GET("/healthz", func(c *gin.Context) { c.String(http.StatusOK, "OK") })
+
+	v1 := r.Group("/api/v1", middleware.LimitBody(maxBodySize))
+	requireAuth := middleware.RequireAuth(db, cfg.UsesTLS())
+
+	// Auth
+	v1.GET("/auth/options", ctl.GetAuthOptions)
+	limited := v1.Group("/auth", middleware.RateLimit(20, 5*time.Minute))
+	limited.POST("/reset-password", ctl.PostResetPassword)
+	limited.POST("/reset-password/confirm", ctl.PostResetPasswordConfirm)
+	limited.POST("/sign-in", ctl.PostSignIn)
+	limited.POST("/sign-up", ctl.PostSignUp)
+
+	authorized := v1.Group("/", requireAuth)
+	authorized.POST("/auth/sign-out", ctl.PostSignOut)
+
+	// Episodes
+	authorized.GET("/episodes", ctl.GetEpisodes)
+	authorized.GET("/episodes/:id", ctl.GetEpisode)
+
+	// Sessions
+	authorized.GET("/sessions", ctl.GetSessions)
+	authorized.DELETE("/sessions/:id", ctl.DeleteSession)
+
+	// Subscriptions
+	authorized.GET("/subscriptions", ctl.GetSubscriptions)
+	authorized.POST("/subscriptions", ctl.PostSubscription)
+	authorized.GET("/subscriptions/:id", ctl.GetSubscription)
+	authorized.DELETE("/subscriptions/:id", ctl.DeleteSubscription)
+	r.POST("/api/v1/subscriptions/import", middleware.LimitBody(maxOPMLSize), requireAuth, ctl.PostSubscriptionsImport)
+
+	// Users
+	authorized.GET("/users/me", ctl.GetMe)
+	passwordLimit := middleware.RateLimit(20, 5*time.Minute)
+	authorized.PUT("/users/me/email", passwordLimit, ctl.PutMyEmail)
+	authorized.PUT("/users/me/password", passwordLimit, ctl.PutMyPassword)
+
+	// Admin
+	admin := authorized.Group("/", middleware.RequireAdmin)
+	admin.POST("/invites", ctl.PostInvite)
+	admin.GET("/users", ctl.GetUsers)
+	admin.POST("/users/:id/reset-link", ctl.PostUserResetLink)
+
+	return r, nil
+}
+
+func securityHeaders(usesTLS bool) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		c.Header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+		c.Header("Referrer-Policy", "no-referrer")
+		c.Header("X-Content-Type-Options", "nosniff")
+		if usesTLS {
+			c.Header("Strict-Transport-Security", "max-age=31536000")
+		}
+	}
+}

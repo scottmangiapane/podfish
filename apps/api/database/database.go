@@ -1,0 +1,85 @@
+package database
+
+import (
+	"embed"
+	"fmt"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/glebarez/sqlite"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+)
+
+//go:embed migrations/*.sql
+var migrations embed.FS
+
+func Open(path string) (*gorm.DB, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, fmt.Errorf("failed to create database directory: %w", err)
+	}
+	dsn := "file:" + path +
+		"?_pragma=busy_timeout(10000)&_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_txlock=immediate"
+	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{
+		NowFunc: Now,
+		Logger: logger.New(log.Default(), logger.Config{
+			IgnoreRecordNotFoundError: true,
+			LogLevel:                  logger.Warn,
+			// Keeps private feed URLs out of the logs.
+			ParameterizedQueries: true,
+			SlowThreshold:        time.Second,
+		}),
+		TranslateError: true,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to connect to database: %w", err)
+	}
+	if err := migrate(db); err != nil {
+		return nil, fmt.Errorf("failed to migrate database: %w", err)
+	}
+	return db, nil
+}
+
+// Now is always UTC, since SQLite compares times as text.
+func Now() time.Time { return time.Now().UTC().Truncate(time.Microsecond) }
+
+func migrate(db *gorm.DB) error {
+	files, err := fs.Glob(migrations, "migrations/*.sql")
+	if err != nil {
+		return err
+	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec("CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY)").Error; err != nil {
+			return err
+		}
+		for _, file := range files {
+			var count int64
+			if err := tx.Table("migrations").Where("name = ?", file).Count(&count).Error; err != nil {
+				return err
+			}
+			if count > 0 {
+				continue
+			}
+			sql, err := migrations.ReadFile(file)
+			if err != nil {
+				return err
+			}
+			for statement := range strings.SplitSeq(string(sql), ";\n") {
+				if strings.TrimSpace(statement) == "" {
+					continue
+				}
+				if err := tx.Exec(statement).Error; err != nil {
+					return fmt.Errorf("%s: %w", file, err)
+				}
+			}
+			if err := tx.Exec("INSERT INTO migrations (name) VALUES (?)", file).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}

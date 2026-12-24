@@ -1,0 +1,496 @@
+basePath: /api/v1
+definitions:
+  controllers.authOptions:
+    properties:
+      email_reset_enabled:
+        type: boolean
+    type: object
+  controllers.emailRequest:
+    properties:
+      current_password:
+        maxLength: 128
+        type: string
+      email:
+        description: empty to remove
+        type: string
+    required:
+    - current_password
+    type: object
+  controllers.importResponse:
+    properties:
+      added:
+        type: integer
+      already_subscribed:
+        type: integer
+      invalid:
+        type: integer
+    type: object
+  controllers.linkResponse:
+    properties:
+      url:
+        type: string
+    type: object
+  controllers.passwordRequest:
+    properties:
+      current_password:
+        maxLength: 128
+        type: string
+      new_password:
+        maxLength: 128
+        minLength: 8
+        type: string
+    required:
+    - current_password
+    - new_password
+    type: object
+  controllers.resetPasswordConfirmRequest:
+    properties:
+      password:
+        maxLength: 128
+        minLength: 8
+        type: string
+      token:
+        type: string
+    required:
+    - password
+    - token
+    type: object
+  controllers.resetPasswordRequest:
+    properties:
+      login:
+        maxLength: 254
+        type: string
+    required:
+    - login
+    type: object
+  controllers.sessionResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+    type: object
+  controllers.signInRequest:
+    properties:
+      device_name:
+        maxLength: 100
+        type: string
+      login:
+        description: username or email
+        maxLength: 254
+        type: string
+      password:
+        maxLength: 128
+        type: string
+      remember_me:
+        type: boolean
+      use_token:
+        description: Native apps set this to get a token back instead of a cookie.
+        type: boolean
+    required:
+    - login
+    - password
+    type: object
+  controllers.signUpRequest:
+    properties:
+      device_name:
+        maxLength: 100
+        type: string
+      email:
+        type: string
+      password:
+        maxLength: 128
+        minLength: 8
+        type: string
+      remember_me:
+        type: boolean
+      token:
+        type: string
+      use_token:
+        description: Native apps set this to get a token back instead of a cookie.
+        type: boolean
+      username:
+        type: string
+    required:
+    - password
+    - token
+    - username
+    type: object
+  controllers.subscriptionRequest:
+    properties:
+      rss:
+        type: string
+    required:
+    - rss
+    type: object
+  models.Episode:
+    properties:
+      audio_url:
+        type: string
+      description:
+        type: string
+      duration:
+        type: integer
+      episode_id:
+        type: string
+      guid:
+        type: string
+      image_url:
+        type: string
+      podcast_id:
+        type: string
+      published_at:
+        type: string
+      title:
+        type: string
+    type: object
+  models.Podcast:
+    properties:
+      author:
+        type: string
+      description:
+        type: string
+      image_url:
+        type: string
+      last_sync_at:
+        type: string
+      last_sync_error:
+        type: string
+      podcast_id:
+        type: string
+      rss:
+        type: string
+      title:
+        type: string
+    type: object
+  models.Session:
+    properties:
+      created_at:
+        type: string
+      device_name:
+        type: string
+      last_used_at:
+        type: string
+      session_id:
+        type: string
+    type: object
+  models.User:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      is_admin:
+        type: boolean
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+info:
+  contact: {}
+  title: Podcast API
+  version: "1"
+paths:
+  /auth/options:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.authOptions'
+      tags:
+      - auth
+  /auth/reset-password:
+    post:
+      description: Succeeds even if there's no such account, so it can't be used to
+        find out who has one.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.resetPasswordRequest'
+      responses:
+        "204":
+          description: No Content
+      summary: Email a password reset link
+      tags:
+      - auth
+  /auth/reset-password/confirm:
+    post:
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.resetPasswordConfirmRequest'
+      responses:
+        "204":
+          description: No Content
+      summary: Choose a new password from a reset link
+      tags:
+      - auth
+  /auth/sign-in:
+    post:
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.signInRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.sessionResponse'
+      tags:
+      - auth
+  /auth/sign-out:
+    post:
+      responses:
+        "204":
+          description: No Content
+      tags:
+      - auth
+  /auth/sign-up:
+    post:
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.signUpRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/controllers.sessionResponse'
+      summary: Create an account from an invite or setup link
+      tags:
+      - auth
+  /episodes:
+    get:
+      parameters:
+      - description: ID of the last episode on the previous page
+        in: query
+        name: cursor
+        type: string
+      - default: 50
+        description: Limit
+        in: query
+        name: limit
+        type: integer
+      - description: Podcast ID
+        in: query
+        name: podcast_id
+        type: string
+      - default: desc
+        description: Sort by date
+        enum:
+        - asc
+        - desc
+        in: query
+        name: sort
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Episode'
+            type: array
+      tags:
+      - episodes
+  /episodes/{id}:
+    get:
+      parameters:
+      - description: Episode ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Episode'
+      tags:
+      - episodes
+  /invites:
+    post:
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/controllers.linkResponse'
+      tags:
+      - admin
+  /sessions:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Session'
+            type: array
+      tags:
+      - sessions
+  /sessions/{id}:
+    delete:
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      tags:
+      - sessions
+  /subscriptions:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Podcast'
+            type: array
+      tags:
+      - subscriptions
+    post:
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.subscriptionRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Podcast'
+      tags:
+      - subscriptions
+  /subscriptions/{id}:
+    delete:
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      tags:
+      - subscriptions
+    get:
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Podcast'
+      tags:
+      - subscriptions
+  /subscriptions/import:
+    post:
+      consumes:
+      - text/xml
+      description: Episodes show up over the next few minutes as each feed is fetched.
+      parameters:
+      - description: OPML file
+        in: body
+        name: request
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.importResponse'
+      summary: Import an OPML file
+      tags:
+      - subscriptions
+  /users:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.User'
+            type: array
+      tags:
+      - admin
+  /users/{id}/reset-link:
+    post:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/controllers.linkResponse'
+      tags:
+      - admin
+  /users/me:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+      tags:
+      - users
+  /users/me/email:
+    put:
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.emailRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+      tags:
+      - users
+  /users/me/password:
+    put:
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.passwordRequest'
+      responses:
+        "204":
+          description: No Content
+      summary: Change password and sign out other devices
+      tags:
+      - users
+swagger: "2.0"

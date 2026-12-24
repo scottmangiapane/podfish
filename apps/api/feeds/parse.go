@@ -1,0 +1,135 @@
+package feeds
+
+import (
+	"bytes"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/microcosm-cc/bluemonday"
+	"github.com/mmcdole/gofeed"
+
+	"podcastapp/api/models"
+)
+
+var (
+	descriptionPolicy = newDescriptionPolicy()
+	textPolicy        = bluemonday.StrictPolicy()
+)
+
+type parsedFeed struct {
+	title       string
+	author      string
+	description string
+	imageURL    string
+	episodes    []models.Episode // PublishedAt is zero if the feed has no usable date
+}
+
+// Descriptions come from strangers, so only basic formatting is kept.
+func newDescriptionPolicy() *bluemonday.Policy {
+	policy := bluemonday.NewPolicy()
+	policy.AllowElements("b", "br", "em", "i", "li", "ol", "p", "strong", "ul")
+	policy.AllowAttrs("href").OnElements("a")
+	policy.AllowURLSchemes("http", "https", "mailto")
+	policy.RequireNoFollowOnLinks(true)
+	policy.RequireNoReferrerOnLinks(true)
+	return policy
+}
+
+func parse(body []byte) (*parsedFeed, error) {
+	feed, err := gofeed.NewParser().Parse(bytes.NewReader(body))
+	if err != nil {
+		return nil, errNotAFeed
+	}
+
+	parsed := &parsedFeed{
+		title:       plainText(feed.Title),
+		description: descriptionPolicy.Sanitize(feed.Description),
+	}
+	if feed.Image != nil {
+		parsed.imageURL = httpURL(feed.Image.URL)
+	}
+	if feed.ITunesExt != nil {
+		parsed.author = plainText(feed.ITunesExt.Author)
+		if image := httpURL(feed.ITunesExt.Image); image != "" {
+			parsed.imageURL = image
+		}
+	}
+
+	seen := map[string]bool{}
+	for _, item := range feed.Items {
+		episode := parseEpisode(item)
+		if episode.AudioURL == "" || seen[episode.GUID] {
+			continue
+		}
+		seen[episode.GUID] = true
+		parsed.episodes = append(parsed.episodes, episode)
+	}
+	return parsed, nil
+}
+
+func parseEpisode(item *gofeed.Item) models.Episode {
+	episode := models.Episode{
+		GUID:        strings.TrimSpace(item.GUID),
+		Title:       plainText(item.Title),
+		Description: descriptionPolicy.Sanitize(longest(item.Description, item.Content)),
+	}
+	for _, enclosure := range item.Enclosures {
+		// Some feeds leave out the type, but video is never playable here.
+		if !strings.HasPrefix(enclosure.Type, "video/") && !strings.HasPrefix(enclosure.Type, "image/") {
+			episode.AudioURL = httpURL(enclosure.URL)
+			break
+		}
+	}
+	if episode.GUID == "" {
+		episode.GUID = episode.AudioURL
+	}
+	if item.PublishedParsed != nil {
+		episode.PublishedAt = item.PublishedParsed.UTC().Truncate(time.Second)
+	}
+	if item.ITunesExt != nil {
+		episode.Duration = parseDuration(item.ITunesExt.Duration)
+		episode.ImageURL = httpURL(item.ITunesExt.Image)
+	}
+	return episode
+}
+
+// Durations are either plain seconds or [HH:]MM:SS. Returns 0 if unknown.
+func parseDuration(input string) int {
+	parts := strings.Split(strings.TrimSpace(input), ":")
+	if len(parts) > 3 {
+		return 0
+	}
+	total := 0
+	for _, part := range parts {
+		whole, _, _ := strings.Cut(part, ".")
+		n, err := strconv.Atoi(whole)
+		if err != nil || n < 0 || n > 1_000_000 {
+			return 0
+		}
+		total = total*60 + n
+	}
+	return total
+}
+
+func plainText(input string) string {
+	text := textPolicy.Sanitize(input)
+	// The policy escapes text for HTML, but titles are shown as is.
+	return strings.TrimSpace(strings.NewReplacer("&#39;", "'", "&#34;", `"`, "&lt;", "<", "&gt;", ">", "&amp;", "&").Replace(text))
+}
+
+func httpURL(input string) string {
+	u, err := url.Parse(strings.TrimSpace(input))
+	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return ""
+	}
+	return u.String()
+}
+
+func longest(a, b string) string {
+	if len(b) > len(a) {
+		return b
+	}
+	return a
+}
