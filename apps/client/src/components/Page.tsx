@@ -1,6 +1,6 @@
 import { useRouter, type Href } from "expo-router";
 import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import IconButton from "@/components/IconButton";
@@ -47,7 +47,7 @@ interface TPageProps extends THeaderProps {
 export default function Page({ children, ...header }: TPageProps) {
   const isWide = useIsWide();
   return (
-    <View style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <PageHeader {...header} />
       <ScrollView
         contentContainerStyle={{ gap: 20, maxWidth: 640, padding: isWide ? 36 : 20, paddingTop: 8 }}
@@ -55,6 +55,6 @@ export default function Page({ children, ...header }: TPageProps) {
       >
         {children}
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
