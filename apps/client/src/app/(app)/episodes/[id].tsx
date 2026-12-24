@@ -7,11 +7,12 @@ import type { TEpisodeDetails } from "@/api/types";
 import Button from "@/components/Button";
 import Cover from "@/components/Cover";
 import EpisodeMenu from "@/components/EpisodeMenu";
+import FormattedText from "@/components/FormattedText";
 import IconButton from "@/components/IconButton";
 import Message from "@/components/Message";
-import ShowNotes from "@/components/ShowNotes";
 import Text, { FONTS } from "@/components/Text";
 import { formatDate, formatDuration } from "@/format";
+import { plainText } from "@/html";
 import { usePageTitle } from "@/pageTitle";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
@@ -86,7 +87,9 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
         />
         <EpisodeMenu track={track} />
       </View>
-      <ShowNotes html={episode.description} />
+      {plainText(episode.description) === ""
+        ? <Text color="dim">{"This episode doesn't have show notes."}</Text>
+        : <FormattedText html={episode.description} />}
     </>
   );
 }

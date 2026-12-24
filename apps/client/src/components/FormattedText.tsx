@@ -6,10 +6,12 @@ import Text from "@/components/Text";
 import { parseHTML } from "@/html";
 import { useColors } from "@/theme";
 
-export default function ShowNotes({ html }: { html: string }) {
+export const LINE_HEIGHT = 25;
+
+/** Shows a description with its paragraphs, lists, and links. */
+export default function FormattedText({ html }: { html: string }) {
   const colors = useColors();
   const blocks = useMemo(() => parseHTML(html), [html]);
-  if (blocks.length === 0) return <Text color="dim">{"This episode doesn't have show notes."}</Text>;
   return (
     <View style={{ gap: 12 }}>
       {blocks.map(({ bullet, depth, heading, spans }, index) => (
@@ -19,11 +21,11 @@ export default function ShowNotes({ html }: { html: string }) {
             role={heading ? "heading" : undefined}
             selectable
             size={heading ? 18 : 16}
-            style={{ flex: 1, lineHeight: 25 }}
+            style={{ flex: 1, lineHeight: LINE_HEIGHT }}
             weight={heading ? "bold" : "regular"}
           >
             {spans.map(({ bold, href, italic, text }, spanIndex) => {
-              const style = { fontStyle: italic ? "italic" : "normal" } as const;
+              const style = { fontStyle: italic ? "italic" : "normal", lineHeight: LINE_HEIGHT } as const;
               const weight = heading ? "bold" : bold ? "semibold" : "regular";
               if (!href) return <Text key={spanIndex} size={heading ? 18 : 16} style={style} weight={weight}>{text}</Text>;
               return (

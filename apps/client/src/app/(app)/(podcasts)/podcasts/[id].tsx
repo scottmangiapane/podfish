@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,9 +11,9 @@ import EpisodeRow from "@/components/EpisodeRow";
 import IconButton from "@/components/IconButton";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
+import PodcastDescription from "@/components/PodcastDescription";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
-import { plainText } from "@/html";
 import { usePageTitle } from "@/pageTitle";
 import { useColors, useIsWide } from "@/theme";
 
@@ -23,6 +23,7 @@ export default function Podcast() {
   const isWide = useIsWide();
   const { data: podcast, error } = useSubscription(id);
   const episodes = useEpisodes(podcast);
+  const list = useRef<FlatList>(null);
   usePageTitle(podcast?.title || "Podcast");
 
   if (!podcast) {
@@ -42,25 +43,29 @@ export default function Podcast() {
           : <Text color="dim">{podcast.last_sync_at ? "No episodes yet" : "Episodes will show up here soon"}</Text>
       }
       ListFooterComponent={episodes.isFetchingNextPage ? <ActivityIndicator color={colors.accent} /> : undefined}
-      ListHeaderComponent={<PodcastHeader podcast={podcast} />}
+      ListHeaderComponent={
+        <PodcastHeader
+          onCollapse={() => list.current?.scrollToOffset({ animated: false, offset: 0 })}
+          podcast={podcast}
+        />
+      }
       onEndReached={() => {
         if (episodes.hasNextPage && !episodes.isFetching) void episodes.fetchNextPage();
       }}
+      ref={list}
       renderItem={({ item }) => <EpisodeRow episode={item} />}
       style={{ flex: 1 }}
     />
   );
 }
 
-function PodcastHeader({ podcast }: { podcast: TPodcast }) {
+function PodcastHeader({ onCollapse, podcast }: { onCollapse: () => void; podcast: TPodcast }) {
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();
   const router = useRouter();
   const unsubscribe = useUnsubscribe();
   const [confirming, setConfirming] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const title = podcast.title || podcast.rss;
-  const description = plainText(podcast.description);
 
   function confirm() {
     setConfirming(false);
@@ -81,17 +86,7 @@ function PodcastHeader({ podcast }: { podcast: TPodcast }) {
           {podcast.author !== "" && <Text color="accent" numberOfLines={2} size={16} weight="semibold">{podcast.author}</Text>}
         </View>
       </View>
-      {description !== "" && (
-        <Text
-          accessibilityHint={expanded ? undefined : "Shows the full description"}
-          color="dim"
-          numberOfLines={expanded ? undefined : 3}
-          onPress={() => setExpanded(!expanded)}
-          style={{ maxWidth: 720 }}
-        >
-          {description}
-        </Text>
-      )}
+      <PodcastDescription html={podcast.description} onCollapse={onCollapse} />
       {podcast.last_sync_error !== "" && <Message error={new Error(`Couldn't check for new episodes: ${podcast.last_sync_error}`)} />}
       <Message error={unsubscribe.error} />
       <View style={{ alignItems: "flex-start" }}>
