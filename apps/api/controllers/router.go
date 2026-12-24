@@ -59,6 +59,9 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service) (*gin.Eng
 	authorized.GET("/episodes", ctl.GetEpisodes)
 	authorized.GET("/episodes/:id", ctl.GetEpisode)
 
+	// Progress
+	authorized.POST("/progress/sync", ctl.PostProgressSync)
+
 	// Sessions
 	authorized.GET("/sessions", ctl.GetSessions)
 	authorized.DELETE("/sessions/:id", ctl.DeleteSession)

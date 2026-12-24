@@ -4,6 +4,7 @@ import { queryClient } from "@/api/queries";
 import { request } from "@/api/request";
 import type { TUser } from "@/api/types";
 import { playback } from "@/player/playback";
+import { progress } from "@/player/progress";
 import { session } from "@/session";
 
 interface TSessionResponse {
@@ -28,11 +29,15 @@ export async function signUp(token: string, username: string, email: string, pas
     body: { token, username, email, password, ...sessionOptions(true) },
     method: "POST",
   });
+  playback.unload(); // Someone else may have been signed in.
   session.start(res.user, res.token);
 }
 
 export async function signOut() {
+  playback.unload();
+  await progress.sync();
   await request("/auth/sign-out", { method: "POST" });
+  progress.forget();
   session.clear();
 }
 

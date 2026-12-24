@@ -1,0 +1,159 @@
+import { AppState } from "react-native";
+
+import { request } from "@/api/request";
+import { session } from "@/session";
+import { read, remove, write } from "@/storage";
+import { createStore } from "@/store";
+
+// Progress is saved on this device first and sent to the server when possible,
+// so listening offline is never lost. The server keeps whichever is latest.
+
+interface TProgress {
+  played: boolean;
+  position: number; // in seconds
+}
+
+interface TPending extends TProgress {
+  at: number;
+}
+
+interface TSynced {
+  episodes: Record<string, TProgress>;
+  version: number;
+}
+
+interface TSyncResponse {
+  changes: (TProgress & { episode_id: string })[];
+  version: number;
+}
+
+const MAX_BATCH = 200; // The server's limit.
+const REFRESH_MS = 60_000;
+
+const store = createStore<Pick<TSynced, "episodes">>({ episodes: {} });
+const listeners = new Set<(episodeIds: string[]) => void>();
+let userId: string | undefined;
+let pending: Record<string, TPending> = {};
+let version = 0;
+let syncing: Promise<void> | null = null;
+let syncAgain = false;
+
+load();
+session.subscribe(load);
+
+export const progress = {
+  use: store.use,
+
+  get(episodeId: string): TProgress {
+    return store.get().episodes[episodeId] ?? { played: false, position: 0 };
+  },
+
+  save(episodeId: string, position: number, played = false) {
+    if (!userId) return;
+    const next = { played, position: Math.max(0, Math.floor(position)) };
+    if (isSame(progress.get(episodeId), next)) return;
+    pending[episodeId] = { ...next, at: Date.now() };
+    write(key("pending"), pending);
+    store.set({ episodes: { ...store.get().episodes, [episodeId]: next } });
+  },
+
+  /** Calls the listener when another device has changed something. */
+  onRemoteChange(listener: (episodeIds: string[]) => void) {
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+  },
+
+  /** Never fails. Anything that couldn't be sent stays pending until the next sync. */
+  sync(): Promise<void> {
+    syncAgain = true;
+    syncing ??= run().finally(() => {
+      syncing = null;
+    });
+    return syncing;
+  },
+
+  /** Removes the current user's progress from this device. */
+  forget() {
+    remove(key("pending"));
+    remove(key("synced"));
+  },
+
+  /** Keeps progress up to date while the app is open. */
+  start() {
+    void progress.sync();
+    const subscription = AppState.addEventListener("change", () => void progress.sync());
+    const timer = setInterval(() => {
+      if (AppState.currentState === "active") void progress.sync();
+    }, REFRESH_MS);
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  },
+};
+
+function load() {
+  const nextUserId = session.get().user?.user_id;
+  if (nextUserId === userId) return;
+  userId = nextUserId;
+  const synced = userId ? read<TSynced | null>(key("synced"), null) : null;
+  pending = userId ? read(key("pending"), {}) : {};
+  version = synced?.version ?? 0;
+  const unsent = Object.entries(pending).map(([id, { played, position }]) => [id, { played, position }]);
+  store.set({ episodes: { ...synced?.episodes, ...Object.fromEntries(unsent) } });
+}
+
+async function run() {
+  while (syncAgain && userId) {
+    syncAgain = false;
+    const user = userId;
+    const batch = Object.entries(pending).slice(0, MAX_BATCH);
+    let res: TSyncResponse;
+    try {
+      res = await request<TSyncResponse>("/progress/sync", {
+        body: {
+          changes: batch.map(([episode_id, { at, played, position }]) =>
+            ({ age_ms: Math.max(0, Date.now() - at), episode_id, played, position })),
+          since: version,
+        },
+        method: "POST",
+      });
+    } catch {
+      return;
+    }
+    if (user !== userId) continue;
+    apply(res, batch);
+    if (batch.length === MAX_BATCH) syncAgain = true;
+  }
+}
+
+function apply(res: TSyncResponse, sent: [string, TPending][]) {
+  for (const [id, { at }] of sent) {
+    // It may have changed again while the request was on its way.
+    if (pending[id]?.at === at) delete pending[id];
+  }
+  const episodes = { ...store.get().episodes };
+  const changed: string[] = [];
+  for (const { episode_id, played, position } of res.changes) {
+    const next = { played, position };
+    if (pending[episode_id] || isSame(episodes[episode_id], next)) continue;
+    episodes[episode_id] = next;
+    changed.push(episode_id);
+  }
+  if (sent.length > 0 || changed.length > 0 || res.version !== version) {
+    version = res.version;
+    write(key("synced"), { episodes, version });
+    write(key("pending"), pending);
+  }
+  if (changed.length === 0) return;
+  store.set({ episodes });
+  listeners.forEach((listener) => listener(changed));
+}
+
+function isSame(a: TProgress | undefined, b: TProgress) {
+  return a?.played === b.played && a.position === b.position;
+}
+
+function key(name: string) {
+  return `progress.${userId}.${name}`;
+}

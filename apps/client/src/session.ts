@@ -22,6 +22,7 @@ const store = createStore<TSession>({
 
 export const session = {
   get: store.get,
+  subscribe: store.subscribe,
   use: store.use,
 
   setServerURL(serverURL: string) {

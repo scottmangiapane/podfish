@@ -43,6 +43,47 @@ definitions:
     - current_password
     - new_password
     type: object
+  controllers.progressChange:
+    properties:
+      age_ms:
+        description: How long ago this happened. Unlike a date, it's right even if
+          the device's clock isn't.
+        maximum: 315360000000
+        minimum: 0
+        type: integer
+      episode_id:
+        type: string
+      played:
+        type: boolean
+      position:
+        description: in seconds
+        maximum: 10000000
+        minimum: 0
+        type: integer
+    required:
+    - episode_id
+    type: object
+  controllers.progressSyncRequest:
+    properties:
+      changes:
+        items:
+          $ref: '#/definitions/controllers.progressChange'
+        maxItems: 200
+        type: array
+      since:
+        description: version from the last sync, or 0
+        minimum: 0
+        type: integer
+    type: object
+  controllers.progressSyncResponse:
+    properties:
+      changes:
+        items:
+          $ref: '#/definitions/models.Progress'
+        type: array
+      version:
+        type: integer
+    type: object
   controllers.resetPasswordConfirmRequest:
     properties:
       password:
@@ -162,6 +203,16 @@ definitions:
         type: string
       title:
         type: string
+    type: object
+  models.Progress:
+    properties:
+      episode_id:
+        type: string
+      played:
+        type: boolean
+      position:
+        description: in seconds
+        type: integer
     type: object
   models.Session:
     properties:
@@ -330,6 +381,26 @@ paths:
             $ref: '#/definitions/controllers.linkResponse'
       tags:
       - admin
+  /progress/sync:
+    post:
+      description: |-
+        The latest listening wins. Returns everything that changed since the given version, plus the
+        current progress for any changes that lost.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.progressSyncRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.progressSyncResponse'
+      summary: Send and receive playback progress
+      tags:
+      - progress
   /sessions:
     get:
       responses:

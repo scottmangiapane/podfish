@@ -1,5 +1,6 @@
 import { createExpoAudioPlayer } from "@/player/expoAudioPlayer";
 import type { TTrack } from "@/player/Player";
+import { progress } from "@/player/progress";
 import { read, remove, write } from "@/storage";
 import { createStore } from "@/store";
 
@@ -21,14 +22,18 @@ interface TPlayback {
 }
 
 const SAVE_INTERVAL_MS = 5000;
+const SYNC_INTERVAL_MS = 30_000;
+const JUST_STARTED_MS = 10_000;
 const player = createExpoAudioPlayer();
 
 const savedTrack = read<TTrack | null>("playback.track", null);
 let loaded = false;
 let lastSave = 0;
+let lastSync = 0;
+let startedAt = 0;
 const store = createStore<TPlayback>({
   track: savedTrack,
-  position: savedTrack ? savedPosition(savedTrack.id) : 0,
+  position: savedTrack ? progress.get(savedTrack.id).position : 0,
   duration: savedTrack?.duration ?? 0,
   playing: false,
   loading: false,
@@ -37,6 +42,7 @@ const store = createStore<TPlayback>({
 });
 
 player.subscribe((status) => {
+  if (!loaded) return;
   const { duration, playing, sleepAt, track } = store.get();
   // Ads can make the audio longer than the feed says, so remember the real length.
   if (track && status.duration && Math.abs(status.duration - track.duration) >= 1) {
@@ -44,15 +50,17 @@ player.subscribe((status) => {
     write("playback.track", updated);
     store.set({ track: updated });
   }
+  if (status.finished) return finish();
   const stopped = playing && !status.playing;
+  if (status.playing && !playing) markStarted();
   store.set({
     position: status.position,
     duration: status.duration || duration,
     playing: status.playing,
     loading: status.loading,
   });
-  if (status.finished) savePosition(0);
-  else if (stopped || (status.playing && Date.now() - lastSave > SAVE_INTERVAL_MS)) savePosition(status.position);
+  if (stopped || (status.playing && Date.now() - lastSave > SAVE_INTERVAL_MS)) savePosition(status.position);
+  if (stopped || (status.playing && Date.now() - lastSync > SYNC_INTERVAL_MS)) sync();
 
   // Checked here because timers aren't reliable while the screen is off.
   if (sleepAt !== null && Date.now() >= sleepAt) {
@@ -62,29 +70,41 @@ player.subscribe((status) => {
   }
 });
 
+progress.onRemoteChange((episodeIds) => {
+  const { playing, track } = store.get();
+  if (!track || !episodeIds.includes(track.id)) return;
+  // Pressing play right after opening the app shouldn't miss where another device left off.
+  if (playing && Date.now() - startedAt > JUST_STARTED_MS) return;
+  const { position } = progress.get(track.id);
+  store.set({ position });
+  if (loaded) player.seekTo(position);
+});
+
 export const playback = {
   get: store.get,
   use: store.use,
-  savedPosition,
 
   playTrack(track: TTrack) {
     const current = store.get();
     if (loaded && current.track?.id === track.id) return player.play();
     if (loaded) savePosition(current.position);
-    const position = savedPosition(track.id);
+    const { position } = progress.get(track.id);
     write("playback.track", track);
     store.set({ track, position, duration: track.duration, loading: true });
     loaded = true;
+    markStarted();
     player.load(track, position, current.rate);
     player.play();
+    sync();
   },
 
   toggle() {
     const { playing, track } = store.get();
     if (!track) return;
     if (!loaded) return playback.playTrack(track); // Restored after a restart.
-    if (playing) player.pause();
-    else player.play();
+    if (playing) return player.pause();
+    player.play();
+    sync();
   },
 
   skip(seconds: number) {
@@ -109,22 +129,49 @@ export const playback = {
     store.set({ sleepAt: minutes === null ? null : Date.now() + minutes * 60_000 });
   },
 
+  setPlayed(episodeId: string, played: boolean) {
+    if (loaded && store.get().track?.id === episodeId) stop();
+    progress.save(episodeId, 0, played);
+    if (store.get().track?.id === episodeId) store.set({ position: 0 });
+    sync();
+  },
+
   unload() {
     if (loaded) savePosition(store.get().position);
-    loaded = false;
-    player.unload();
+    stop();
     remove("playback.track");
-    store.set({ track: null, position: 0, duration: 0, playing: false, loading: false, sleepAt: null });
+    store.set({ track: null, position: 0, duration: 0, sleepAt: null });
   },
 };
 
-function savedPosition(trackId: string) {
-  return read(`position:${trackId}`, 0);
+function finish() {
+  const { track } = store.get();
+  stop();
+  store.set({ position: 0 });
+  if (track) progress.save(track.id, 0, true);
+  sync();
+}
+
+function stop() {
+  loaded = false;
+  player.unload();
+  store.set({ playing: false, loading: false });
+}
+
+// Waiting a little before saving gives a newer position from another device time to arrive.
+function markStarted() {
+  startedAt = Date.now();
+  lastSave = startedAt;
+}
+
+function sync() {
+  lastSync = Date.now();
+  void progress.sync();
 }
 
 function savePosition(position: number) {
   const { track } = store.get();
   if (!track) return;
   lastSave = Date.now();
-  write(`position:${track.id}`, position);
+  progress.save(track.id, position);
 }

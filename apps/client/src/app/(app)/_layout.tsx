@@ -8,6 +8,7 @@ import MiniPlayer from "@/components/MiniPlayer";
 import PlayBar from "@/components/PlayBar";
 import Sidebar from "@/components/Sidebar";
 import TabBar from "@/components/TabBar";
+import { progress } from "@/player/progress";
 import { session } from "@/session";
 import { useColors, useIsWide } from "@/theme";
 
@@ -19,6 +20,8 @@ export default function AppLayout() {
     // Opening without a connection is fine. Expired sessions are handled by request.
     request<TUser>("/users/me").then(session.setUser).catch(() => {});
   }, []);
+
+  useEffect(() => progress.start(), []);
 
   return (
     <View style={{ backgroundColor: colors.background, flex: 1 }}>
