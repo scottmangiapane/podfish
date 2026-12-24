@@ -50,6 +50,10 @@ export function reset() {
   queryClient.clear();
 }
 
+export function checkCurrentPassword(password: string) {
+  if (!password) throw new Error("Enter your current password");
+}
+
 export function checkNewPassword(password: string) {
   if (password.length < 8) throw new Error("Your password needs at least 8 characters");
 }

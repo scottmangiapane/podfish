@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+
 	"podcastapp/api/config"
 )
 
@@ -63,9 +65,11 @@ func Send(cfg config.SMTP, to, subject, body string) error {
 	if err != nil {
 		return err
 	}
-	message := fmt.Sprintf("From: %s\nTo: %s\nSubject: %s\nDate: %s\nMIME-Version: 1.0\n"+
+	_, domain, _ := strings.Cut(from.Address, "@")
+	// Some providers reject messages without an ID.
+	message := fmt.Sprintf("From: %s\nTo: %s\nSubject: %s\nDate: %s\nMessage-ID: <%s@%s>\nMIME-Version: 1.0\n"+
 		"Content-Type: text/plain; charset=utf-8\n\n%s\n",
-		from, recipient, subject, time.Now().Format(time.RFC1123Z), body)
+		from, recipient, subject, time.Now().Format(time.RFC1123Z), uuid.NewString(), domain, body)
 	if _, err := w.Write([]byte(strings.ReplaceAll(message, "\n", "\r\n"))); err != nil {
 		return err
 	}

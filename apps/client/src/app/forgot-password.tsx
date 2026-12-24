@@ -12,12 +12,11 @@ import TextLink from "@/components/TextLink";
 export default function ForgotPassword() {
   const [login, setLogin] = useState("");
   const mutation = useMutation({
-    mutationFn: () => request("/auth/reset-password", { body: { login }, method: "POST" }),
+    mutationFn: async () => {
+      if (!login.trim()) throw new Error("Enter your username or email");
+      await request("/auth/reset-password", { body: { login }, method: "POST" });
+    },
   });
-
-  function submit() {
-    if (login.trim()) mutation.mutate();
-  }
 
   return (
     <AuthPage title="Forgot your password?">
@@ -27,9 +26,9 @@ export default function ForgotPassword() {
         </Text>
       ) : (
         <>
-          <Field autoComplete="username" label="Username or email" onChangeText={setLogin} onSubmitEditing={submit} value={login} />
+          <Field autoComplete="username" label="Username or email" onChangeText={setLogin} onSubmitEditing={() => mutation.mutate()} value={login} />
           <Message error={mutation.error} />
-          <Button label="Email me a link" loading={mutation.isPending} onPress={submit} />
+          <Button label="Email me a link" loading={mutation.isPending} onPress={() => mutation.mutate()} />
         </>
       )}
       <TextLink href="/sign-in" label="Back to sign in" />

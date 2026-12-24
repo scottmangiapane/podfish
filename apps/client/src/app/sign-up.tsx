@@ -19,6 +19,7 @@ export default function SignUp() {
   const [password, setPassword] = useState("");
   const mutation = useMutation({
     mutationFn: async () => {
+      if (!username.trim()) throw new Error("Choose a username");
       checkNewPassword(password);
       await signUp(token, username, email, password);
     },

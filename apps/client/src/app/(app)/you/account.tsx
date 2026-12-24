@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { checkNewPassword } from "@/api/auth";
+import { checkCurrentPassword, checkNewPassword } from "@/api/auth";
 import { request } from "@/api/request";
 import type { TUser } from "@/api/types";
 import Button from "@/components/Button";
@@ -26,6 +26,7 @@ function PasswordForm() {
   const [next, setNext] = useState("");
   const mutation = useMutation({
     mutationFn: async () => {
+      checkCurrentPassword(current);
       checkNewPassword(next);
       await request("/users/me/password", { body: { current_password: current, new_password: next }, method: "PUT" });
     },
@@ -52,9 +53,13 @@ function EmailForm() {
   const [email, setEmail] = useState(session.get().user?.email ?? "");
   const [password, setPassword] = useState("");
   const mutation = useMutation({
-    mutationFn: () => request<TUser>("/users/me/email", { body: { current_password: password, email }, method: "PUT" }),
+    mutationFn: async () => {
+      checkCurrentPassword(password);
+      return request<TUser>("/users/me/email", { body: { current_password: password, email }, method: "PUT" });
+    },
     onSuccess: (user) => {
       session.setUser(user);
+      setEmail(user.email ?? "");
       setPassword("");
     },
   });
@@ -70,7 +75,7 @@ function EmailForm() {
         value={email}
       />
       <Field autoComplete="current-password" label="Confirm your password" onChangeText={setPassword} secureTextEntry value={password} />
-      <Message error={mutation.error} text={mutation.isSuccess ? "Email saved." : undefined} />
+      <Message error={mutation.error} text={mutation.data && (mutation.data.email ? "Email saved." : "Email removed.")} />
       <View style={{ alignItems: "flex-start" }}>
         <Button label="Save email" loading={mutation.isPending} onPress={() => mutation.mutate()} />
       </View>
