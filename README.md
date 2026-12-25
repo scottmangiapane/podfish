@@ -11,11 +11,54 @@ A free, self-hostable podcast app for Android and web.
 
 The first start prints a link in the logs for creating the admin account. After that, the app is at http://localhost:8080. To add more people, go to your account page and choose "People and invites".
 
-Settings are optional. To change them, copy `apps/api/.env.example` to `apps/api/.env`. If you use another address than localhost, set `PUBLIC_URL` so that invite links work.
+Settings are optional. To change them, copy `apps/api/.env.example` to `apps/api/.env` and run the command again.
 
 If the admin gets locked out:
 
     docker compose exec api api reset-password <username>
+
+## Use it from other devices
+
+The server doesn't handle encryption itself, so put a reverse proxy with HTTPS in front of it. For example, this is all [Caddy](https://caddyserver.com) needs if it runs on the same computer:
+
+    podcasts.example.com {
+        reverse_proxy localhost:8080
+    }
+
+Other proxies work too, as long as they send the `X-Forwarded-For` header. Then change these in `apps/api/.env`:
+
+    PUBLIC_URL=https://podcasts.example.com
+    TRUSTED_PROXIES=172.16.0.0/12
+
+- `PUBLIC_URL` is the address people use. Invite links and secure sign-in depend on it.
+- `TRUSTED_PROXIES` is where the proxy's requests come from, so that the limit on sign-in attempts applies to each visitor instead of everyone at once. The range above covers most Docker setups. To check it, open the app from another device and look for that device's address in `docker compose logs api`.
+
+Apply the changes and leave it running in the background:
+
+    docker compose up --build -d
+
+If your proxy is on another computer, also change the port in `compose.yaml` to `8080:8080`. Without a proxy, that lets you use the app on your home network at `http://<address>:8080`, but passwords are sent unencrypted, so don't open it to the internet that way.
+
+## Update it
+
+Make a backup first, in case something goes wrong:
+
+    git pull
+    docker compose up --build -d
+
+## Back it up
+
+Accounts, subscriptions, queues, and listening history only exist on your server. To save a copy of them:
+
+    docker compose down
+    docker compose run --rm -T api tar -cz -C /data . > backup.tar.gz
+    docker compose up -d
+
+Keep the file somewhere private, on another computer, along with your settings in `apps/api/.env`. To restore it, here or on a new server, run this. It replaces everything that's there now:
+
+    docker compose down
+    docker compose run --rm -T api sh -c 'rm -rf /data/* && tar -xz -C /data' < backup.tar.gz
+    docker compose up -d
 
 ## Build the Android app
 
@@ -25,7 +68,7 @@ This needs JDK 17 or later (Android Studio includes one):
     npm install
     npx expo run:android --variant release
 
-Sign in with your server's address. Docker Compose only accepts connections from the same computer, so put a reverse proxy with HTTPS in front of it, or change the port in `compose.yaml` to `8080:8080` to allow your whole network.
+Sign in with your server's address. If it doesn't use HTTPS, start with `http://`.
 
 ## Develop
 
