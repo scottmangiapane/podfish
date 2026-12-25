@@ -64,7 +64,7 @@ export default function You() {
       <SettingsSection title="Account">
         <SettingsLink href="/you/account" label="Change password" />
         <SettingsLink href="/you/devices" label="Signed-in devices" />
-        <SettingsLink href="/add" label="Import podcasts" />
+        <SettingsLink href="/you/import-export" label="Import and export" />
       </SettingsSection>
       {user?.is_admin && (
         <SettingsSection title="Admin">
