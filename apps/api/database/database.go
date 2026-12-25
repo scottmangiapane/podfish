@@ -18,6 +18,16 @@ import (
 //go:embed migrations/*.sql
 var migrations embed.FS
 
+// Close moves everything into the main database file. Until then, recent changes
+// are in a second file, which is easy to miss when making a backup.
+func Close(db *gorm.DB) error {
+	conn, err := db.DB()
+	if err != nil {
+		return err
+	}
+	return conn.Close()
+}
+
 func Open(path string) (*gorm.DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, fmt.Errorf("failed to create database directory: %w", err)

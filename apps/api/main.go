@@ -45,6 +45,7 @@ func main() {
 	default:
 		err = errors.New("usage: api [reset-password <username>]")
 	}
+	err = errors.Join(err, database.Close(db))
 	if err != nil {
 		log.Fatal(err)
 	}
