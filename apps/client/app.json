@@ -33,7 +33,12 @@
         }
       ],
       "expo-sqlite",
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
       [
         "expo-secure-store",
         {
