@@ -24,7 +24,7 @@ export default function Podcasts() {
 
   const gap = isWide ? 20 : 12;
   const padding = isWide ? 36 : 20;
-  const columns = Math.max(3, Math.floor((width - 2 * padding + gap) / ((isWide ? 160 : 130) + gap)));
+  const columns = Math.max(3, Math.floor((width - 2 * padding + gap) / (130 + gap)));
   const tileWidth = Math.floor((width - 2 * padding - gap * (columns - 1)) / columns);
 
   function measure(event: LayoutChangeEvent) {
