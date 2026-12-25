@@ -17,6 +17,7 @@ export default function Sidebar() {
   const username = session.use((state) => state.user?.username);
   const { data: podcasts = [] } = useSubscriptions();
   const [search, setSearch] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
 
   return (
     <View style={{ backgroundColor: colors.sidebar, gap: 4, padding: 12, paddingTop: 18, width: 256 }}>
@@ -24,7 +25,7 @@ export default function Sidebar() {
         style={{
           alignItems: "center",
           backgroundColor: colors.background,
-          borderColor: colors.line,
+          borderColor: searchFocused ? colors.accent : colors.line,
           borderRadius: 10,
           borderWidth: 1,
           flexDirection: "row",
@@ -36,10 +37,21 @@ export default function Sidebar() {
         <Icon color="dim" name="search" size={20} />
         <TextInput
           accessibilityLabel="Search your podcasts"
+          onBlur={() => setSearchFocused(false)}
           onChangeText={setSearch}
+          onFocus={() => setSearchFocused(true)}
           placeholder="Search your podcasts"
           placeholderTextColor={colors.dim}
-          style={{ color: colors.text, flex: 1, fontFamily: FONTS.regular, fontSize: 15, minHeight: 44, minWidth: 0 }}
+          style={{
+            color: colors.text,
+            flex: 1,
+            fontFamily: FONTS.regular,
+            fontSize: 15,
+            minHeight: 44,
+            minWidth: 0,
+            outlineStyle: "solid", // Browsers ignore the width without this.
+            outlineWidth: 0, // The whole box is highlighted instead.
+          }}
           value={search}
         />
       </View>
