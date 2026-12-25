@@ -51,6 +51,16 @@ export default function Cover({ large = false, path, radius = 10, size = "100%",
       ) : (
         <Text aria-hidden color="dim" size={20} weight="bold">{title.charAt(0).toUpperCase()}</Text>
       )}
+      <View // Keeps covers from blending in to the page. It's on top so that it follows the cover's own colors.
+        style={{
+          borderColor: colors.coverBorder,
+          borderRadius: radius,
+          borderWidth: 1,
+          inset: 0,
+          pointerEvents: "none",
+          position: "absolute",
+        }}
+      />
     </View>
   );
 }
