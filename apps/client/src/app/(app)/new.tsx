@@ -7,7 +7,9 @@ import type { TEpisode } from "@/api/types";
 import CoverRow from "@/components/CoverRow";
 import Icon from "@/components/Icon";
 import IconButton from "@/components/IconButton";
+import LoadError from "@/components/LoadError";
 import Message from "@/components/Message";
+import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
@@ -36,8 +38,11 @@ export default function New() {
         actions={<IconButton icon="filter-list" label="Choose which podcasts show up here" onPress={() => setChoosing(true)} />}
         title="New episodes"
       />
+      <OfflineBar />
       {!unstarted && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />}
-      {!unstarted && error && <View style={{ padding: isWide ? 36 : 20 }}><Message error={error} /></View>}
+      {!unstarted && error && (
+        <View style={{ padding: isWide ? 36 : 20 }}><LoadError error={error} onRetry={() => void refetch()} /></View>
+      )}
       {unstarted && (
         <SectionList
           contentContainerStyle={{ padding: isWide ? 36 : 20, paddingTop: 4 }}

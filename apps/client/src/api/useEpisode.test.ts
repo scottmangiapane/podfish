@@ -11,9 +11,8 @@ function wrapper({ children }: { children: ReactNode }) {
   return createElement(QueryClientProvider, { client: queryClient }, children);
 }
 
-afterEach(() => queryClient.clear());
-
 test("the show notes of a download stay open after it's removed, even on a reused screen", async () => {
+  queryClient.setDefaultOptions({ queries: { retry: false } });
   session.setUser({ user_id: "tester", username: "tester" } as never);
   for (const id of ["a", "b"]) {
     server.replies[`/episodes/${id}`] = () => makeEpisode(id);
@@ -24,7 +23,7 @@ test("the show notes of a download stay open after it's removed, even on a reuse
   await new Promise(setImmediate);
   server.replies = {};
 
-  const { rerender, result } = await renderHook(({ id }: { id: string }) => useEpisode(id), { initialProps: { id: "a" }, wrapper });
+  const { rerender, result, unmount } = await renderHook(({ id }: { id: string }) => useEpisode(id), { initialProps: { id: "a" }, wrapper });
   expect(result.current.data?.title).toBe("Episode a");
   await rerender({ id: "b" });
   expect(result.current.data?.title).toBe("Episode b");
@@ -33,4 +32,7 @@ test("the show notes of a download stay open after it's removed, even on a reuse
   expect(result.current.data?.title).toBe("Episode b");
   await rerender({ id: "c" });
   expect(result.current.data).toBeUndefined();
+
+  await unmount();
+  queryClient.clear();
 });

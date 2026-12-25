@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { useEpisodesInProgress } from "@/api/queries";
-import Message from "@/components/Message";
+import LoadError from "@/components/LoadError";
+import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import QueueList from "@/components/QueueList";
 import Sheet, { SheetItem } from "@/components/Sheet";
@@ -49,6 +50,7 @@ export default function UpNext() {
   return (
     <View style={{ flex: 1 }}>
       <PageHeader actions={clearButton} title="Up next" />
+      <OfflineBar />
       <ScrollView
         contentContainerStyle={{ padding: isWide ? 36 : 20, paddingTop: 4 }}
         refreshControl={<RefreshControl onRefresh={() => void Promise.all([refetch(), queue.sync()])} refreshing={isRefetching} />}
@@ -64,7 +66,9 @@ export default function UpNext() {
         )}
         <Text color="dim" role="heading" style={{ marginTop: 18 }} weight="bold">Continue listening</Text>
         {!unfinished && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 20 }} />}
-        {!unfinished && <Message error={error} />}
+        {!unfinished && error && (
+          <View style={{ paddingVertical: 12 }}><LoadError error={error} onRetry={() => void refetch()} /></View>
+        )}
         {unfinished?.length === 0 && (
           <Text color="dim" style={{ paddingVertical: 12 }}>{"Episodes you haven't finished will show up here."}</Text>
         )}

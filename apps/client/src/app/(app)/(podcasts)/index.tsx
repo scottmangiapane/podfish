@@ -6,11 +6,11 @@ import { useSubscriptions } from "@/api/queries";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
 import IconButton from "@/components/IconButton";
-import Message from "@/components/Message";
+import LoadError from "@/components/LoadError";
+import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/PodcastTile";
 import Text from "@/components/Text";
-import { downloads } from "@/player/downloads";
 import { filterPodcasts } from "@/podcasts";
 import { useColors, useIsWide } from "@/theme";
 
@@ -19,7 +19,6 @@ export default function Podcasts() {
   const isWide = useIsWide();
   const router = useRouter();
   const { data: podcasts, error, isRefetching, refetch } = useSubscriptions();
-  const hasDownloads = downloads.use(({ items }) => items.length > 0);
   const [width, setWidth] = useState(0);
   const [search, setSearch] = useState<string | null>(null);
 
@@ -48,21 +47,14 @@ export default function Podcasts() {
   return (
     <View onLayout={measure} style={{ flex: 1 }}>
       <PageHeader actions={actions} title="Podcasts" />
+      <OfflineBar />
       {!isWide && search !== null && (
         <View style={{ paddingBottom: 14, paddingHorizontal: padding }}>
           <Field autoFocus label="Search your podcasts" onChangeText={setSearch} value={search} />
         </View>
       )}
       {!podcasts && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />}
-      {!podcasts && error && (
-        <View style={{ alignItems: "flex-start", gap: 16, padding }}>
-          <Message error={error} />
-          {hasDownloads && (
-            <Button icon="download-done" label="Go to your downloads" onPress={() => router.push("/you/downloads")} />
-          )}
-          <Button label="Try again" onPress={() => void refetch()} variant="secondary" />
-        </View>
-      )}
+      {!podcasts && error && <View style={{ padding }}><LoadError error={error} onRetry={() => void refetch()} /></View>}
       {podcasts && width > 0 && (
         <FlatList
           columnWrapperStyle={{ gap }}
