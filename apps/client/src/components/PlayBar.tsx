@@ -27,8 +27,8 @@ export default function PlayBar() {
         paddingVertical: 12,
       }}
     >
-      <Link asChild href="/player">
-        <Pressable accessibilityLabel={`Open player, ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 14 }}>
+      <Link asChild href={{ pathname: "/episodes/[id]", params: { id: track.id } }}>
+        <Pressable accessibilityLabel={`Show notes for ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 14 }}>
           <Cover path={`/episodes/${track.id}/cover`} radius={8} size={56} title={track.podcastTitle} url={track.artworkUrl} />
           <View style={{ flex: 1 }}>
             <Text numberOfLines={1} weight="semibold">{track.title}</Text>

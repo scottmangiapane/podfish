@@ -12,12 +12,15 @@ import SpeedButton from "@/components/SpeedButton";
 import Text from "@/components/Text";
 import { usePageTitle } from "@/pageTitle";
 import { playback } from "@/player/playback";
+import { useIsWide } from "@/theme";
 
 const MAX_COVER = 420;
 const CONTROLS_HEIGHT = 420; // Everything except the cover.
 
+/** Only for narrow windows. Wide ones have the same controls in the play bar. */
 export default function Player() {
   const insets = useSafeAreaInsets();
+  const isWide = useIsWide();
   const { height, width } = useWindowDimensions();
   const router = useRouter();
   const track = playback.use((state) => state.track);
@@ -26,9 +29,11 @@ export default function Player() {
 
   useEffect(() => {
     if (!track) router.replace("/");
-  }, [router, track]);
+    // Unlike replace, this reuses the page that the player was opened from.
+    else if (isWide) router.dismissTo({ pathname: "/episodes/[id]", params: { id: track.id } });
+  }, [isWide, router, track]);
 
-  if (!track) return null;
+  if (!track || isWide) return null;
   return (
     <View
       style={{
