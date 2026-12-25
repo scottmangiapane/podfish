@@ -15,7 +15,9 @@ import { playback } from "@/player/playback";
 import { useIsWide } from "@/theme";
 
 const MAX_COVER = 420;
+const MIN_COVER = 120;
 const CONTROLS_HEIGHT = 420; // Everything except the cover.
+const HEADER_HEIGHT = 72; // What's above and below the cover when it's beside the controls.
 
 export default function Player() {
   const insets = useSafeAreaInsets();
@@ -25,7 +27,9 @@ export default function Player() {
   const router = useRouter();
   const track = playback.use((state) => state.track);
   usePageTitle(track?.title ?? "Now playing");
-  const coverSize = Math.max(120, Math.min(MAX_COVER, width - 64, height - insets.top - insets.bottom - CONTROLS_HEIGHT));
+  const isSideways = width > height && width >= 560 && height < 600;
+  const freeHeight = height - insets.top - insets.bottom - (isSideways ? HEADER_HEIGHT : CONTROLS_HEIGHT);
+  const coverSize = Math.min(MAX_COVER, freeHeight, isSideways ? width * 0.4 : width - 64);
 
   useEffect(() => {
     if (!track) router.replace("/");
@@ -34,14 +38,29 @@ export default function Player() {
   }, [isHidden, router, track]);
 
   if (!track || isHidden) return null;
+
+  const cover = coverSize >= MIN_COVER && (
+    <Cover large path={`/episodes/${track.id}/cover`} radius={18} size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
+  );
+  const controls = (
+    <>
+      <Text numberOfLines={isSideways ? 2 : 3} role="heading" size={isSideways ? 20 : 24} weight="bold">{track.title}</Text>
+      <Text color="accent" numberOfLines={1} size={16} style={{ marginBottom: isSideways ? 4 : 14, marginTop: 4 }} weight="semibold">
+        {track.podcastTitle}
+      </Text>
+      <Scrubber />
+      <View style={{ marginVertical: isSideways ? 4 : 14 }}><PlayControls large /></View>
+    </>
+  );
   return (
     <View
       style={{
         alignSelf: "center",
         flex: 1,
-        maxWidth: 520,
-        paddingBottom: insets.bottom + 20,
-        paddingHorizontal: 28,
+        maxWidth: isSideways ? undefined : 520,
+        paddingBottom: insets.bottom + (isSideways ? 12 : 20),
+        paddingLeft: insets.left + 28,
+        paddingRight: insets.right + 28,
         paddingTop: insets.top + 8,
         width: "100%",
       }}
@@ -53,19 +72,24 @@ export default function Player() {
           label="Close player"
           onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
         />
-        <Text color="dim" size={14} weight="semibold">Now playing</Text>
-        <PlayerMenu />
+        {!isSideways && <Text color="dim" size={14} weight="semibold">Now playing</Text>}
+        <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
+          {isSideways && <SpeedButton />}
+          <PlayerMenu />
+        </View>
       </View>
-      <View style={{ alignItems: "center", flex: 1, justifyContent: "center" }}>
-        <Cover large path={`/episodes/${track.id}/cover`} radius={18} size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
-      </View>
-      <Text numberOfLines={3} role="heading" size={24} weight="bold">{track.title}</Text>
-      <Text color="accent" numberOfLines={1} size={16} style={{ marginBottom: 14, marginTop: 4 }} weight="semibold">
-        {track.podcastTitle}
-      </Text>
-      <Scrubber />
-      <View style={{ marginVertical: 14 }}><PlayControls large /></View>
-      <View style={{ alignItems: "center" }}><SpeedButton /></View>
+      {isSideways ? (
+        <View style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 32 }}>
+          {cover}
+          <View style={{ flex: 1 }}>{controls}</View>
+        </View>
+      ) : (
+        <>
+          <View style={{ alignItems: "center", flex: 1, justifyContent: "center" }}>{cover}</View>
+          {controls}
+          <View style={{ alignItems: "center" }}><SpeedButton /></View>
+        </>
+      )}
     </View>
   );
 }
