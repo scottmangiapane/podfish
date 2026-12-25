@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Cover from "@/components/Cover";
@@ -17,10 +17,10 @@ import { useIsWide } from "@/theme";
 const MAX_COVER = 420;
 const CONTROLS_HEIGHT = 420; // Everything except the cover.
 
-/** Only for narrow windows. Wide ones have the same controls in the play bar. */
 export default function Player() {
   const insets = useSafeAreaInsets();
-  const isWide = useIsWide();
+  // Wide windows have the same controls in the play bar. Phones keep the player open when they're turned sideways.
+  const isHidden = useIsWide() && Platform.OS === "web";
   const { height, width } = useWindowDimensions();
   const router = useRouter();
   const track = playback.use((state) => state.track);
@@ -30,10 +30,10 @@ export default function Player() {
   useEffect(() => {
     if (!track) router.replace("/");
     // Unlike replace, this reuses the page that the player was opened from.
-    else if (isWide) router.dismissTo({ pathname: "/episodes/[id]", params: { id: track.id } });
-  }, [isWide, router, track]);
+    else if (isHidden) router.dismissTo({ pathname: "/episodes/[id]", params: { id: track.id } });
+  }, [isHidden, router, track]);
 
-  if (!track || isWide) return null;
+  if (!track || isHidden) return null;
   return (
     <View
       style={{
