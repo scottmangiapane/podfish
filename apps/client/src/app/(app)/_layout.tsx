@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { request } from "@/api/request";
@@ -11,13 +11,13 @@ import Sidebar from "@/components/Sidebar";
 import TabBar from "@/components/TabBar";
 import { startSyncing } from "@/player/sync";
 import { session } from "@/session";
-import { useColors, useIsWide } from "@/theme";
+import { useColors, useHasPlayBar, useIsWide } from "@/theme";
 
 export default function AppLayout() {
   const colors = useColors();
+  const hasPlayBar = useHasPlayBar();
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();
-  const hasPlayBar = isWide && Platform.OS === "web"; // Phones keep the mini player when they're turned sideways.
 
   useEffect(() => {
     // Opening without a connection is fine. Expired sessions are handled by request.

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { Platform, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Cover from "@/components/Cover";
@@ -13,7 +13,7 @@ import { SwipeDown } from "@/components/Swipe";
 import Text from "@/components/Text";
 import { usePageTitle } from "@/pageTitle";
 import { playback } from "@/player/playback";
-import { useColors, useIsWide } from "@/theme";
+import { useColors, useHasPlayBar } from "@/theme";
 
 const MAX_COVER = 420;
 const MIN_COVER = 120;
@@ -23,8 +23,7 @@ const HEADER_HEIGHT = 72; // What's above and below the cover when it's beside t
 export default function Player() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  // Wide windows have the same controls in the play bar. Phones keep the player open when they're turned sideways.
-  const isHidden = useIsWide() && Platform.OS === "web";
+  const isHidden = useHasPlayBar(); // It has the same controls.
   const { height, width } = useWindowDimensions();
   const router = useRouter();
   const track = playback.use((state) => state.track);

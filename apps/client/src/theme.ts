@@ -1,4 +1,4 @@
-import { useWindowDimensions, useColorScheme } from "react-native";
+import { Platform, useColorScheme, useWindowDimensions } from "react-native";
 
 import { read, write } from "@/storage";
 import { createStore } from "@/store";
@@ -57,7 +57,7 @@ export function useColors() {
   return useIsDark() ? dark : light;
 }
 
-/** Wide windows get a sidebar instead of tabs. In browsers, they also get a play bar instead of a mini player. */
+/** Wide windows get a sidebar instead of tabs. */
 export function useIsWide() {
   return useWindowDimensions().width >= WIDE_LAYOUT;
 }
@@ -65,4 +65,11 @@ export function useIsWide() {
 /** Phones that are turned sideways don't have room for a list of podcasts in the sidebar. */
 export function useIsShort() {
   return useWindowDimensions().height < 500;
+}
+
+/** Computers get a play bar with every control, instead of a mini player that opens the full-screen player. */
+export function useHasPlayBar() {
+  const isShort = useIsShort();
+  const isWide = useIsWide();
+  return Platform.OS === "web" && isWide && !isShort;
 }
