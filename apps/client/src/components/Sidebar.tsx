@@ -1,6 +1,7 @@
 import { Link, usePathname, type Href } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { FlatList, Pressable, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSubscriptions } from "@/api/queries";
 import Cover from "@/components/Cover";
@@ -9,10 +10,12 @@ import Text, { FONTS } from "@/components/Text";
 import { SECTIONS } from "@/navigation";
 import { filterPodcasts } from "@/podcasts";
 import { session } from "@/session";
-import { useColors } from "@/theme";
+import { useColors, useIsShort } from "@/theme";
 
 export default function Sidebar() {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const isShort = useIsShort();
   const path = usePathname();
   const username = session.use((state) => state.user?.username);
   const { data: podcasts = [] } = useSubscriptions();
@@ -20,83 +23,99 @@ export default function Sidebar() {
   const [searchFocused, setSearchFocused] = useState(false);
 
   return (
-    <View style={{ backgroundColor: colors.sidebar, gap: 4, padding: 12, paddingTop: 18, width: 256 }}>
-      <View
-        style={{
-          alignItems: "center",
-          backgroundColor: colors.background,
-          borderColor: searchFocused ? colors.accent : colors.line,
-          borderRadius: 10,
-          borderWidth: 1,
-          flexDirection: "row",
-          gap: 10,
-          marginBottom: 8,
-          paddingLeft: 12,
-        }}
-      >
-        <Icon color="dim" name="search" size={20} />
-        <TextInput
-          accessibilityLabel="Search your podcasts"
-          onBlur={() => setSearchFocused(false)}
-          onChangeText={setSearch}
-          onFocus={() => setSearchFocused(true)}
-          placeholder="Search your podcasts"
-          placeholderTextColor={colors.dim}
+    <View
+      style={{
+        backgroundColor: colors.sidebar,
+        gap: 4,
+        paddingBottom: insets.bottom + 12,
+        paddingLeft: insets.left + 12,
+        paddingRight: 12,
+        paddingTop: insets.top + 18,
+        width: insets.left + 256,
+      }}
+    >
+      {!isShort && (
+        <View
           style={{
-            color: colors.text,
-            flex: 1,
-            fontFamily: FONTS.regular,
-            fontSize: 15,
-            minHeight: 44,
-            minWidth: 0,
-            outlineStyle: "solid", // Browsers ignore the width without this.
-            outlineWidth: 0, // The whole box is highlighted instead.
+            alignItems: "center",
+            backgroundColor: colors.background,
+            borderColor: searchFocused ? colors.accent : colors.line,
+            borderRadius: 10,
+            borderWidth: 1,
+            flexDirection: "row",
+            gap: 10,
+            marginBottom: 8,
+            paddingLeft: 12,
           }}
-          value={search}
-        />
-      </View>
+        >
+          <Icon color="dim" name="search" size={20} />
+          <TextInput
+            accessibilityLabel="Search your podcasts"
+            onBlur={() => setSearchFocused(false)}
+            onChangeText={setSearch}
+            onFocus={() => setSearchFocused(true)}
+            placeholder="Search your podcasts"
+            placeholderTextColor={colors.dim}
+            style={{
+              color: colors.text,
+              flex: 1,
+              fontFamily: FONTS.regular,
+              fontSize: 15,
+              minHeight: 44,
+              minWidth: 0,
+              outlineStyle: "solid", // Browsers ignore the width without this.
+              outlineWidth: 0, // The whole box is highlighted instead.
+            }}
+            value={search}
+          />
+        </View>
+      )}
       {SECTIONS.filter(({ href }) => href !== "/you").map(({ href, icon, label }) => (
         <SidebarLink href={href} key={href} label={label} selected={path === href}>
           <Icon color={path === href ? "accent" : "text"} name={icon} size={22} />
         </SidebarLink>
       ))}
-      <View
-        style={{
-          alignItems: "center",
-          borderColor: colors.line,
-          borderTopWidth: 1,
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 8,
-          paddingLeft: 12,
-          paddingTop: 4,
-        }}
-      >
-        <Text color="dim" role="heading" size={14} weight="semibold">Your podcasts</Text>
-        <Link asChild href="/add">
-          <Pressable accessibilityLabel="Add a podcast" style={{ alignItems: "center", height: 44, justifyContent: "center", width: 44 }}>
-            <Icon name="add" size={22} />
-          </Pressable>
-        </Link>
-      </View>
-      <FlatList
-        data={filterPodcasts(podcasts, search)}
-        keyExtractor={(podcast) => podcast.podcast_id}
-        ListEmptyComponent={search ? <Text color="dim" style={{ padding: 12 }}>No matches</Text> : undefined}
-        renderItem={({ item }) => {
-          const title = item.title || item.rss;
-          return (
-            <SidebarLink
-              href={{ pathname: "/podcasts/[id]", params: { id: item.podcast_id } }}
-              label={title}
-              selected={path === `/podcasts/${item.podcast_id}`}
-            >
-              <Cover path={`/subscriptions/${item.podcast_id}/cover`} radius={6} size={32} title={title} url={item.image_url} />
-            </SidebarLink>
-          );
-        }}
-        style={{ flex: 1 }}
-      />
+      {isShort ? <View style={{ flex: 1 }} /> : (
+        <>
+          <View
+            style={{
+              alignItems: "center",
+              borderColor: colors.line,
+              borderTopWidth: 1,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              marginTop: 8,
+              paddingLeft: 12,
+              paddingTop: 4,
+            }}
+          >
+            <Text color="dim" role="heading" size={14} weight="semibold">Your podcasts</Text>
+            <Link asChild href="/add">
+              <Pressable accessibilityLabel="Add a podcast" style={{ alignItems: "center", height: 44, justifyContent: "center", width: 44 }}>
+                <Icon name="add" size={22} />
+              </Pressable>
+            </Link>
+          </View>
+          <FlatList
+            data={filterPodcasts(podcasts, search)}
+            keyExtractor={(podcast) => podcast.podcast_id}
+            ListEmptyComponent={search ? <Text color="dim" style={{ padding: 12 }}>No matches</Text> : undefined}
+            renderItem={({ item }) => {
+              const title = item.title || item.rss;
+              return (
+                <SidebarLink
+                  href={{ pathname: "/podcasts/[id]", params: { id: item.podcast_id } }}
+                  label={title}
+                  selected={path === `/podcasts/${item.podcast_id}`}
+                >
+                  <Cover path={`/subscriptions/${item.podcast_id}/cover`} radius={6} size={32} title={title} url={item.image_url} />
+                </SidebarLink>
+              );
+            }}
+            style={{ flex: 1 }}
+          />
+        </>
+      )}
       <View style={{ borderColor: colors.line, borderTopWidth: 1, paddingTop: 6 }}>
         <SidebarLink href="/you" label={username ?? "You"} selected={path.startsWith("/you")}>
           <Icon color={path.startsWith("/you") ? "accent" : "text"} name="person-outline" size={22} />

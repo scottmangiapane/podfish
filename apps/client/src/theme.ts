@@ -57,7 +57,12 @@ export function useColors() {
   return useIsDark() ? dark : light;
 }
 
-/** Wide windows get a sidebar and play bar instead of tabs and a mini player. */
+/** Wide windows get a sidebar instead of tabs. In browsers, they also get a play bar instead of a mini player. */
 export function useIsWide() {
   return useWindowDimensions().width >= WIDE_LAYOUT;
+}
+
+/** Phones that are turned sideways don't have room for a list of podcasts in the sidebar. */
+export function useIsShort() {
+  return useWindowDimensions().height < 500;
 }

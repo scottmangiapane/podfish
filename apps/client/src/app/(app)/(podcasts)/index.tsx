@@ -12,11 +12,12 @@ import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/PodcastTile";
 import Text from "@/components/Text";
 import { filterPodcasts } from "@/podcasts";
-import { useColors, useIsWide } from "@/theme";
+import { useColors, useIsShort, useIsWide } from "@/theme";
 
 export default function Podcasts() {
   const colors = useColors();
   const isWide = useIsWide();
+  const hasSidebarSearch = !useIsShort() && isWide;
   const router = useRouter();
   const { data: podcasts, error, isRefetching, refetch } = useSubscriptions();
   const [width, setWidth] = useState(0);
@@ -31,7 +32,7 @@ export default function Podcasts() {
     setWidth(event.nativeEvent.layout.width);
   }
 
-  const actions = isWide ? (
+  const actions = hasSidebarSearch ? (
     <Button icon="add" label="Add podcast" onPress={() => router.push("/add")} />
   ) : (
     <>
@@ -48,7 +49,7 @@ export default function Podcasts() {
     <View onLayout={measure} style={{ flex: 1 }}>
       <PageHeader actions={actions} title="Podcasts" />
       <OfflineBar />
-      {!isWide && search !== null && (
+      {!hasSidebarSearch && search !== null && (
         <View style={{ paddingBottom: 14, paddingHorizontal: padding }}>
           <Field autoFocus label="Search your podcasts" onChangeText={setSearch} value={search} />
         </View>
@@ -59,7 +60,7 @@ export default function Podcasts() {
         <FlatList
           columnWrapperStyle={{ gap }}
           contentContainerStyle={{ gap: 16, padding, paddingTop: 4 }}
-          data={filterPodcasts(podcasts, isWide ? "" : search ?? "")}
+          data={filterPodcasts(podcasts, hasSidebarSearch ? "" : search ?? "")}
           key={columns}
           keyExtractor={(podcast) => podcast.podcast_id}
           ListEmptyComponent={
