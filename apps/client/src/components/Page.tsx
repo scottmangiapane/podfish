@@ -19,6 +19,7 @@ export function PageHeader({ actions, backTo, title }: THeaderProps) {
   const isWide = useIsWide();
   const padding = usePagePadding();
   const router = useRouter();
+  const paddingTop = insets.top + (isWide ? 24 : 12);
   usePageTitle(title);
   return (
     <View
@@ -26,11 +27,11 @@ export function PageHeader({ actions, backTo, title }: THeaderProps) {
         alignItems: "center",
         flexDirection: "row",
         gap: 4,
-        minHeight: 44,
+        minHeight: paddingTop + 48 + 12, // Fits the tallest button, so titles don't move between pages.
         paddingBottom: 12,
         paddingLeft: padding,
         paddingRight: isWide ? padding : padding - 12, // Lines the icons up with the page.
-        paddingTop: insets.top + (isWide ? 24 : 12),
+        paddingTop,
       }}
     >
       {backTo && <BackButton onPress={() => router.dismissTo(backTo)} />}
