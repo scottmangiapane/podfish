@@ -42,6 +42,7 @@ export interface TEpisodeDetails extends TEpisode {
 export interface TDevice {
   session_id: string;
   device_name: string;
+  is_current: boolean;
   created_at: string;
   last_used_at: string;
 }

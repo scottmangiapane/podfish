@@ -273,6 +273,9 @@ definitions:
         type: string
       device_name:
         type: string
+      is_current:
+        description: the one that made the request
+        type: boolean
       last_used_at:
         type: string
       session_id:

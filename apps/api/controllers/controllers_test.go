@@ -188,6 +188,17 @@ func TestSessions(t *testing.T) {
 	stranger := a.signUp(models.LinkInvite, "stranger")
 	var session models.Session
 	a.db.First(&session, "token_hash = ?", security.HashToken(phone))
+	a.signIn("scott", password, 200)
+	res, _ = a.request("GET", "/sessions", phone, nil, 200)
+	var devices []models.Session
+	if err := json.Unmarshal(res.Body.Bytes(), &devices); err != nil || len(devices) != 2 {
+		t.Fatalf("unexpected devices: %v, %v", devices, err)
+	}
+	for _, device := range devices {
+		if device.IsCurrent != (device.SessionID == session.SessionID) {
+			t.Errorf("wrong device marked as current: %v", device)
+		}
+	}
 	if session.TokenHash == phone {
 		t.Error("token was stored in plain text")
 	}

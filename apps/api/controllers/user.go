@@ -71,6 +71,9 @@ func (ctl *Controller) GetSessions(c *gin.Context) {
 		middleware.AbortInternal(c, "get sessions", err)
 		return
 	}
+	for i := range sessions {
+		sessions[i].IsCurrent = sessions[i].SessionID == middleware.GetSession(c).SessionID
+	}
 	c.JSON(http.StatusOK, sessions)
 }
 
