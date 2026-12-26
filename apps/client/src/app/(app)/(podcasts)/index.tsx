@@ -1,25 +1,25 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, FlatList, View, type LayoutChangeEvent } from "react-native";
+import { FlatList, View, type LayoutChangeEvent } from "react-native";
 
 import { useSubscriptions } from "@/api/queries";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
 import IconButton from "@/components/IconButton";
-import LoadError from "@/components/LoadError";
+import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/PodcastTile";
 import Text from "@/components/Text";
 import { filterPodcasts } from "@/podcasts";
-import { useColors, useIsWide, useNavigation, usePagePadding } from "@/theme";
+import { useIsWide, useNavigation, usePagePadding } from "@/theme";
 
 export default function Podcasts() {
-  const colors = useColors();
   const isWide = useIsWide();
   const hasSidebarSearch = useNavigation() === "sidebar";
   const router = useRouter();
-  const { data: podcasts, error, isRefetching, refetch } = useSubscriptions();
+  const query = useSubscriptions();
+  const podcasts = query.data;
   const [width, setWidth] = useState(0);
   const [search, setSearch] = useState<string | null>(null);
 
@@ -54,8 +54,7 @@ export default function Podcasts() {
           <Field autoFocus label="Search your podcasts" onChangeText={setSearch} value={search} />
         </View>
       )}
-      {!podcasts && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />}
-      {!podcasts && error && <View style={{ padding }}><LoadError error={error} onRetry={() => void refetch()} /></View>}
+      {!podcasts && <View style={{ padding }}><LoadStatus hasOfflineBar query={query} /></View>}
       {podcasts && width > 0 && (
         <FlatList
           columnWrapperStyle={{ gap }}
@@ -72,8 +71,8 @@ export default function Podcasts() {
             )
           }
           numColumns={columns}
-          onRefresh={() => void refetch()}
-          refreshing={isRefetching}
+          onRefresh={() => void query.refetch()}
+          refreshing={query.isRefetching}
           renderItem={({ item }) => <PodcastTile podcast={item} width={tileWidth} />}
         />
       )}

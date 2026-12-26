@@ -1,9 +1,10 @@
 import { Link, type Href } from "expo-router";
 import { Children, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import Icon from "@/components/Icon";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { RADIUS, useColors } from "@/theme";
 
 interface TSectionProps {
@@ -51,9 +52,9 @@ interface TLinkProps {
 export function SettingsLink({ href, label }: TLinkProps) {
   return (
     <Link asChild href={href}>
-      <Pressable accessibilityLabel={label}>
+      <Touchable accessibilityLabel={label}>
         <SettingsRow label={label}><Icon color="dim" name="chevron-right" /></SettingsRow>
-      </Pressable>
+      </Touchable>
     </Link>
   );
 }

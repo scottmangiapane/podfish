@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Icon, { type TIconName } from "@/components/Icon";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { RADIUS, useColors, useIsWide, type TColors } from "@/theme";
 
 interface TProps {
@@ -56,25 +57,23 @@ interface TItemProps {
 }
 
 export function SheetItem({ color = "text", icon, label, onPress, selected = false }: TItemProps) {
-  const colors = useColors();
   return (
-    <Pressable
+    <Touchable
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         alignItems: "center",
-        backgroundColor: pressed ? colors.card : undefined,
         flexDirection: "row",
         gap: 12,
         minHeight: 48,
         paddingHorizontal: 20,
-      })}
+      }}
     >
       {icon && <Icon color={color} name={icon} />}
       <Text color={color} style={{ flex: 1 }} weight={selected ? "semibold" : "regular"}>{label}</Text>
       {selected && <Icon color="accent" name="check" />}
-    </Pressable>
+    </Touchable>
   );
 }

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Pressable } from "react-native";
 
 import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { playback, RATES } from "@/player/playback";
 import { useColors } from "@/theme";
 
@@ -22,7 +22,7 @@ export default function SpeedButton({ plain = false }: TProps) {
 
   return (
     <>
-      <Pressable
+      <Touchable
         accessibilityLabel={`Playback speed, ${current}x`}
         accessibilityRole="button"
         onPress={() => setOpen(true)}
@@ -37,7 +37,7 @@ export default function SpeedButton({ plain = false }: TProps) {
         }}
       >
         <Text weight="semibold">{current}x</Text>
-      </Pressable>
+      </Touchable>
       {open && (
         <Sheet onClose={() => setOpen(false)} title="Playback speed">
           {RATES.map((rate) => (

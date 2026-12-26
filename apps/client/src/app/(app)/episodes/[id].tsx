@@ -1,5 +1,5 @@
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useEpisode } from "@/api/queries";
@@ -10,7 +10,7 @@ import CoverHeader from "@/components/CoverHeader";
 import DownloadMark from "@/components/DownloadMark";
 import EpisodeMenu from "@/components/EpisodeMenu";
 import FormattedText from "@/components/FormattedText";
-import Message from "@/components/Message";
+import LoadStatus from "@/components/LoadStatus";
 import Text, { FONTS } from "@/components/Text";
 import { formatDate, formatDuration } from "@/format";
 import { plainText } from "@/html";
@@ -22,12 +22,12 @@ import { useColors, useIsWide, usePagePadding } from "@/theme";
 
 export default function Episode() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();
   const padding = usePagePadding();
   const router = useRouter();
-  const { data: episode, error } = useEpisode(id);
+  const query = useEpisode(id);
+  const episode = query.data;
   usePageTitle(episode?.title ?? "Episode");
 
   return (
@@ -36,14 +36,12 @@ export default function Episode() {
         gap: 20,
         maxWidth: 792,
         padding,
-        paddingTop: insets.top + (isWide ? 24 : 8),
+        paddingTop: insets.top + (isWide ? 24 : 12),
       }}
       key={id}
     >
       <BackButton onPress={() => router.canGoBack() ? router.back() : router.replace("/")} />
-      {episode ? <Details episode={episode} />
-        : error ? <Message error={error} />
-        : <ActivityIndicator color={colors.accent} />}
+      {episode ? <Details episode={episode} /> : <LoadStatus query={query} />}
     </ScrollView>
   );
 }
@@ -63,13 +61,13 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
   return (
     <>
       <CoverHeader path={`/episodes/${track.id}/cover`} title={track.podcastTitle} url={track.artworkUrl}>
-          <Link
-            href={{ pathname: "/podcasts/[id]", params: { id: track.podcastId } }}
-            style={{ color: colors.accent, fontFamily: FONTS.semibold, fontSize: 16 }}
-          >
-            {track.podcastTitle}
-          </Link>
-          <Text color="dim" size={14}>{[formatDate(episode.published_at), time].filter(Boolean).join(", ")}</Text>
+        <Link
+          href={{ pathname: "/podcasts/[id]", params: { id: track.podcastId } }}
+          style={{ color: colors.accent, fontFamily: FONTS.semibold, fontSize: 16 }}
+        >
+          {track.podcastTitle}
+        </Link>
+        <Text color="dim" size={14}>{[formatDate(episode.published_at), time].filter(Boolean).join(", ")}</Text>
       </CoverHeader>
       <Text role="heading" size={isWide ? 32 : 24} weight="bold">{track.title}</Text>
       <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>

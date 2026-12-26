@@ -1,35 +1,35 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 
 import { useEpisodesInProgress } from "@/api/queries";
 import ConfirmSheet from "@/components/ConfirmSheet";
-import LoadError from "@/components/LoadError";
+import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import QueueList from "@/components/QueueList";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import TrackRow from "@/components/TrackRow";
 import { formatDuration } from "@/format";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
-import { useColors, usePagePadding } from "@/theme";
+import { usePagePadding } from "@/theme";
 
 export default function UpNext() {
-  const colors = useColors();
   const padding = usePagePadding();
   const tracks = queue.use((state) => state.tracks);
   const saved = progress.use((state) => state.episodes);
   const currentId = playback.use((state) => state.track?.id);
-  const { data: inProgress, error, isRefetching, refetch } = useEpisodesInProgress();
+  const query = useEpisodesInProgress();
   const [confirming, setConfirming] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   const secondsLeft = tracks.reduce((sum, { duration, id }) => sum + Math.max(0, duration - (saved[id]?.position ?? 0)), 0);
   const queuedIds = new Set(tracks.map(({ id }) => id));
   // This device may know about newer progress than the server did.
-  const unfinished = inProgress?.map(toTrack).filter(({ id }) =>
+  const unfinished = query.data?.map(toTrack).filter(({ id }) =>
     id !== currentId && !queuedIds.has(id) && (!saved[id] || (saved[id].position > 0 && !saved[id].played)));
 
   function clear() {
@@ -38,14 +38,14 @@ export default function UpNext() {
   }
 
   const clearButton = tracks.length > 0 && (
-    <Pressable
+    <Touchable
       accessibilityLabel="Clear queue"
       accessibilityRole="button"
       onPress={() => setConfirming(true)}
       style={{ justifyContent: "center", minHeight: 44, paddingHorizontal: 12 }}
     >
       <Text color="dim" weight="semibold">Clear</Text>
-    </Pressable>
+    </Touchable>
   );
   return (
     <View style={{ flex: 1 }}>
@@ -53,7 +53,7 @@ export default function UpNext() {
       <OfflineBar />
       <ScrollView
         contentContainerStyle={{ padding, paddingTop: 8 }}
-        refreshControl={<RefreshControl onRefresh={() => void Promise.all([refetch(), queue.sync()])} refreshing={isRefetching} />}
+        refreshControl={<RefreshControl onRefresh={() => void Promise.all([query.refetch(), queue.sync()])} refreshing={query.isRefetching} />}
         scrollEnabled={!dragging}
       >
         <Text color="dim" role="heading" weight="semibold">
@@ -65,10 +65,7 @@ export default function UpNext() {
           </Text>
         )}
         <Text color="dim" role="heading" style={{ marginTop: 16 }} weight="semibold">Continue listening</Text>
-        {!unfinished && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 20 }} />}
-        {!unfinished && error && (
-          <View style={{ paddingVertical: 12 }}><LoadError error={error} onRetry={() => void refetch()} /></View>
-        )}
+        {!unfinished && <View style={{ paddingVertical: 12 }}><LoadStatus hasOfflineBar query={query} /></View>}
         {unfinished?.length === 0 && (
           <Text color="dim" style={{ paddingVertical: 12 }}>{"Episodes you haven't finished will show up here."}</Text>
         )}

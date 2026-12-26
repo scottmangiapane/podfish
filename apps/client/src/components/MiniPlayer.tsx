@@ -1,11 +1,12 @@
 import { Link, useRouter } from "expo-router";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import Cover from "@/components/Cover";
 import IconButton from "@/components/IconButton";
 import ProgressBar from "@/components/ProgressBar";
 import { SwipeUp } from "@/components/Swipe";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { formatDuration } from "@/format";
 import { SKIP_FORWARD_SECONDS } from "@/player/Player";
 import { playback } from "@/player/playback";
@@ -31,7 +32,7 @@ export default function MiniPlayer() {
       >
         <View style={{ alignItems: "center", flexDirection: "row", padding: 8 }}>
           <Link asChild href="/player">
-            <Pressable accessibilityLabel={`Open player, ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12 }}>
+            <Touchable accessibilityLabel={`Open player, ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12 }}>
               <Cover path={`/episodes/${track.id}/cover`} radius="small" size={48} title={track.podcastTitle} url={track.artworkUrl} />
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} weight="semibold">{track.title}</Text>
@@ -39,7 +40,7 @@ export default function MiniPlayer() {
                   {duration > position ? `${formatDuration(duration - position)} left` : track.podcastTitle}
                 </Text>
               </View>
-            </Pressable>
+            </Touchable>
           </Link>
           <IconButton
             icon="forward-30"

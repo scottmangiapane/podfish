@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { TextInput, View, type TextInputProps } from "react-native";
 
 import Text, { FONTS } from "@/components/Text";
@@ -10,6 +11,7 @@ interface TProps extends TextInputProps {
 
 export default function Field({ hint, label, ...props }: TProps) {
   const colors = useColors();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 4 }}>
       <Text weight="semibold">{label}</Text>
@@ -17,17 +19,21 @@ export default function Field({ hint, label, ...props }: TProps) {
         accessibilityLabel={label}
         autoCapitalize="none"
         autoCorrect={false}
+        onBlur={() => setFocused(false)}
+        onFocus={() => setFocused(true)}
         placeholderTextColor={colors.dim}
         {...props}
         style={{
           backgroundColor: colors.background,
-          borderColor: colors.dim,
+          borderColor: focused ? colors.accent : colors.dim,
           borderRadius: RADIUS.medium,
           borderWidth: 1,
           color: colors.text,
           fontFamily: FONTS.regular,
           fontSize: 16,
           minHeight: 48,
+          outlineStyle: "solid", // Browsers ignore the width without this.
+          outlineWidth: 0, // The border is highlighted instead.
           paddingHorizontal: 16,
         }}
       />

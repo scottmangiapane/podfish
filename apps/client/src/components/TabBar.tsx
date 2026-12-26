@@ -1,9 +1,10 @@
 import { Link, usePathname } from "expo-router";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Icon from "@/components/Icon";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { currentSection, SECTIONS } from "@/navigation";
 import { useColors } from "@/theme";
 
@@ -33,14 +34,14 @@ export default function TabBar({ vertical = false }: TProps) {
         const color = selected ? "accent" : "dim";
         return (
           <Link asChild dismissTo href={href} key={label}>
-            <Pressable
+            <Touchable
               accessibilityLabel={label}
               accessibilityState={{ selected }}
               style={{ alignItems: "center", flex: vertical ? undefined : 1, justifyContent: "center", minHeight: 48 }}
             >
               <Icon color={color} name={icon} />
               <Text color={color} size={12} weight="semibold">{label}</Text>
-            </Pressable>
+            </Touchable>
           </Link>
         );
       })}

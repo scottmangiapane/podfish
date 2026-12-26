@@ -1,13 +1,13 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, SectionList, View } from "react-native";
+import { SectionList, View } from "react-native";
 
 import { useHideNew, useNewEpisodes, useSubscriptions } from "@/api/queries";
 import type { TEpisode } from "@/api/types";
 import CoverRow from "@/components/CoverRow";
 import Icon from "@/components/Icon";
 import IconButton from "@/components/IconButton";
-import LoadError from "@/components/LoadError";
+import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
@@ -18,18 +18,17 @@ import { groupByDay } from "@/newEpisodes";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
-import { useColors, usePagePadding } from "@/theme";
+import { usePagePadding } from "@/theme";
 
 export default function New() {
-  const colors = useColors();
   const padding = usePagePadding();
   const saved = progress.use((state) => state.episodes);
   const currentId = playback.use((state) => state.track?.id);
-  const { data: episodes, error, isRefetching, refetch } = useNewEpisodes();
+  const query = useNewEpisodes();
   const [choosing, setChoosing] = useState(false);
 
   // Something you've just started stays put, instead of moving the list under your finger.
-  const unstarted = episodes?.filter(({ episode_id: id }) =>
+  const unstarted = query.data?.filter(({ episode_id: id }) =>
     id === currentId || !saved[id] || (saved[id].position === 0 && !saved[id].played));
 
   return (
@@ -39,17 +38,14 @@ export default function New() {
         title="New episodes"
       />
       <OfflineBar />
-      {!unstarted && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />}
-      {!unstarted && error && (
-        <View style={{ padding }}><LoadError error={error} onRetry={() => void refetch()} /></View>
-      )}
+      {!unstarted && <View style={{ padding }}><LoadStatus hasOfflineBar query={query} /></View>}
       {unstarted && (
         <SectionList
           contentContainerStyle={{ padding, paddingTop: 8 }}
           keyExtractor={([episode]) => episode.episode_id}
           ListEmptyComponent={<Text color="dim">{"You're all caught up. Episodes from the last two weeks show up here."}</Text>}
-          onRefresh={() => void refetch()}
-          refreshing={isRefetching}
+          onRefresh={() => void query.refetch()}
+          refreshing={query.isRefetching}
           renderItem={({ item }) => item.length === 1 ? <TrackRow track={toTrack(item[0])} /> : <GroupRow episodes={item} />}
           renderSectionFooter={() => <View style={{ height: 16 }} />}
           renderSectionHeader={({ section }) => <Text color="dim" role="heading" weight="semibold">{section.title}</Text>}

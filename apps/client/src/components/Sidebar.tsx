@@ -1,12 +1,13 @@
 import { Link, usePathname, type Href } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { FlatList, Pressable, TextInput, View } from "react-native";
+import { FlatList, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSubscriptions } from "@/api/queries";
 import Cover from "@/components/Cover";
 import Icon from "@/components/Icon";
 import Text, { FONTS } from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { SECTIONS } from "@/navigation";
 import { filterPodcasts } from "@/podcasts";
 import { session } from "@/session";
@@ -86,9 +87,9 @@ export default function Sidebar() {
       >
         <Text color="dim" role="heading" size={14} weight="semibold">Your podcasts</Text>
         <Link asChild href="/add">
-          <Pressable accessibilityLabel="Add a podcast" style={{ alignItems: "center", height: 44, justifyContent: "center", width: 44 }}>
+          <Touchable accessibilityLabel="Add a podcast" style={{ alignItems: "center", height: 44, justifyContent: "center", width: 44 }}>
             <Icon name="add" />
-          </Pressable>
+          </Touchable>
         </Link>
       </View>
       <FlatList
@@ -129,7 +130,7 @@ function SidebarLink({ children, href, label, selected }: TLinkProps) {
   const colors = useColors();
   return (
     <Link asChild dismissTo href={href}>
-      <Pressable
+      <Touchable
         accessibilityLabel={label}
         accessibilityState={{ selected }}
         style={{
@@ -146,7 +147,7 @@ function SidebarLink({ children, href, label, selected }: TLinkProps) {
         <Text color={selected ? "accent" : "text"} numberOfLines={1} style={{ flex: 1 }} weight={selected ? "semibold" : "regular"}>
           {label}
         </Text>
-      </Pressable>
+      </Touchable>
     </Link>
   );
 }

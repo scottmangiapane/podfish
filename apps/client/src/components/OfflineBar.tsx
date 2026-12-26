@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import Icon from "@/components/Icon";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { connection } from "@/connection";
 import { downloads } from "@/player/downloads";
 import { RADIUS, useColors, usePagePadding } from "@/theme";
@@ -32,14 +33,14 @@ export default function OfflineBar() {
       <Icon color="dim" name="cloud-off" size={20} />
       <Text accessibilityLiveRegion="polite" role="alert" style={{ flex: 1 }}>{"Can't connect right now"}</Text>
       {hasDownloads && (
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           hitSlop={8}
           onPress={() => router.push("/you/downloads")}
-          style={({ pressed }) => ({ justifyContent: "center", minHeight: 48, opacity: pressed ? 0.6 : 1 })}
+          style={{ justifyContent: "center", minHeight: 48 }}
         >
           <Text color="accent" weight="semibold">Downloads</Text>
-        </Pressable>
+        </Touchable>
       )}
     </View>
   );

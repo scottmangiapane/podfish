@@ -76,11 +76,11 @@ export function useEpisode(id: string) {
   // Finishing an episode removes its download, but someone may still be reading.
   const [opened, setOpened] = useState(saved);
   if (saved && saved !== opened) setOpened(saved);
-  const { data = saved ?? (opened?.episode_id === id ? opened : undefined), error } = useQuery({
+  const { data = saved ?? (opened?.episode_id === id ? opened : undefined), error, isFetching, refetch } = useQuery({
     queryKey: ["episodes", "details", id],
     queryFn: () => request<TEpisodeDetails>(`/episodes/${id}`),
   });
-  return { data, error };
+  return { data, error, isFetching, refetch };
 }
 
 export function useNewEpisodes() {
@@ -123,7 +123,10 @@ export function useHideNew() {
 
 export function useAddPodcast() {
   return useMutation({
-    mutationFn: (rss: string) => request<TPodcast>("/subscriptions", { body: { rss }, method: "POST" }),
+    mutationFn: async (rss: string) => {
+      if (!rss) throw new Error("Enter the podcast's RSS link");
+      return request<TPodcast>("/subscriptions", { body: { rss }, method: "POST" });
+    },
     onSuccess: refreshSubscriptions,
   });
 }

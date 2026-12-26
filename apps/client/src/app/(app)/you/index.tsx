@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { signOut } from "@/api/auth";
 import Button from "@/components/Button";
@@ -8,6 +8,7 @@ import Message from "@/components/Message";
 import Page from "@/components/Page";
 import { SettingsLink, SettingsSection } from "@/components/Settings";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { downloads } from "@/player/downloads";
 import { session } from "@/session";
 import { RADIUS, setAppearance, useAppearance, useColors, type TAppearance } from "@/theme";
@@ -34,7 +35,7 @@ export default function You() {
           {APPEARANCES.map(({ label, value }) => {
             const selected = value === appearance;
             return (
-              <Pressable
+              <Touchable
                 accessibilityLabel={label}
                 aria-checked={selected}
                 key={value}
@@ -50,7 +51,7 @@ export default function You() {
                 }}
               >
                 <Text color={selected ? "onAccent" : "text"} weight="semibold">{label}</Text>
-              </Pressable>
+              </Touchable>
             );
           })}
         </View>

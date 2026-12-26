@@ -28,7 +28,15 @@ export default function Account() {
     <Page backTo="/you" title="Change password">
       <Text color="dim">This signs you out on your other devices.</Text>
       <Field autoComplete="current-password" label="Current password" onChangeText={setCurrent} secureTextEntry value={current} />
-      <Field autoComplete="new-password" hint="At least 8 characters" label="New password" onChangeText={setNext} secureTextEntry value={next} />
+      <Field
+        autoComplete="new-password"
+        hint="At least 8 characters"
+        label="New password"
+        onChangeText={setNext}
+        onSubmitEditing={() => mutation.mutate()}
+        secureTextEntry
+        value={next}
+      />
       <Message error={mutation.error} text={mutation.isSuccess ? "Password changed." : undefined} />
       <View style={{ alignItems: "flex-start" }}>
         <Button label="Change password" loading={mutation.isPending} onPress={() => mutation.mutate()} />

@@ -1,7 +1,8 @@
-import { ActivityIndicator, Pressable } from "react-native";
+import { ActivityIndicator } from "react-native";
 
 import Icon, { type TIconName } from "@/components/Icon";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { useColors } from "@/theme";
 
 interface TProps {
@@ -9,20 +10,20 @@ interface TProps {
   label: string;
   loading?: boolean;
   onPress: () => void;
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary";
 }
 
 export default function Button({ icon, label, loading = false, onPress, variant = "primary" }: TProps) {
   const colors = useColors();
-  const color = variant === "primary" ? "onAccent" : variant === "danger" ? "danger" : "text";
+  const color = variant === "primary" ? "onAccent" : "text";
   return (
-    <Pressable
+    <Touchable
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ busy: loading, disabled: loading }}
       disabled={loading}
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         alignItems: "center",
         backgroundColor: variant === "primary" ? colors.accent : colors.card,
         borderRadius: 24,
@@ -30,13 +31,12 @@ export default function Button({ icon, label, loading = false, onPress, variant 
         gap: 8,
         justifyContent: "center",
         minHeight: 48,
-        opacity: pressed || loading ? 0.6 : 1,
         paddingHorizontal: 20,
-      })}
+      }}
     >
       {loading && <ActivityIndicator color={colors[color]} size="small" />}
       {icon && !loading && <Icon color={color} name={icon} size={20} />}
       <Text color={color} weight="semibold">{label}</Text>
-    </Pressable>
+    </Touchable>
   );
 }

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import Cover from "@/components/Cover";
 import ProgressBar from "@/components/ProgressBar";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 
 export const COVER_ROW_HEIGHT = 80;
 
@@ -24,11 +25,11 @@ interface TProps {
 export default function CoverRow({ artworkUrl, children, coverPath, label, mark, onPress, podcastTitle, progress, subtitle, title }: TProps) {
   return (
     <View style={{ alignItems: "center", flexDirection: "row", gap: 12, height: COVER_ROW_HEIGHT }}>
-      <Pressable
+      <Touchable
         accessibilityLabel={label}
         accessibilityRole="button"
         onPress={onPress}
-        style={({ pressed }) => ({ alignItems: "center", flex: 1, flexDirection: "row", gap: 12, opacity: pressed ? 0.6 : 1 })}
+        style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12 }}
       >
         <Cover path={coverPath} radius="small" size={56} title={podcastTitle} url={artworkUrl} />
         <View style={{ flex: 1 }}>
@@ -41,7 +42,7 @@ export default function CoverRow({ artworkUrl, children, coverPath, label, mark,
             <View style={{ marginTop: 4 }}><ProgressBar progress={progress} /></View>
           )}
         </View>
-      </Pressable>
+      </Touchable>
       {children}
     </View>
   );

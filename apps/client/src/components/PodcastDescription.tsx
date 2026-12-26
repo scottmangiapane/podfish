@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import FormattedText, { LINE_HEIGHT } from "@/components/FormattedText";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import { plainText } from "@/html";
 
 const TEXT_STYLE = { lineHeight: LINE_HEIGHT };
@@ -44,14 +45,14 @@ export default function PodcastDescription({ html, onCollapse }: TProps) {
         </View>
       )}
       {isLong && (
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           aria-expanded={expanded}
           onPress={toggle}
           style={{ alignSelf: "flex-start", justifyContent: "center", minHeight: 44 }}
         >
           <Text color="accent" weight="semibold">{expanded ? "Show less" : "Show more"}</Text>
-        </Pressable>
+        </Touchable>
       )}
     </View>
   );

@@ -1,6 +1,5 @@
-import { Pressable } from "react-native";
-
 import Icon, { type TIconName } from "@/components/Icon";
+import Touchable from "@/components/Touchable";
 import { useColors, type TColors } from "@/theme";
 
 interface TProps {
@@ -16,21 +15,20 @@ interface TProps {
 export default function IconButton({ background, color, icon, iconSize = 24, label, onPress, size = 44 }: TProps) {
   const colors = useColors();
   return (
-    <Pressable
+    <Touchable
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         alignItems: "center",
         backgroundColor: background && colors[background],
         borderRadius: size / 2,
         height: size,
         justifyContent: "center",
-        opacity: pressed ? 0.6 : 1,
         width: size,
-      })}
+      }}
     >
       <Icon color={color} name={icon} size={iconSize} />
-    </Pressable>
+    </Touchable>
   );
 }

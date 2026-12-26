@@ -16,7 +16,6 @@ export default function AddPodcast() {
   const add = useAddPodcast();
 
   function submit() {
-    if (!rss.trim()) return;
     add.mutate(rss.trim(), {
       onSuccess: (podcast) => router.replace({ pathname: "/podcasts/[id]", params: { id: podcast.podcast_id } }),
     });

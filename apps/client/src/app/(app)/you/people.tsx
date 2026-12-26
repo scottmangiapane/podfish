@@ -9,9 +9,11 @@ import type { TUser } from "@/api/types";
 import Button from "@/components/Button";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import IconButton from "@/components/IconButton";
+import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
 import { SettingsRow, SettingsSection } from "@/components/Settings";
+import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
 import { formatDate } from "@/format";
 import { session } from "@/session";
@@ -23,11 +25,12 @@ interface TLink {
 }
 
 export default function People() {
-  const { data: users, error: usersError } = useUsers();
-  const { data: invites, error: invitesError } = useInvites();
+  const users = useUsers();
+  const invites = useInvites();
   const me = session.use((state) => state.user);
   const cancelInvite = useCancelInvite();
   const removeUser = useRemoveUser();
+  const [chosen, setChosen] = useState<TUser | null>(null);
   const [removing, setRemoving] = useState<TUser | null>(null);
   const mutation = useMutation({
     mutationFn: createLink,
@@ -35,6 +38,16 @@ export default function People() {
   });
   // The link on screen may be the one that stops working.
   const hideLink = { onSuccess: () => mutation.reset() };
+
+  function createResetLink(user: TUser) {
+    setChosen(null);
+    mutation.mutate(user);
+  }
+
+  function askToRemove(user: TUser) {
+    setChosen(null);
+    setRemoving(user);
+  }
 
   function confirmRemove(user: TUser) {
     setRemoving(null);
@@ -46,11 +59,12 @@ export default function People() {
       <View style={{ alignItems: "flex-start" }}>
         <Button icon="person-add" label="Create invite link" loading={mutation.isPending} onPress={() => mutation.mutate(null)} />
       </View>
-      <Message error={mutation.error ?? cancelInvite.error ?? removeUser.error ?? usersError ?? invitesError} />
+      <Message error={mutation.error ?? cancelInvite.error ?? removeUser.error} />
       {mutation.data && <LinkCard key={mutation.data.url} link={mutation.data} />}
-      {invites && invites.length > 0 && (
+      {(!users.data || !invites.data) && <LoadStatus query={users.data ? invites : users} />}
+      {invites.data && invites.data.length > 0 && (
         <SettingsSection title="Unused invites">
-          {invites.map((invite) => {
+          {invites.data.map((invite) => {
             const label = `Created: ${formatDate(invite.created_at)}`;
             return (
               <SettingsRow detail={`Expires: ${formatDate(invite.expires_at)}`} key={invite.invite_id} label={label}>
@@ -65,17 +79,22 @@ export default function People() {
           })}
         </SettingsSection>
       )}
-      {users && (
+      {users.data && (
         <SettingsSection title="People">
-          {users.map((user) => (
+          {users.data.map((user) => (
             <SettingsRow detail={user.is_admin ? "Admin" : undefined} key={user.user_id} label={user.username}>
-              <Button label="Create reset link" onPress={() => mutation.mutate(user)} variant="secondary" />
-              {user.user_id !== me?.user_id && (
-                <IconButton color="danger" icon="person-remove" label={`Remove ${user.username}`} onPress={() => setRemoving(user)} />
-              )}
+              <IconButton color="dim" icon="more-horiz" label={`Options for ${user.username}`} onPress={() => setChosen(user)} />
             </SettingsRow>
           ))}
         </SettingsSection>
+      )}
+      {chosen && (
+        <Sheet onClose={() => setChosen(null)} title={chosen.username}>
+          <SheetItem icon="lock-reset" label="Create password reset link" onPress={() => createResetLink(chosen)} />
+          {chosen.user_id !== me?.user_id && (
+            <SheetItem color="danger" icon="person-remove" label="Remove" onPress={() => askToRemove(chosen)} />
+          )}
+        </Sheet>
       )}
       {removing && (
         <ConfirmSheet

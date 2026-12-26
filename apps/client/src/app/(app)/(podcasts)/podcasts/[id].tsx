@@ -10,6 +10,7 @@ import Button from "@/components/Button";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import CoverHeader from "@/components/CoverHeader";
 import EpisodeRow from "@/components/EpisodeRow";
+import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
 import PodcastDescription from "@/components/PodcastDescription";
@@ -21,16 +22,13 @@ export default function Podcast() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const padding = usePagePadding();
-  const { data: podcast, error } = useSubscription(id);
+  const query = useSubscription(id);
+  const podcast = query.data;
   const episodes = useEpisodes(podcast);
   const list = useRef<FlatList>(null);
   usePageTitle(podcast?.title || "Podcast");
 
-  if (!podcast) {
-    return error
-      ? <Page backTo="/" title="Podcast"><Message error={error} /></Page>
-      : <ActivityIndicator color={colors.accent} style={{ flex: 1 }} />;
-  }
+  if (!podcast) return <Page backTo="/" title="Podcast"><LoadStatus query={query} /></Page>;
   return (
     <FlatList
       contentContainerStyle={{ paddingBottom: 24, paddingHorizontal: padding }}
@@ -38,8 +36,7 @@ export default function Podcast() {
       key={id}
       keyExtractor={(episode) => episode.episode_id}
       ListEmptyComponent={
-        episodes.isPending ? <ActivityIndicator color={colors.accent} />
-          : episodes.error ? <Message error={episodes.error} />
+        !episodes.data ? <LoadStatus query={episodes} />
           : <Text color="dim">{podcast.last_sync_at ? "No episodes yet" : "Episodes will show up here soon"}</Text>
       }
       ListFooterComponent={episodes.isFetchingNextPage ? <ActivityIndicator color={colors.accent} /> : undefined}
@@ -73,11 +70,11 @@ function PodcastHeader({ onCollapse, podcast }: { onCollapse: () => void; podcas
   }
 
   return (
-    <View style={{ gap: 20, paddingBottom: 20, paddingTop: insets.top + (isWide ? 24 : 8) }}>
+    <View style={{ gap: 20, paddingBottom: 20, paddingTop: insets.top + (isWide ? 24 : 12) }}>
       <BackButton onPress={() => router.dismissTo("/")} />
       <CoverHeader path={`/subscriptions/${podcast.podcast_id}/cover`} title={title} url={podcast.image_url}>
-          <Text numberOfLines={4} role="heading" size={isWide ? 32 : 24} weight="bold">{title}</Text>
-          {podcast.author !== "" && <Text color="accent" numberOfLines={2} weight="semibold">{podcast.author}</Text>}
+        <Text numberOfLines={4} role="heading" size={isWide ? 32 : 24} weight="bold">{title}</Text>
+        {podcast.author !== "" && <Text color="accent" numberOfLines={2} weight="semibold">{podcast.author}</Text>}
       </CoverHeader>
       <PodcastDescription html={podcast.description} onCollapse={onCollapse} />
       {podcast.last_sync_error !== "" && <Message error={new Error(`Couldn't check for new episodes: ${podcast.last_sync_error}`)} />}
