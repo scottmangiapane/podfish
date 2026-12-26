@@ -18,11 +18,11 @@ import { groupByDay } from "@/newEpisodes";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
-import { useColors, useIsWide } from "@/theme";
+import { useColors, usePagePadding } from "@/theme";
 
 export default function New() {
   const colors = useColors();
-  const isWide = useIsWide();
+  const padding = usePagePadding();
   const saved = progress.use((state) => state.episodes);
   const currentId = playback.use((state) => state.track?.id);
   const { data: episodes, error, isRefetching, refetch } = useNewEpisodes();
@@ -41,18 +41,18 @@ export default function New() {
       <OfflineBar />
       {!unstarted && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />}
       {!unstarted && error && (
-        <View style={{ padding: isWide ? 36 : 20 }}><LoadError error={error} onRetry={() => void refetch()} /></View>
+        <View style={{ padding }}><LoadError error={error} onRetry={() => void refetch()} /></View>
       )}
       {unstarted && (
         <SectionList
-          contentContainerStyle={{ padding: isWide ? 36 : 20, paddingTop: 4 }}
+          contentContainerStyle={{ padding, paddingTop: 8 }}
           keyExtractor={([episode]) => episode.episode_id}
           ListEmptyComponent={<Text color="dim">{"You're all caught up. Episodes from the last two weeks show up here."}</Text>}
           onRefresh={() => void refetch()}
           refreshing={isRefetching}
           renderItem={({ item }) => item.length === 1 ? <TrackRow track={toTrack(item[0])} /> : <GroupRow episodes={item} />}
-          renderSectionFooter={() => <View style={{ height: 14 }} />}
-          renderSectionHeader={({ section }) => <Text color="dim" role="heading" weight="bold">{section.title}</Text>}
+          renderSectionFooter={() => <View style={{ height: 16 }} />}
+          renderSectionHeader={({ section }) => <Text color="dim" role="heading" weight="semibold">{section.title}</Text>}
           sections={groupByDay(unstarted)}
           stickySectionHeadersEnabled={false}
         />

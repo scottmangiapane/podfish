@@ -38,6 +38,7 @@ jest.mock("expo-audio", () => {
     setActiveForLockScreen: jest.fn(),
     setPlaybackRate: jest.fn(),
     updateLockScreenMetadata: jest.fn(),
+    volume: 1,
   };
   return { createAudioPlayer: () => player, setAudioModeAsync: async () => {} };
 });

@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useEpisode } from "@/api/queries";
 import type { TEpisodeDetails } from "@/api/types";
+import BackButton from "@/components/BackButton";
 import Button from "@/components/Button";
-import Cover from "@/components/Cover";
+import CoverHeader from "@/components/CoverHeader";
 import DownloadMark from "@/components/DownloadMark";
 import EpisodeMenu from "@/components/EpisodeMenu";
 import FormattedText from "@/components/FormattedText";
-import IconButton from "@/components/IconButton";
 import Message from "@/components/Message";
 import Text, { FONTS } from "@/components/Text";
 import { formatDate, formatDuration } from "@/format";
@@ -18,13 +18,14 @@ import { usePageTitle } from "@/pageTitle";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
-import { useColors, useIsWide } from "@/theme";
+import { useColors, useIsWide, usePagePadding } from "@/theme";
 
 export default function Episode() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();
+  const padding = usePagePadding();
   const router = useRouter();
   const { data: episode, error } = useEpisode(id);
   usePageTitle(episode?.title ?? "Episode");
@@ -34,18 +35,12 @@ export default function Episode() {
       contentContainerStyle={{
         gap: 20,
         maxWidth: 792,
-        padding: isWide ? 36 : 20,
+        padding,
         paddingTop: insets.top + (isWide ? 24 : 8),
       }}
       key={id}
     >
-      <View style={{ alignItems: "flex-start", marginLeft: -12 }}>
-        <IconButton
-          icon="arrow-back"
-          label="Back"
-          onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
-        />
-      </View>
+      <BackButton onPress={() => router.canGoBack() ? router.back() : router.replace("/")} />
       {episode ? <Details episode={episode} />
         : error ? <Message error={error} />
         : <ActivityIndicator color={colors.accent} />}
@@ -67,9 +62,7 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
     : formatDuration(track.duration);
   return (
     <>
-      <View style={{ alignItems: "center", flexDirection: "row", gap: isWide ? 24 : 16 }}>
-        <Cover path={`/episodes/${track.id}/cover`} radius={14} size={isWide ? 160 : 96} title={track.podcastTitle} url={track.artworkUrl} />
-        <View style={{ flex: 1, gap: 4 }}>
+      <CoverHeader path={`/episodes/${track.id}/cover`} title={track.podcastTitle} url={track.artworkUrl}>
           <Link
             href={{ pathname: "/podcasts/[id]", params: { id: track.podcastId } }}
             style={{ color: colors.accent, fontFamily: FONTS.semibold, fontSize: 16 }}
@@ -77,8 +70,7 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
             {track.podcastTitle}
           </Link>
           <Text color="dim" size={14}>{[formatDate(episode.published_at), time].filter(Boolean).join(", ")}</Text>
-        </View>
-      </View>
+      </CoverHeader>
       <Text role="heading" size={isWide ? 32 : 24} weight="bold">{track.title}</Text>
       <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
         <Button

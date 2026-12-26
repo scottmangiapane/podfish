@@ -28,7 +28,7 @@ export default function SignUp() {
   if (!token) {
     return (
       <AuthPage title="Create your account">
-        <Text size={16}>You need an invite link to create an account. Ask your admin for one, then open it in a browser.</Text>
+        <Text>You need an invite link to create an account. Ask your admin for one, then open it in a browser.</Text>
         <TextLink href="/" label="Go to sign in" />
       </AuthPage>
     );

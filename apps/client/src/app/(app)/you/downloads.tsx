@@ -2,8 +2,8 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import Button from "@/components/Button";
+import ConfirmSheet from "@/components/ConfirmSheet";
 import Page from "@/components/Page";
-import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
 import TrackRow from "@/components/TrackRow";
 import { formatBytes } from "@/format";
@@ -43,10 +43,13 @@ export default function Downloads() {
         </>
       )}
       {confirming && (
-        <Sheet onClose={() => setConfirming(false)} title={`Remove ${count}?`}>
-          <SheetItem color="danger" icon="delete-outline" label="Remove all" onPress={clear} />
-          <SheetItem icon="close" label="Cancel" onPress={() => setConfirming(false)} />
-        </Sheet>
+        <ConfirmSheet
+          icon="delete-outline"
+          label="Remove all"
+          onCancel={() => setConfirming(false)}
+          onConfirm={clear}
+          title={`Remove ${count}?`}
+        />
       )}
     </Page>
   );

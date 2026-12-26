@@ -10,11 +10,11 @@ export const FONTS = {
 
 interface TProps extends TextProps {
   color?: keyof TColors;
-  size?: number;
+  size?: 12 | 14 | 16 | 20 | 24 | 28 | 32;
   weight?: keyof typeof FONTS;
 }
 
-export default function Text({ color = "text", size = 15, style, weight = "regular", ...props }: TProps) {
+export default function Text({ color = "text", size = 16, style, weight = "regular", ...props }: TProps) {
   const colors = useColors();
   return (
     <NativeText

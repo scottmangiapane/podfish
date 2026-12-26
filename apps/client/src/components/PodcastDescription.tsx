@@ -36,11 +36,11 @@ export default function PodcastDescription({ html, onCollapse }: TProps) {
         pointerEvents="none"
         style={{ left: 0, opacity: 0, position: "absolute", right: 0, top: 0 }}
       >
-        <Text size={16} style={TEXT_STYLE}>{text}</Text>
+        <Text style={TEXT_STYLE}>{text}</Text>
       </View>
       {measured && (expanded || !isLong) ? <FormattedText html={html} /> : (
         <View onLayout={(event) => setPreviewHeight(event.nativeEvent.layout.height)}>
-          <Text numberOfLines={3} size={16} style={TEXT_STYLE}>{text}</Text>
+          <Text numberOfLines={3} style={TEXT_STYLE}>{text}</Text>
         </View>
       )}
       {isLong && (
@@ -50,7 +50,7 @@ export default function PodcastDescription({ html, onCollapse }: TProps) {
           onPress={toggle}
           style={{ alignSelf: "flex-start", justifyContent: "center", minHeight: 44 }}
         >
-          <Text color="accent" size={16} weight="semibold">{expanded ? "Show less" : "Show more"}</Text>
+          <Text color="accent" weight="semibold">{expanded ? "Show less" : "Show more"}</Text>
         </Pressable>
       )}
     </View>

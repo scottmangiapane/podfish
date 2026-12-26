@@ -8,6 +8,9 @@ export type TColors = typeof light;
 
 const WIDE_LAYOUT = 840;
 
+// Gaps, padding, and sizes are multiples of 4.
+export const RADIUS = { small: 8, medium: 12, large: 20 };
+
 const light = {
   accent: "#0b6e69",
   background: "#ffffff",
@@ -60,6 +63,11 @@ export function useColors() {
 /** Wide windows get a sidebar instead of tabs. */
 export function useIsWide() {
   return useWindowDimensions().width >= WIDE_LAYOUT;
+}
+
+/** The space between a page and its edges. */
+export function usePagePadding() {
+  return useIsWide() ? 36 : 20;
 }
 
 /** Phones that are turned sideways don't have room for a list of podcasts in the sidebar. */

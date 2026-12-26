@@ -36,14 +36,14 @@ export default function EpisodeRow({ episode }: { episode: TEpisode }) {
         borderTopWidth: 1,
         flexDirection: "row",
         gap: 16,
-        paddingVertical: 14,
+        paddingVertical: 12,
       }}
     >
       <PlayEpisodeButton track={track} />
       <Link asChild href={{ pathname: "/episodes/[id]", params: { id: episode.episode_id } }}>
-        <Pressable accessibilityLabel={`Show notes for ${episode.title}`} style={{ flex: 1, gap: 2 }}>
-          <Text color={played ? "dim" : "text"} numberOfLines={2} size={16} weight="semibold">{episode.title}</Text>
-          <View style={{ alignItems: "center", flexDirection: "row", gap: 10 }}>
+        <Pressable accessibilityLabel={`Show notes for ${episode.title}`} style={{ flex: 1, gap: 4 }}>
+          <Text color={played ? "dim" : "text"} numberOfLines={2} weight="semibold">{episode.title}</Text>
+          <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
             <DownloadMark episodeId={episode.episode_id} />
             <Text color="dim" size={14}>{formatDate(episode.published_at)}</Text>
             {played ? (

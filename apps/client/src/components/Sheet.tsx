@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Icon, { type TIconName } from "@/components/Icon";
 import Text from "@/components/Text";
-import { useColors, useIsWide, type TColors } from "@/theme";
+import { RADIUS, useColors, useIsWide, type TColors } from "@/theme";
 
 interface TProps {
   children: ReactNode;
@@ -28,18 +28,18 @@ export default function Sheet({ children, onClose, title }: TProps) {
         <View
           style={{
             backgroundColor: colors.background,
-            borderBottomLeftRadius: isWide ? 20 : 0,
-            borderBottomRightRadius: isWide ? 20 : 0,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+            borderBottomLeftRadius: isWide ? RADIUS.large : 0,
+            borderBottomRightRadius: isWide ? RADIUS.large : 0,
+            borderTopLeftRadius: RADIUS.large,
+            borderTopRightRadius: RADIUS.large,
             maxHeight: "80%",
             maxWidth: isWide ? 400 : undefined,
             paddingBottom: isWide ? 12 : insets.bottom + 12,
-            paddingTop: 18,
+            paddingTop: 20,
             width: "100%",
           }}
         >
-          <Text role="heading" size={18} style={{ paddingBottom: 8, paddingHorizontal: 20 }} weight="bold">{title}</Text>
+          <Text role="heading" size={20} style={{ paddingBottom: 8, paddingHorizontal: 20 }} weight="bold">{title}</Text>
           <ScrollView>{children}</ScrollView>
         </View>
       </View>
@@ -67,14 +67,14 @@ export function SheetItem({ color = "text", icon, label, onPress, selected = fal
         alignItems: "center",
         backgroundColor: pressed ? colors.card : undefined,
         flexDirection: "row",
-        gap: 14,
-        minHeight: 50,
+        gap: 12,
+        minHeight: 48,
         paddingHorizontal: 20,
       })}
     >
-      {icon && <Icon color={color} name={icon} size={22} />}
-      <Text color={color} size={16} style={{ flex: 1 }} weight={selected ? "semibold" : "regular"}>{label}</Text>
-      {selected && <Icon color="accent" name="check" size={22} />}
+      {icon && <Icon color={color} name={icon} />}
+      <Text color={color} style={{ flex: 1 }} weight={selected ? "semibold" : "regular"}>{label}</Text>
+      {selected && <Icon color="accent" name="check" />}
     </Pressable>
   );
 }

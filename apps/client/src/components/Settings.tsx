@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 
 import Icon from "@/components/Icon";
 import Text from "@/components/Text";
-import { useColors } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 interface TSectionProps {
   children: ReactNode;
@@ -16,7 +16,7 @@ export function SettingsSection({ children, title }: TSectionProps) {
   return (
     <View style={{ gap: 8 }}>
       <Text color="dim" role="heading" weight="semibold">{title}</Text>
-      <View style={{ backgroundColor: colors.card, borderRadius: 14 }}>
+      <View style={{ backgroundColor: colors.card, borderRadius: RADIUS.medium }}>
         {Children.toArray(children).map((child, index) => (
           <View key={index} style={{ borderColor: colors.line, borderTopWidth: index > 0 ? 1 : 0 }}>{child}</View>
         ))}
@@ -33,10 +33,10 @@ interface TRowProps {
 
 export function SettingsRow({ children, detail, label }: TRowProps) {
   return (
-    <View style={{ alignItems: "center", flexDirection: "row", gap: 12, minHeight: 52, paddingHorizontal: 16, paddingVertical: 6 }}>
+    <View style={{ alignItems: "center", flexDirection: "row", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 4 }}>
       <View style={{ flex: 1 }}>
-        <Text size={16}>{label}</Text>
-        {detail && <Text color="dim" size={13}>{detail}</Text>}
+        <Text>{label}</Text>
+        {detail && <Text color="dim" size={14}>{detail}</Text>}
       </View>
       {children}
     </View>

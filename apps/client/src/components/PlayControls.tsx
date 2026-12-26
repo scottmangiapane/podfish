@@ -19,7 +19,7 @@ export default function PlayControls({ large = false }: TProps) {
     <View style={{ alignItems: "center", flexDirection: "row", gap: large ? 28 : 8, justifyContent: "center" }}>
       <IconButton
         icon="replay-10"
-        iconSize={large ? 42 : 28}
+        iconSize={large ? 40 : 28}
         label={`Skip back ${SKIP_BACK_SECONDS} seconds`}
         onPress={() => playback.skip(-SKIP_BACK_SECONDS)}
         size={skipSize}
@@ -29,7 +29,7 @@ export default function PlayControls({ large = false }: TProps) {
           background="accent"
           color="onAccent"
           icon={playing ? "pause" : "play-arrow"}
-          iconSize={large ? 46 : 26}
+          iconSize={large ? 48 : 28}
           label={playing ? "Pause" : "Play"}
           onPress={playback.toggle}
           size={size}
@@ -44,7 +44,7 @@ export default function PlayControls({ large = false }: TProps) {
       </View>
       <IconButton
         icon="forward-30"
-        iconSize={large ? 42 : 28}
+        iconSize={large ? 40 : 28}
         label={`Skip forward ${SKIP_FORWARD_SECONDS} seconds`}
         onPress={() => playback.skip(SKIP_FORWARD_SECONDS)}
         size={skipSize}

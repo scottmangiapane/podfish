@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/PodcastTile";
 import Text from "@/components/Text";
 import { filterPodcasts } from "@/podcasts";
-import { useColors, useIsShort, useIsWide } from "@/theme";
+import { useColors, useIsShort, useIsWide, usePagePadding } from "@/theme";
 
 export default function Podcasts() {
   const colors = useColors();
@@ -24,7 +24,7 @@ export default function Podcasts() {
   const [search, setSearch] = useState<string | null>(null);
 
   const gap = isWide ? 20 : 12;
-  const padding = isWide ? 36 : 20;
+  const padding = usePagePadding();
   const columns = Math.max(3, Math.floor((width - 2 * padding + gap) / (130 + gap)));
   const tileWidth = Math.floor((width - 2 * padding - gap * (columns - 1)) / columns);
 
@@ -50,7 +50,7 @@ export default function Podcasts() {
       <PageHeader actions={actions} title="Podcasts" />
       <OfflineBar />
       {!hasSidebarSearch && search !== null && (
-        <View style={{ paddingBottom: 14, paddingHorizontal: padding }}>
+        <View style={{ paddingBottom: 16, paddingHorizontal: padding }}>
           <Field autoFocus label="Search your podcasts" onChangeText={setSearch} value={search} />
         </View>
       )}
@@ -59,14 +59,14 @@ export default function Podcasts() {
       {podcasts && width > 0 && (
         <FlatList
           columnWrapperStyle={{ gap }}
-          contentContainerStyle={{ gap: 16, padding, paddingTop: 4 }}
+          contentContainerStyle={{ gap: 16, padding, paddingTop: 8 }}
           data={filterPodcasts(podcasts, hasSidebarSearch ? "" : search ?? "")}
           key={columns}
           keyExtractor={(podcast) => podcast.podcast_id}
           ListEmptyComponent={
             podcasts.length > 0 ? <Text color="dim">No matches</Text> : (
               <View style={{ alignItems: "flex-start", gap: 16 }}>
-                <Text color="dim" size={16}>Podcasts you add will show up here.</Text>
+                <Text color="dim">Podcasts you add will show up here.</Text>
                 <Button icon="add" label="Add your first podcast" onPress={() => router.push("/add")} />
               </View>
             )

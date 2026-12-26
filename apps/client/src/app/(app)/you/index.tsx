@@ -3,14 +3,14 @@ import { Platform, Pressable, View } from "react-native";
 
 import { signOut } from "@/api/auth";
 import Button from "@/components/Button";
+import ConfirmSheet from "@/components/ConfirmSheet";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
 import { SettingsLink, SettingsSection } from "@/components/Settings";
-import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
 import { downloads } from "@/player/downloads";
 import { session } from "@/session";
-import { setAppearance, useAppearance, useColors, type TAppearance } from "@/theme";
+import { RADIUS, setAppearance, useAppearance, useColors, type TAppearance } from "@/theme";
 
 // Only the server can remove the web app's cookie, so it can't sign out without it.
 const canForceSignOut = Platform.OS !== "web";
@@ -29,9 +29,8 @@ export default function You() {
 
   return (
     <Page title={user?.username ?? "You"}>
-      <View style={{ gap: 8 }}>
-        <Text color="dim" role="heading" weight="semibold">Appearance</Text>
-        <View role="radiogroup" style={{ backgroundColor: colors.card, borderRadius: 14, flexDirection: "row", gap: 2, padding: 4 }}>
+      <SettingsSection title="Appearance">
+        <View role="radiogroup" style={{ flexDirection: "row", gap: 4, padding: 4 }}>
           {APPEARANCES.map(({ label, value }) => {
             const selected = value === appearance;
             return (
@@ -44,7 +43,7 @@ export default function You() {
                 style={{
                   alignItems: "center",
                   backgroundColor: selected ? colors.accent : undefined,
-                  borderRadius: 10,
+                  borderRadius: RADIUS.small,
                   flex: 1,
                   justifyContent: "center",
                   minHeight: 44,
@@ -55,7 +54,7 @@ export default function You() {
             );
           })}
         </View>
-      </View>
+      </SettingsSection>
       {downloads.isSupported && (
         <SettingsSection title="Listening">
           <SettingsLink href="/you/downloads" label="Downloads" />
@@ -76,14 +75,14 @@ export default function You() {
         <Button label="Sign out" loading={mutation.isPending} onPress={() => mutation.mutate(false)} variant="secondary" />
       </View>
       {canForceSignOut && mutation.error && (
-        <Sheet onClose={mutation.reset} title="The server didn't sign you out">
-          <Text color="dim" style={{ paddingBottom: 8, paddingHorizontal: 20 }}>
-            You can still sign out on this device. Listening that hasn&apos;t synced yet will be lost, and the server will
-            keep this device in its list until you remove it or it expires.
-          </Text>
-          <SheetItem color="danger" icon="logout" label="Sign out anyway" onPress={() => mutation.mutate(true)} />
-          <SheetItem icon="close" label="Cancel" onPress={mutation.reset} />
-        </Sheet>
+        <ConfirmSheet
+          icon="logout"
+          label="Sign out anyway"
+          message="You can still sign out on this device. Listening that hasn't synced yet will be lost, and the server will keep this device in its list until you remove it or it expires."
+          onCancel={mutation.reset}
+          onConfirm={() => mutation.mutate(true)}
+          title="The server didn't sign you out"
+        />
       )}
     </Page>
   );

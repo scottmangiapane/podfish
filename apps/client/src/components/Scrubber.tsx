@@ -23,9 +23,9 @@ export default function Scrubber({ inline = false }: TProps) {
     playback.seekTo(seconds);
   }
 
-  const elapsed = <Text color="dim" size={13} style={{ fontVariant: ["tabular-nums"] }}>{formatTime(shown)}</Text>;
+  const elapsed = <Text color="dim" size={14} style={{ fontVariant: ["tabular-nums"] }}>{formatTime(shown)}</Text>;
   const remaining = (
-    <Text color="dim" size={13} style={{ fontVariant: ["tabular-nums"] }}>
+    <Text color="dim" size={14} style={{ fontVariant: ["tabular-nums"] }}>
       {duration > 0 ? `-${formatTime(duration - shown)}` : "-:--"}
     </Text>
   );
@@ -39,14 +39,14 @@ export default function Scrubber({ inline = false }: TProps) {
       onSlidingComplete={seek}
       onValueChange={setDragPosition}
       step={1}
-      style={{ height: 40, ...(inline && { flex: 1 }) }}
+      style={inline ? { flex: 1, height: 28 } : { height: 40 }}
       thumbTintColor={colors.accent}
       value={position}
     />
   );
 
   if (inline) {
-    return <View style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12 }}>{elapsed}{slider}{remaining}</View>;
+    return <View style={{ alignItems: "center", flexDirection: "row", gap: 12 }}>{elapsed}{slider}{remaining}</View>;
   }
   return (
     <View>

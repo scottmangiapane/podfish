@@ -1,7 +1,7 @@
 import { TextInput, View, type TextInputProps } from "react-native";
 
 import Text, { FONTS } from "@/components/Text";
-import { useColors } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 interface TProps extends TextInputProps {
   hint?: string;
@@ -11,7 +11,7 @@ interface TProps extends TextInputProps {
 export default function Field({ hint, label, ...props }: TProps) {
   const colors = useColors();
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 4 }}>
       <Text weight="semibold">{label}</Text>
       <TextInput
         accessibilityLabel={label}
@@ -22,16 +22,16 @@ export default function Field({ hint, label, ...props }: TProps) {
         style={{
           backgroundColor: colors.background,
           borderColor: colors.dim,
-          borderRadius: 12,
+          borderRadius: RADIUS.medium,
           borderWidth: 1,
           color: colors.text,
           fontFamily: FONTS.regular,
           fontSize: 16,
           minHeight: 48,
-          paddingHorizontal: 14,
+          paddingHorizontal: 16,
         }}
       />
-      {hint && <Text color="dim" size={13}>{hint}</Text>}
+      {hint && <Text color="dim" size={14}>{hint}</Text>}
     </View>
   );
 }

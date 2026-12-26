@@ -29,10 +29,10 @@ export default function AuthPage({ children, subtitle, title }: TProps) {
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={{ gap: 18, maxWidth: 400, width: "100%" }}>
-          <View style={{ gap: 6 }}>
+        <View style={{ gap: 20, maxWidth: 400, width: "100%" }}>
+          <View style={{ gap: 4 }}>
             <Text role="heading" size={32} weight="bold">{title}</Text>
-            {subtitle && <Text color="dim" size={16}>{subtitle}</Text>}
+            {subtitle && <Text color="dim">{subtitle}</Text>}
           </View>
           {children}
         </View>

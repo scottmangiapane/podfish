@@ -11,13 +11,14 @@ import Scrubber from "@/components/Scrubber";
 import SpeedButton from "@/components/SpeedButton";
 import { SwipeDown } from "@/components/Swipe";
 import Text from "@/components/Text";
+import VolumeControl from "@/components/VolumeControl";
 import { usePageTitle } from "@/pageTitle";
 import { playback } from "@/player/playback";
 import { useColors, useHasPlayBar } from "@/theme";
 
 const MAX_COVER = 420;
 const MIN_COVER = 120;
-const CONTROLS_HEIGHT = 420; // Everything except the cover.
+const CONTROLS_HEIGHT = 432; // Everything except the cover.
 const HEADER_HEIGHT = 72; // What's above and below the cover when it's beside the controls.
 
 export default function Player() {
@@ -30,7 +31,7 @@ export default function Player() {
   usePageTitle(track?.title ?? "Now playing");
   const isSideways = width > height && width >= 560 && height < 600;
   const freeHeight = height - insets.top - insets.bottom - (isSideways ? HEADER_HEIGHT : CONTROLS_HEIGHT);
-  const coverSize = Math.min(MAX_COVER, freeHeight, isSideways ? width * 0.4 : width - 64);
+  const coverSize = Math.min(MAX_COVER, freeHeight, isSideways ? width * 0.4 : width - 48);
 
   useEffect(() => {
     if (!track) router.replace("/");
@@ -46,16 +47,16 @@ export default function Player() {
   if (!track || isHidden) return null;
 
   const cover = coverSize >= MIN_COVER && (
-    <Cover large path={`/episodes/${track.id}/cover`} radius={18} size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
+    <Cover large path={`/episodes/${track.id}/cover`} radius="large" size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
   );
   const controls = (
     <>
       <Text numberOfLines={isSideways ? 2 : 3} role="heading" size={isSideways ? 20 : 24} weight="bold">{track.title}</Text>
-      <Text color="accent" numberOfLines={1} size={16} style={{ marginBottom: isSideways ? 4 : 14, marginTop: 4 }} weight="semibold">
+      <Text color="accent" numberOfLines={1} style={{ marginBottom: isSideways ? 4 : 16, marginTop: 4 }} weight="semibold">
         {track.podcastTitle}
       </Text>
       <Scrubber />
-      <View style={{ marginVertical: isSideways ? 4 : 14 }}><PlayControls large /></View>
+      <View style={{ marginVertical: isSideways ? 4 : 16 }}><PlayControls large /></View>
     </>
   );
   return (
@@ -67,8 +68,8 @@ export default function Player() {
             flex: 1,
             maxWidth: isSideways ? undefined : 520,
             paddingBottom: insets.bottom + (isSideways ? 12 : 20),
-            paddingLeft: insets.left + 28,
-            paddingRight: insets.right + 28,
+            paddingLeft: insets.left + 24,
+            paddingRight: insets.right + 24,
             paddingTop: insets.top + 8,
             width: "100%",
           }}
@@ -76,13 +77,13 @@ export default function Player() {
           <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: -12 }}>
             <IconButton
               icon="keyboard-arrow-down"
-              iconSize={30}
+              iconSize={32}
               label="Close player"
               onPress={close}
             />
             {!isSideways && <Text color="dim" size={14} weight="semibold">Now playing</Text>}
             <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
-              {isSideways && <SpeedButton />}
+              {isSideways && <><VolumeControl opensDown /><SpeedButton /></>}
               <PlayerMenu />
             </View>
           </View>
@@ -95,7 +96,10 @@ export default function Player() {
             <>
               <View style={{ alignItems: "center", flex: 1, justifyContent: "center" }}>{cover}</View>
               {controls}
-              <View style={{ alignItems: "center" }}><SpeedButton /></View>
+              <View style={{ alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "center" }}>
+                <VolumeControl />
+                <SpeedButton />
+              </View>
             </>
           )}
         </View>

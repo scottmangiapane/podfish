@@ -10,7 +10,7 @@ import Text, { FONTS } from "@/components/Text";
 import { SECTIONS } from "@/navigation";
 import { filterPodcasts } from "@/podcasts";
 import { session } from "@/session";
-import { useColors, useIsShort } from "@/theme";
+import { RADIUS, useColors, useIsShort } from "@/theme";
 
 export default function Sidebar() {
   const colors = useColors();
@@ -30,7 +30,7 @@ export default function Sidebar() {
         paddingBottom: insets.bottom + 12,
         paddingLeft: insets.left + 12,
         paddingRight: 12,
-        paddingTop: insets.top + 18,
+        paddingTop: insets.top + 16,
         width: insets.left + 256,
       }}
     >
@@ -40,15 +40,15 @@ export default function Sidebar() {
             alignItems: "center",
             backgroundColor: colors.background,
             borderColor: searchFocused ? colors.accent : colors.line,
-            borderRadius: 10,
+            borderRadius: RADIUS.small,
             borderWidth: 1,
             flexDirection: "row",
-            gap: 10,
+            gap: 12,
             marginBottom: 8,
-            paddingLeft: 12,
+            paddingLeft: 8,
           }}
         >
-          <Icon color="dim" name="search" size={20} />
+          <View style={{ alignItems: "center", width: 32 }}><Icon color="dim" name="search" /></View>
           <TextInput
             accessibilityLabel="Search your podcasts"
             onBlur={() => setSearchFocused(false)}
@@ -60,7 +60,7 @@ export default function Sidebar() {
               color: colors.text,
               flex: 1,
               fontFamily: FONTS.regular,
-              fontSize: 15,
+              fontSize: 16,
               minHeight: 44,
               minWidth: 0,
               outlineStyle: "solid", // Browsers ignore the width without this.
@@ -72,7 +72,7 @@ export default function Sidebar() {
       )}
       {SECTIONS.filter(({ href }) => href !== "/you").map(({ href, icon, label }) => (
         <SidebarLink href={href} key={href} label={label} selected={path === href}>
-          <Icon color={path === href ? "accent" : "text"} name={icon} size={22} />
+          <Icon color={path === href ? "accent" : "text"} name={icon} />
         </SidebarLink>
       ))}
       {isShort ? <View style={{ flex: 1 }} /> : (
@@ -85,14 +85,14 @@ export default function Sidebar() {
               flexDirection: "row",
               justifyContent: "space-between",
               marginTop: 8,
-              paddingLeft: 12,
+              paddingLeft: 8,
               paddingTop: 4,
             }}
           >
             <Text color="dim" role="heading" size={14} weight="semibold">Your podcasts</Text>
             <Link asChild href="/add">
               <Pressable accessibilityLabel="Add a podcast" style={{ alignItems: "center", height: 44, justifyContent: "center", width: 44 }}>
-                <Icon name="add" size={22} />
+                <Icon name="add" />
               </Pressable>
             </Link>
           </View>
@@ -108,7 +108,7 @@ export default function Sidebar() {
                   label={title}
                   selected={path === `/podcasts/${item.podcast_id}`}
                 >
-                  <Cover path={`/subscriptions/${item.podcast_id}/cover`} radius={6} size={32} title={title} url={item.image_url} />
+                  <Cover path={`/subscriptions/${item.podcast_id}/cover`} radius="small" size={32} title={title} url={item.image_url} />
                 </SidebarLink>
               );
             }}
@@ -116,9 +116,9 @@ export default function Sidebar() {
           />
         </>
       )}
-      <View style={{ borderColor: colors.line, borderTopWidth: 1, paddingTop: 6 }}>
+      <View style={{ borderColor: colors.line, borderTopWidth: 1, paddingTop: 8 }}>
         <SidebarLink href="/you" label={username ?? "You"} selected={path.startsWith("/you")}>
-          <Icon color={path.startsWith("/you") ? "accent" : "text"} name="person-outline" size={22} />
+          <Icon color={path.startsWith("/you") ? "accent" : "text"} name="person-outline" />
         </SidebarLink>
       </View>
     </View>
@@ -142,11 +142,11 @@ function SidebarLink({ children, href, label, selected }: TLinkProps) {
         style={{
           alignItems: "center",
           backgroundColor: selected ? colors.selected : undefined,
-          borderRadius: 10,
+          borderRadius: RADIUS.small,
           flexDirection: "row",
           gap: 12,
           minHeight: 44,
-          paddingHorizontal: 10,
+          paddingHorizontal: 8,
         }}
       >
         <View style={{ alignItems: "center", width: 32 }}>{children}</View>

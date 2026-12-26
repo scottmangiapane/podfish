@@ -7,15 +7,15 @@ import { queryClient, useCancelInvite, useInvites, useRemoveUser, useUsers } fro
 import { request } from "@/api/request";
 import type { TUser } from "@/api/types";
 import Button from "@/components/Button";
+import ConfirmSheet from "@/components/ConfirmSheet";
 import IconButton from "@/components/IconButton";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
 import { SettingsRow, SettingsSection } from "@/components/Settings";
-import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
 import { formatDate } from "@/format";
 import { session } from "@/session";
-import { useColors } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 interface TLink {
   description: string;
@@ -78,13 +78,14 @@ export default function People() {
         </SettingsSection>
       )}
       {removing && (
-        <Sheet onClose={() => setRemoving(null)} title={`Remove ${removing.username}?`}>
-          <Text color="dim" style={{ paddingBottom: 8, paddingHorizontal: 20 }}>
-            This permanently deletes their account, podcasts, and listening history.
-          </Text>
-          <SheetItem color="danger" icon="person-remove" label="Remove" onPress={() => confirmRemove(removing)} />
-          <SheetItem icon="close" label="Cancel" onPress={() => setRemoving(null)} />
-        </Sheet>
+        <ConfirmSheet
+          icon="person-remove"
+          label="Remove"
+          message="This permanently deletes their account, podcasts, and listening history."
+          onCancel={() => setRemoving(null)}
+          onConfirm={() => confirmRemove(removing)}
+          title={`Remove ${removing.username}?`}
+        />
       )}
     </Page>
   );
@@ -99,7 +100,7 @@ function LinkCard({ link }: { link: TLink }) {
   }
 
   return (
-    <View style={{ alignItems: "flex-start", backgroundColor: colors.card, borderRadius: 14, gap: 12, padding: 16 }}>
+    <View style={{ alignItems: "flex-start", backgroundColor: colors.card, borderRadius: RADIUS.medium, gap: 12, padding: 16 }}>
       <Text>{link.description}</Text>
       <Text selectable size={14}>{link.url}</Text>
       <Button icon={copied ? "check" : "content-copy"} label={copied ? "Copied" : "Copy link"} onPress={() => void copy()} />

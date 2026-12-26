@@ -51,6 +51,25 @@ test("skipping stays within the episode", () => {
   expect(app.audio.seekTo).toHaveBeenLastCalledWith(600);
 });
 
+test("keeps the volume for the next episode and after a restart", () => {
+  app.playback.setVolume(0.5);
+  app.audio.volume = 1; // Browsers do this when the episode changes.
+  app.play(a);
+  expect(app.audio.volume).toBe(0.25);
+  app = openApp();
+  app.play(b);
+  expect(app.playback.get().volume).toBe(0.5);
+  expect(app.audio.volume).toBe(0.25);
+});
+
+test("unmuting goes back to the same volume", () => {
+  app.playback.setVolume(0.5);
+  app.playback.setMuted(true);
+  expect(app.audio.volume).toBe(0);
+  app.playback.setMuted(false);
+  expect(app.audio.volume).toBe(0.25);
+});
+
 describe("losing the connection", () => {
   beforeEach(() => {
     app.play(a);

@@ -20,6 +20,8 @@ interface TPlayback {
   loading: boolean;
   rate: number;
   sleepAt: number | null;
+  volume: number;
+  muted: boolean;
 }
 
 const SAVE_INTERVAL_MS = 5000;
@@ -41,7 +43,10 @@ const store = createStore<TPlayback>({
   loading: false,
   rate: read("playback.rate", 1),
   sleepAt: null,
+  volume: read("playback.volume", 1),
+  muted: false,
 });
+player.setVolume(store.get().volume);
 
 player.subscribe((status) => {
   if (!loaded) return;
@@ -129,6 +134,17 @@ export const playback = {
     write("playback.rate", rate);
     store.set({ rate });
     player.setRate(rate);
+  },
+
+  setVolume(volume: number) {
+    write("playback.volume", volume);
+    store.set({ muted: false, volume });
+    player.setVolume(volume);
+  },
+
+  setMuted(muted: boolean) {
+    store.set({ muted });
+    player.setVolume(muted ? 0 : store.get().volume);
   },
 
   setSleepTimer(minutes: number | null) {

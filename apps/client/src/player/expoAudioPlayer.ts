@@ -11,6 +11,7 @@ export function createExpoAudioPlayer(): TPlayer {
   // Seeking and rate changes only stick once the new source has loaded.
   let pending: { startAt: number } | null = null;
   let rate = 1;
+  let volume = 1;
   let current: TTrack | null = null;
 
   setAudioModeAsync({
@@ -24,6 +25,10 @@ export function createExpoAudioPlayer(): TPlayer {
     // and its native function rejects a second argument.
     if (Platform.OS === "web") audio.setPlaybackRate(rate, "high");
     else audio.setPlaybackRate(rate);
+  }
+
+  function applyVolume() {
+    audio.volume = volume ** 2; // Ears notice small changes more when it's quiet, so this makes the slider feel even.
   }
 
   function onStatus(status: AudioStatus) {
@@ -53,6 +58,7 @@ export function createExpoAudioPlayer(): TPlayer {
       pending = { startAt };
       rate = newRate;
       audio.replace({ uri: downloads.open(track.id) ?? track.audioUrl });
+      applyVolume(); // Browsers go back to full volume for each episode.
       const metadata = { title: track.title, artist: track.podcastTitle };
       // Android stops background audio after a few minutes unless this is active.
       audio.setActiveForLockScreen(
@@ -86,6 +92,10 @@ export function createExpoAudioPlayer(): TPlayer {
     setRate(newRate) {
       rate = newRate;
       if (!pending) applyRate();
+    },
+    setVolume(newVolume) {
+      volume = newVolume;
+      applyVolume();
     },
     subscribe(listener) {
       listeners.add(listener);

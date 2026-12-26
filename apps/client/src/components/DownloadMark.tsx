@@ -17,9 +17,9 @@ export default function DownloadMark({ episodeId }: { episodeId: string }) {
   }
   const progress = percent(download);
   return (
-    <View accessibilityLabel={`Downloading${progress && `, ${progress}`}`} accessible style={{ alignItems: "center", flexDirection: "row", gap: 2 }}>
+    <View accessibilityLabel={`Downloading${progress && `, ${progress}`}`} accessible style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
       <Icon color="dim" name={state === "waiting" ? "schedule" : "download"} size={16} />
-      {progress !== "" && <Text color="dim" size={13}>{progress}</Text>}
+      {progress !== "" && <Text color="dim" size={14}>{progress}</Text>}
     </View>
   );
 }

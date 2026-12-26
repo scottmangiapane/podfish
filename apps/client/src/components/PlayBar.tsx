@@ -7,6 +7,7 @@ import PlayerMenu from "@/components/PlayerMenu";
 import Scrubber from "@/components/Scrubber";
 import SpeedButton from "@/components/SpeedButton";
 import Text from "@/components/Text";
+import VolumeControl from "@/components/VolumeControl";
 import { playback } from "@/player/playback";
 import { useColors } from "@/theme";
 
@@ -22,26 +23,30 @@ export default function PlayBar() {
         borderColor: colors.line,
         borderTopWidth: 1,
         flexDirection: "row",
-        gap: 24,
-        paddingHorizontal: 24,
+        gap: 16,
+        paddingHorizontal: 20,
         paddingVertical: 12,
       }}
     >
-      <Link asChild href={{ pathname: "/episodes/[id]", params: { id: track.id } }}>
-        <Pressable accessibilityLabel={`Show notes for ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 14 }}>
-          <Cover path={`/episodes/${track.id}/cover`} radius={8} size={56} title={track.podcastTitle} url={track.artworkUrl} />
-          <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} weight="semibold">{track.title}</Text>
-            <Text color="dim" numberOfLines={1} size={14}>{track.podcastTitle}</Text>
-          </View>
-        </Pressable>
-      </Link>
-      <View style={{ alignItems: "center", flex: 2, flexDirection: "row", gap: 14 }}>
+      {/* The sides are the same width, so that the controls stay in the middle. */}
+      <View style={{ flex: 1 }}>
+        <Link asChild href={{ pathname: "/episodes/[id]", params: { id: track.id } }}>
+          <Pressable accessibilityLabel={`Show notes for ${track.title}`} style={{ alignItems: "center", flexDirection: "row", gap: 12 }}>
+            <Cover path={`/episodes/${track.id}/cover`} radius="small" size={56} title={track.podcastTitle} url={track.artworkUrl} />
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} weight="semibold">{track.title}</Text>
+              <Text color="dim" numberOfLines={1} size={14}>{track.podcastTitle}</Text>
+            </View>
+          </Pressable>
+        </Link>
+      </View>
+      <View style={{ gap: 4, width: "40%" }}>
         <PlayControls />
         <Scrubber inline />
       </View>
-      <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
-        <SpeedButton />
+      <View style={{ alignItems: "center", flex: 1, flexDirection: "row", justifyContent: "flex-end", right: -12 }}>
+        <VolumeControl />
+        <SpeedButton plain />
         <PlayerMenu />
       </View>
     </View>

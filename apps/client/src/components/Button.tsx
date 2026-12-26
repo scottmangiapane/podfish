@@ -30,13 +30,13 @@ export default function Button({ icon, label, loading = false, onPress, variant 
         gap: 8,
         justifyContent: "center",
         minHeight: 48,
-        opacity: pressed || loading ? 0.7 : 1,
+        opacity: pressed || loading ? 0.6 : 1,
         paddingHorizontal: 20,
       })}
     >
       {loading && <ActivityIndicator color={colors[color]} size="small" />}
       {icon && !loading && <Icon color={color} name={icon} size={20} />}
-      <Text color={color} size={16} weight="semibold">{label}</Text>
+      <Text color={color} weight="semibold">{label}</Text>
     </Pressable>
   );
 }

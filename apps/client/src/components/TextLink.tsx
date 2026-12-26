@@ -12,7 +12,7 @@ export default function TextLink({ href, label }: TProps) {
   return (
     <Link
       href={href}
-      style={{ color: useColors().accent, fontFamily: FONTS.semibold, fontSize: 15, paddingVertical: 12, textAlign: "center" }}
+      style={{ color: useColors().accent, fontFamily: FONTS.semibold, fontSize: 16, paddingVertical: 12, textAlign: "center" }}
     >
       {label}
     </Link>

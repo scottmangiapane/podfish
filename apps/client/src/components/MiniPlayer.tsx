@@ -3,29 +3,29 @@ import { Pressable, View } from "react-native";
 
 import Cover from "@/components/Cover";
 import IconButton from "@/components/IconButton";
+import ProgressBar from "@/components/ProgressBar";
 import { SwipeUp } from "@/components/Swipe";
 import Text from "@/components/Text";
 import { formatDuration } from "@/format";
 import { SKIP_FORWARD_SECONDS } from "@/player/Player";
 import { playback } from "@/player/playback";
-import { useColors } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 export default function MiniPlayer() {
   const colors = useColors();
   const router = useRouter();
   const { duration, playing, position, track } = playback.use((state) => state);
   if (!track) return null;
-  const progress = duration > 0 ? Math.min(position / duration, 1) : 0;
   return (
     <SwipeUp onSwipe={() => router.navigate("/player")}>
-      <View style={{ backgroundColor: colors.card, borderRadius: 14, marginHorizontal: 10, marginTop: 8, overflow: "hidden" }}>
+      <View style={{ backgroundColor: colors.card, borderRadius: RADIUS.medium, marginHorizontal: 12, marginTop: 8, overflow: "hidden" }}>
         <View style={{ alignItems: "center", flexDirection: "row", padding: 8 }}>
           <Link asChild href="/player">
             <Pressable accessibilityLabel={`Open player, ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12 }}>
-              <Cover path={`/episodes/${track.id}/cover`} radius={8} size={46} title={track.podcastTitle} url={track.artworkUrl} />
+              <Cover path={`/episodes/${track.id}/cover`} radius="small" size={48} title={track.podcastTitle} url={track.artworkUrl} />
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} weight="semibold">{track.title}</Text>
-                <Text color="dim" numberOfLines={1} size={13}>
+                <Text color="dim" numberOfLines={1} size={14}>
                   {duration > position ? `${formatDuration(duration - position)} left` : track.podcastTitle}
                 </Text>
               </View>
@@ -45,9 +45,7 @@ export default function MiniPlayer() {
             onPress={playback.toggle}
           />
         </View>
-        <View style={{ backgroundColor: colors.line, height: 3 }}>
-          <View style={{ backgroundColor: colors.accent, height: 3, width: `${progress * 100}%` }} />
-        </View>
+        <ProgressBar progress={duration > 0 ? position / duration : 0} />
       </View>
     </SwipeUp>
   );

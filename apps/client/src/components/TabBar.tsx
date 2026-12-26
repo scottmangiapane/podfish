@@ -10,7 +10,7 @@ export default function TabBar() {
   const insets = useSafeAreaInsets();
   const current = currentSection(usePathname());
   return (
-    <View role="navigation" style={{ flexDirection: "row", paddingBottom: insets.bottom + 6, paddingTop: 6 }}>
+    <View role="navigation" style={{ flexDirection: "row", paddingBottom: insets.bottom + 4, paddingTop: 4 }}>
       {SECTIONS.map(({ href, icon, label }) => {
         const selected = href === current;
         const color = selected ? "accent" : "dim";
@@ -19,7 +19,7 @@ export default function TabBar() {
             <Pressable
               accessibilityLabel={label}
               accessibilityState={{ selected }}
-              style={{ alignItems: "center", flex: 1, justifyContent: "center", minHeight: 50 }}
+              style={{ alignItems: "center", flex: 1, justifyContent: "center", minHeight: 48 }}
             >
               <Icon color={color} name={icon} />
               <Text color={color} size={12} weight="semibold">{label}</Text>

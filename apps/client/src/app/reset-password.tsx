@@ -26,7 +26,7 @@ export default function ResetPassword() {
   if (!token || mutation.isSuccess) {
     return (
       <AuthPage title={token ? "Password changed" : "Reset your password"}>
-        <Text size={16}>
+        <Text>
           {token ? "You can now sign in with your new password." : "Open the reset link you were sent in a browser."}
         </Text>
         <TextLink href="/" label="Go to sign in" />

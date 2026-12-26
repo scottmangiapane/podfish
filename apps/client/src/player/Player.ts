@@ -45,5 +45,6 @@ export interface TPlayer {
   pause(): void;
   seekTo(seconds: number): void;
   setRate(rate: number): void;
+  setVolume(volume: number): void; // From 0 to 1, on top of the device's own volume.
   subscribe(listener: (status: TPlayerStatus) => void): () => void;
 }

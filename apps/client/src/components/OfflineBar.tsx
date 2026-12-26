@@ -5,11 +5,11 @@ import Icon from "@/components/Icon";
 import Text from "@/components/Text";
 import { connection } from "@/connection";
 import { downloads } from "@/player/downloads";
-import { useColors, useIsWide } from "@/theme";
+import { RADIUS, useColors, usePagePadding } from "@/theme";
 
 export default function OfflineBar() {
   const colors = useColors();
-  const isWide = useIsWide();
+  const padding = usePagePadding();
   const router = useRouter();
   const hasDownloads = downloads.use(({ items }) => items.length > 0);
   const isConnected = connection.use((state) => state.isConnected);
@@ -20,11 +20,11 @@ export default function OfflineBar() {
       style={{
         alignItems: "center",
         backgroundColor: colors.card,
-        borderRadius: 14,
+        borderRadius: RADIUS.medium,
         flexDirection: "row",
         gap: 12,
         marginBottom: 16,
-        marginHorizontal: isWide ? 36 : 20,
+        marginHorizontal: padding,
         minHeight: 48,
         paddingHorizontal: 16,
       }}
@@ -36,7 +36,7 @@ export default function OfflineBar() {
           accessibilityRole="button"
           hitSlop={8}
           onPress={() => router.push("/you/downloads")}
-          style={({ pressed }) => ({ justifyContent: "center", minHeight: 48, opacity: pressed ? 0.7 : 1 })}
+          style={({ pressed }) => ({ justifyContent: "center", minHeight: 48, opacity: pressed ? 0.6 : 1 })}
         >
           <Text color="accent" weight="semibold">Downloads</Text>
         </Pressable>
