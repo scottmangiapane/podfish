@@ -12,12 +12,12 @@ import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/PodcastTile";
 import Text from "@/components/Text";
 import { filterPodcasts } from "@/podcasts";
-import { useColors, useIsShort, useIsWide, usePagePadding } from "@/theme";
+import { useColors, useIsWide, useNavigation, usePagePadding } from "@/theme";
 
 export default function Podcasts() {
   const colors = useColors();
   const isWide = useIsWide();
-  const hasSidebarSearch = !useIsShort() && isWide;
+  const hasSidebarSearch = useNavigation() === "sidebar";
   const router = useRouter();
   const { data: podcasts, error, isRefetching, refetch } = useSubscriptions();
   const [width, setWidth] = useState(0);

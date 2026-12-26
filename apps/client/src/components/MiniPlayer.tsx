@@ -9,16 +9,26 @@ import Text from "@/components/Text";
 import { formatDuration } from "@/format";
 import { SKIP_FORWARD_SECONDS } from "@/player/Player";
 import { playback } from "@/player/playback";
-import { RADIUS, useColors } from "@/theme";
+import { RADIUS, useColors, useNavigation } from "@/theme";
 
 export default function MiniPlayer() {
   const colors = useColors();
+  const navigation = useNavigation();
   const router = useRouter();
   const { duration, playing, position, track } = playback.use((state) => state);
   if (!track) return null;
   return (
     <SwipeUp onSwipe={() => router.navigate("/player")}>
-      <View style={{ backgroundColor: colors.card, borderRadius: RADIUS.medium, marginHorizontal: 12, marginTop: 8, overflow: "hidden" }}>
+      <View
+        style={{
+          backgroundColor: colors.card,
+          borderRadius: RADIUS.medium,
+          marginBottom: navigation === "tabs" ? 0 : 8, // Tabs already keep it away from the edge.
+          marginHorizontal: 12,
+          marginTop: 8,
+          overflow: "hidden",
+        }}
+      >
         <View style={{ alignItems: "center", flexDirection: "row", padding: 8 }}>
           <Link asChild href="/player">
             <Pressable accessibilityLabel={`Open player, ${track.title}`} style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12 }}>

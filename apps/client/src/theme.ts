@@ -7,6 +7,7 @@ export type TAppearance = "system" | "light" | "dark";
 export type TColors = typeof light;
 
 const WIDE_LAYOUT = 840;
+const SIDEWAYS_PHONE = 560; // Upright phones are narrower, even when the keyboard makes them short.
 
 // Gaps, padding, and sizes are multiples of 4.
 export const RADIUS = { small: 8, medium: 12, large: 20 };
@@ -60,7 +61,7 @@ export function useColors() {
   return useIsDark() ? dark : light;
 }
 
-/** Wide windows get a sidebar instead of tabs. */
+/** Wide windows get more space around things. */
 export function useIsWide() {
   return useWindowDimensions().width >= WIDE_LAYOUT;
 }
@@ -70,14 +71,15 @@ export function usePagePadding() {
   return useIsWide() ? 36 : 20;
 }
 
-/** Phones that are turned sideways don't have room for a list of podcasts in the sidebar. */
-export function useIsShort() {
-  return useWindowDimensions().height < 500;
+/** Computers and tablets get a sidebar. Phones get tabs, which move to the side when they're turned sideways. */
+export function useNavigation() {
+  const { height, width } = useWindowDimensions();
+  if (height < 500 && width >= SIDEWAYS_PHONE) return "side-tabs";
+  return width >= WIDE_LAYOUT ? "sidebar" : "tabs";
 }
 
 /** Computers get a play bar with every control, instead of a mini player that opens the full-screen player. */
 export function useHasPlayBar() {
-  const isShort = useIsShort();
-  const isWide = useIsWide();
-  return Platform.OS === "web" && isWide && !isShort;
+  const navigation = useNavigation();
+  return Platform.OS === "web" && navigation === "sidebar";
 }

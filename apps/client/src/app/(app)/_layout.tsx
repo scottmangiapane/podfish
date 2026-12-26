@@ -11,13 +11,13 @@ import Sidebar from "@/components/Sidebar";
 import TabBar from "@/components/TabBar";
 import { startSyncing } from "@/player/sync";
 import { session } from "@/session";
-import { useColors, useHasPlayBar, useIsWide } from "@/theme";
+import { useColors, useHasPlayBar, useNavigation } from "@/theme";
 
 export default function AppLayout() {
   const colors = useColors();
   const hasPlayBar = useHasPlayBar();
   const insets = useSafeAreaInsets();
-  const isWide = useIsWide();
+  const navigation = useNavigation();
 
   useEffect(() => {
     // Opening without a connection is fine. Expired sessions are handled by request.
@@ -29,8 +29,9 @@ export default function AppLayout() {
   return (
     <View style={{ backgroundColor: colors.background, flex: 1 }}>
       <View style={{ flex: 1, flexDirection: "row" }}>
-        {isWide && <Sidebar />}
-        <View style={{ flex: 1, ...(isWide && { paddingBottom: insets.bottom, paddingRight: insets.right }) }}>
+        {navigation === "sidebar" && <Sidebar />}
+        {navigation === "side-tabs" && <TabBar vertical />}
+        <View style={{ flex: 1, ...(navigation !== "tabs" && { paddingBottom: insets.bottom, paddingRight: insets.right }) }}>
           <Tabs
             backBehavior="history" // So that going back from an episode returns to wherever it was opened.
             screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
@@ -46,7 +47,7 @@ export default function AppLayout() {
         </View>
       </View>
       {hasPlayBar && <PlayBar />}
-      {!isWide && <TabBar />}
+      {navigation === "tabs" && <TabBar />}
     </View>
   );
 }
