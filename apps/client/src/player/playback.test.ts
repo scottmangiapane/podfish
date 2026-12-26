@@ -160,6 +160,16 @@ describe("the sleep timer", () => {
     expect(app.playback.get().track).toEqual(a);
     expect(app.queue.next()).toEqual(b);
   });
+
+  test("can stop at the end of the episode, however long that takes", () => {
+    app.playback.setSleepTimer("end-of-episode");
+    jest.advanceTimersByTime(90 * 60_000);
+    app.report({ currentTime: 599, playing: true });
+    expect(app.audio.pause).not.toHaveBeenCalled();
+    app.report({ currentTime: 600, didJustFinish: true });
+    expect(app.playback.get()).toMatchObject({ playing: false, sleepAt: null, track: a });
+    expect(app.queue.next()).toEqual(b);
+  });
 });
 
 test("marking the playing episode as played moves on", () => {

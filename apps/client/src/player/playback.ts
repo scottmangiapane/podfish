@@ -12,6 +12,8 @@ import { createStore } from "@/store";
 export const RATES = [1, 1.25, 1.5, 1.75, 2] as const;
 export const SLEEP_MINUTES = [15, 30, 45, 60] as const;
 
+type TSleepAt = number | "end-of-episode"; // Numbers are times, in milliseconds.
+
 interface TPlayback {
   track: TTrack | null;
   position: number;
@@ -19,7 +21,7 @@ interface TPlayback {
   playing: boolean;
   loading: boolean;
   rate: number;
-  sleepAt: number | null;
+  sleepAt: TSleepAt | null;
   volume: number;
   muted: boolean;
 }
@@ -72,7 +74,7 @@ player.subscribe((status) => {
   if (stopped || (status.playing && Date.now() - lastSync > SYNC_INTERVAL_MS)) sync();
 
   // Checked here because timers aren't reliable while the screen is off.
-  if (sleepAt !== null && Date.now() >= sleepAt) {
+  if (typeof sleepAt === "number" && Date.now() >= sleepAt) {
     store.set({ sleepAt: null });
     // If it ran out while paused, pressing play shouldn't pause again.
     if (playing) player.pause();
@@ -147,8 +149,8 @@ export const playback = {
     player.setVolume(muted ? 0 : store.get().volume);
   },
 
-  setSleepTimer(minutes: number | null) {
-    store.set({ sleepAt: minutes === null ? null : Date.now() + minutes * 60_000 });
+  setSleepTimer(timer: number | "end-of-episode" | null) {
+    store.set({ sleepAt: typeof timer === "number" ? Date.now() + timer * 60_000 : timer });
   },
 
   setPlayed(episodeId: string, played: boolean) {
@@ -174,7 +176,8 @@ function finish() {
   const { sleepAt, track } = store.get();
   if (track) progress.save(track.id, 0, true);
   const next = queue.next();
-  if (next && (sleepAt === null || Date.now() < sleepAt)) {
+  const isBedtime = sleepAt === "end-of-episode" || (sleepAt !== null && Date.now() >= sleepAt);
+  if (next && !isBedtime) {
     // Not stopped first, because Android won't let a stopped app start again in the background.
     loaded = false;
     return playback.playTrack(next);

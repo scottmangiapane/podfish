@@ -21,12 +21,13 @@ export default function PlayerMenu() {
     if (track) router.dismissTo({ pathname: "/podcasts/[id]", params: { id: track.podcastId } });
   }
 
-  function setSleepTimer(minutes: number | null) {
-    playback.setSleepTimer(minutes);
+  function setSleepTimer(timer: Parameters<typeof playback.setSleepTimer>[0]) {
+    playback.setSleepTimer(timer);
     setOpen(null);
   }
 
-  const stopTime = sleepAt && new Date(sleepAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const stopTime = sleepAt === "end-of-episode" ? "after this episode"
+    : sleepAt && `at ${new Date(sleepAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
   return (
     <>
       <IconButton icon="more-horiz" label="More options" onPress={() => setOpen("menu")} />
@@ -34,7 +35,7 @@ export default function PlayerMenu() {
         <Sheet onClose={() => setOpen(null)} title="Options">
           <SheetItem
             icon="bedtime"
-            label={stopTime ? `Sleep timer, stops at ${stopTime}` : "Sleep timer"}
+            label={stopTime ? `Sleep timer, stops ${stopTime}` : "Sleep timer"}
             onPress={() => setOpen("sleep")}
           />
           <SheetItem icon="notes" label="Show notes" onPress={openNotes} />
@@ -42,10 +43,11 @@ export default function PlayerMenu() {
         </Sheet>
       )}
       {open === "sleep" && (
-        <Sheet onClose={() => setOpen(null)} title="Stop playing after">
+        <Sheet onClose={() => setOpen(null)} title="Sleep timer">
           {SLEEP_MINUTES.map((minutes) => (
             <SheetItem key={minutes} label={`${minutes} minutes`} onPress={() => setSleepTimer(minutes)} />
           ))}
+          <SheetItem label="End of episode" onPress={() => setSleepTimer("end-of-episode")} selected={sleepAt === "end-of-episode"} />
           {sleepAt !== null && <SheetItem color="danger" label="Turn off" onPress={() => setSleepTimer(null)} />}
         </Sheet>
       )}
