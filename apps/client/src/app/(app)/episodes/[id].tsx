@@ -11,6 +11,7 @@ import DownloadMark from "@/components/DownloadMark";
 import EpisodeMenu from "@/components/EpisodeMenu";
 import FormattedText from "@/components/FormattedText";
 import LoadStatus from "@/components/LoadStatus";
+import SaveMark from "@/components/SaveMark";
 import Text, { FONTS } from "@/components/Text";
 import { formatDate, formatDuration } from "@/format";
 import { plainText } from "@/html";
@@ -68,6 +69,7 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
           {track.podcastTitle}
         </Link>
         <Text color="dim" size={14}>{[formatDate(episode.published_at), time].filter(Boolean).join(", ")}</Text>
+        {episode.in_feed === false && <Text color="dim" size={14}>No longer in the feed</Text>}
       </CoverHeader>
       <Text role="heading" size={isWide ? 32 : 24} weight="bold">{track.title}</Text>
       <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
@@ -78,6 +80,7 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
         />
         <EpisodeMenu track={track} />
         <DownloadMark episodeId={track.id} />
+        <SaveMark state={episode.save_state} />
       </View>
       {plainText(episode.description) === ""
         ? <Text color="dim">{"This episode doesn't have show notes."}</Text>

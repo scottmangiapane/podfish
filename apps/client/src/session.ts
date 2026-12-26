@@ -48,6 +48,11 @@ export const session = {
   },
 };
 
+/** Whether they may choose what's saved on the server. */
+export function useCanSave() {
+  return session.use(({ user }) => Boolean(user?.is_admin || user?.is_trusted));
+}
+
 // The API serves the web app, so they only have different addresses in development.
 function webServerURL() {
   return process.env.EXPO_PUBLIC_SERVER_URL ?? (__DEV__ ? "http://localhost:8080" : "");

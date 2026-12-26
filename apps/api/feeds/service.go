@@ -80,6 +80,7 @@ func (s *Service) findOrCreate(rss, title string) (*models.Podcast, error) {
 		RSS:        rss,
 		Title:      title,
 		NextSyncAt: database.Now(),
+		SaveMode:   models.SaveOff,
 	}
 	onConflict := clause.OnConflict{Columns: []clause.Column{{Name: "rss"}}, DoNothing: true}
 	if err := s.db.Clauses(onConflict).Create(&podcast).Error; err != nil {
@@ -99,7 +100,7 @@ func (s *Service) ClaimDue(limit int) ([]models.Podcast, error) {
 	var due []models.Podcast
 	err := s.db.
 		Where("next_sync_at <= ?", now).
-		Where("EXISTS (SELECT 1 FROM subscriptions WHERE subscriptions.podcast_id = podcasts.podcast_id)").
+		Where("save_mode <> ? OR EXISTS (SELECT 1 FROM subscriptions WHERE subscriptions.podcast_id = podcasts.podcast_id)", models.SaveOff).
 		Order("next_sync_at").
 		Limit(limit).
 		Find(&due).Error
@@ -162,6 +163,7 @@ func (s *Service) save(podcast *models.Podcast, res *response, feed *parsedFeed)
 	var dated, undated []models.Episode
 	for _, episode := range feed.episodes {
 		episode.EpisodeID = uuid.NewString()
+		episode.InFeed = true
 		episode.PodcastID = podcast.PodcastID
 		if episode.PublishedAt.IsZero() {
 			episode.PublishedAt = now
@@ -172,7 +174,12 @@ func (s *Service) save(podcast *models.Podcast, res *response, feed *parsedFeed)
 	}
 
 	return s.db.Transaction(func(tx *gorm.DB) error {
-		columns := []string{"title", "description", "duration", "audio_url", "image_url"}
+		// Any that are still there are set back below.
+		err := tx.Model(&models.Episode{}).Where("podcast_id = ? AND in_feed", podcast.PodcastID).Update("in_feed", false).Error
+		if err != nil {
+			return err
+		}
+		columns := []string{"title", "description", "duration", "audio_url", "image_url", "in_feed"}
 		// Undated episodes keep the date they were first seen.
 		if err := upsertEpisodes(tx, undated, columns); err != nil {
 			return err
@@ -198,7 +205,8 @@ func (s *Service) markSynced(tx *gorm.DB, podcast *models.Podcast, res *response
 	podcast.LastSyncAt = &now
 	podcast.LastSyncError = ""
 	podcast.NextSyncAt = now.Add(s.pollInterval)
-	return tx.Save(podcast).Error
+	// Someone may have changed these since the sync started.
+	return tx.Omit("save_mode", "save_mode_since").Save(podcast).Error
 }
 
 func upsertEpisodes(tx *gorm.DB, episodes []models.Episode, columns []string) error {

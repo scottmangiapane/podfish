@@ -69,6 +69,7 @@ export default function You() {
       {user?.is_admin && (
         <SettingsSection title="Admin">
           <SettingsLink href="/you/people" label="People and invites" />
+          <SettingsLink href="/you/storage" label="Storage" />
         </SettingsSection>
       )}
       <Message error={mutation.error} />

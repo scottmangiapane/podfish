@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -18,6 +19,8 @@ import (
 	"podfish/api/internal/testdb"
 	"podfish/api/models"
 )
+
+var loopback = netip.MustParsePrefix("127.0.0.0/8")
 
 const sampleFeed = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
@@ -53,11 +56,22 @@ func TestFetchBlocksPrivateAddresses(t *testing.T) {
 	defer server.Close()
 	_, port, _ := strings.Cut(strings.TrimPrefix(server.URL, "http://"), ":")
 
-	client := NewClient(false)
+	client := NewClient()
 	for _, host := range []string{"127.0.0.1", "localhost", "[::1]", "[::ffff:127.0.0.1]", "0.0.0.0"} {
 		_, err := fetch(context.Background(), client, "http://"+host+":"+port, "", "")
 		if !errors.Is(err, errBlocked) {
 			t.Errorf("%s: got %v, want blocked", host, err)
+		}
+	}
+}
+
+func TestFetchOnlyReachesAllowedPrivateAddresses(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	defer server.Close()
+	for allowed, want := range map[string]error{"127.0.0.1/32": nil, "127.0.0.0/8": nil, "127.0.0.2/32": errBlocked, "192.168.0.0/16": errBlocked} {
+		client := NewClient(netip.MustParsePrefix(allowed))
+		if _, err := fetch(context.Background(), client, server.URL, "", ""); !errors.Is(err, want) {
+			t.Errorf("allowing %s: got %v, want %v", allowed, err, want)
 		}
 	}
 }
@@ -72,7 +86,7 @@ func TestFetchBlocksRedirectsToPrivateAddresses(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := NewClient(false)
+	client := NewClient()
 	transport := client.Transport
 	client.Transport = roundTripper(func(req *http.Request) (*http.Response, error) {
 		if req.URL.Host != "public.example.com" {
@@ -132,7 +146,7 @@ func TestSyncUpdatesAndBacksOff(t *testing.T) {
 	}))
 	defer server.Close()
 
-	service := NewService(db, time.Hour, NewClient(true))
+	service := NewService(db, time.Hour, NewClient(loopback))
 	podcast, err := service.Add(context.Background(), server.URL)
 	if err != nil {
 		t.Fatal(err)
@@ -173,12 +187,56 @@ func TestSyncUpdatesAndBacksOff(t *testing.T) {
 	}
 }
 
+func TestRemovedEpisodesAreKept(t *testing.T) {
+	db := testdb.Open(t)
+	guids := []string{"a", "b"}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `<rss version="2.0"><channel><title>Show</title>`)
+		for _, guid := range guids {
+			fmt.Fprintf(w, `<item><title>%s</title><guid>%s</guid><enclosure url="https://example.com/%s.mp3"/></item>`, guid, guid, guid)
+		}
+		fmt.Fprint(w, `</channel></rss>`)
+	}))
+	defer server.Close()
+	service := NewService(db, time.Hour, NewClient(loopback))
+	podcast, err := service.Add(context.Background(), server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Changed by someone while the podcast is syncing.
+	db.Model(&models.Podcast{}).Where("podcast_id = ?", podcast.PodcastID).Update("save_mode", models.SaveAll)
+
+	for _, want := range [][]string{{"b"}, {"a", "b"}} {
+		guids = want
+		if err := service.Sync(context.Background(), podcast); err != nil {
+			t.Fatal(err)
+		}
+		var listed []string
+		var total int64
+		db.Model(&models.Episode{}).Count(&total)
+		db.Model(&models.Episode{}).Where("in_feed").Order("guid").Pluck("guid", &listed)
+		if total != 2 || !slices.Equal(listed, want) {
+			t.Errorf("got %d episodes with %v in the feed, want 2 with %v", total, listed, want)
+		}
+	}
+	db.First(podcast, "podcast_id = ?", podcast.PodcastID)
+	if podcast.SaveMode != models.SaveAll {
+		t.Error("syncing undid a setting")
+	}
+
+	// Nobody follows it, but it's being saved.
+	db.Model(podcast).Update("next_sync_at", database.Now())
+	if claimed, err := service.ClaimDue(5); err != nil || len(claimed) != 1 {
+		t.Errorf("it stopped syncing: %v", err)
+	}
+}
+
 func TestWorkersNeverClaimTheSamePodcast(t *testing.T) {
 	db := testdb.Open(t)
 	const total = 40
 	now := database.Now()
 	db.Create(&models.User{UserID: "u", Username: "user", CreatedAt: now})
-	service := NewService(db, time.Hour, NewClient(true))
+	service := NewService(db, time.Hour, NewClient(loopback))
 	for i := range total {
 		podcast, err := service.AddLater(fmt.Sprintf("https://example.com/%d", i), "")
 		if err != nil {

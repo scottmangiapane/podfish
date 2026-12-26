@@ -1,0 +1,3 @@
+# Keeps this folder here, so that Docker does not create it as root.
+*
+!.gitignore

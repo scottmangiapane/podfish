@@ -49,6 +49,22 @@ Apply the changes:
 
 If your proxy is on another computer, also change the port in `compose.yaml` to `8080:8080`. Without a proxy, that lets you use the app on your home network at `http://<address>:8080`, but passwords are sent unencrypted, so don't open it to the internet that way.
 
+## Save podcasts on the server
+
+Podcasts sometimes remove old episodes. To keep a copy, open the options of a podcast or an episode and choose what to save on the server. Everyone who follows the podcast can then play it, even if the original is gone.
+
+Admins can do this, along with people they trust under "People and invites". The "Storage" page shows what's saved and how much space it uses.
+
+The files go in the `podcasts` folder next to `compose.yaml`, with readable names. To keep them somewhere else, such as a network drive, set this in `.env` and run `docker compose up -d`:
+
+    PODCASTS_DIR=/mnt/nas/podcasts
+
+The server runs as user 1000. If the "Storage" page says that it can't write to the folder, this usually fixes it:
+
+    sudo chown 1000 /mnt/nas/podcasts
+
+Saving pauses when less than 5 GB is free.
+
 ## Update it
 
 Make a backup first, in case something goes wrong:
@@ -63,6 +79,8 @@ Accounts, subscriptions, queues, and listening history only exist on your server
     docker compose down
     docker compose run --rm -T api tar -cz -C /data . > backup.tar.gz
     docker compose up -d
+
+This doesn't include episodes that are saved on the server. Those can be large, so copy the `podcasts` folder separately.
 
 Keep the file somewhere private, on another computer, along with your settings in `.env`. To restore it, here or on a new server, run this. It replaces everything that's there now:
 

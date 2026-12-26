@@ -13,6 +13,8 @@ definitions:
         type: string
       image_url:
         type: string
+      in_feed:
+        type: boolean
       podcast_id:
         type: string
       podcast_image_url:
@@ -20,6 +22,14 @@ definitions:
       podcast_title:
         type: string
       published_at:
+        type: string
+      save_state:
+        description: on the server
+        enum:
+        - ""
+        - waiting
+        - saved
+        - failed
         type: string
       title:
         type: string
@@ -64,6 +74,14 @@ definitions:
       podcast_title:
         type: string
       published_at:
+        type: string
+      save_state:
+        description: on the server
+        enum:
+        - ""
+        - waiting
+        - saved
+        - failed
         type: string
       title:
         type: string
@@ -172,6 +190,54 @@ definitions:
     - password
     - token
     type: object
+  controllers.saveSettings:
+    properties:
+      mode:
+        enum:
+        - "off"
+        - new
+        - all
+        type: string
+    type: object
+  controllers.savedPodcast:
+    properties:
+      bytes:
+        description: used by all of its files
+        type: integer
+      error:
+        description: from one of the failures
+        type: string
+      failed:
+        type: integer
+      followers:
+        type: integer
+      podcast_id:
+        type: string
+      removed:
+        description: saved episodes that are no longer in the feed
+        type: integer
+      save_mode:
+        type: string
+      saved:
+        type: integer
+      title:
+        type: string
+      waiting:
+        type: integer
+    type: object
+  controllers.savingResponse:
+    properties:
+      free:
+        description: in bytes
+        type: integer
+      podcasts:
+        items:
+          $ref: '#/definitions/controllers.savedPodcast'
+        type: array
+      problem:
+        description: that keeps anything from being saved
+        type: string
+    type: object
   controllers.sessionResponse:
     properties:
       token:
@@ -252,6 +318,8 @@ definitions:
         type: string
       rss:
         type: string
+      save_mode:
+        type: string
       title:
         type: string
     type: object
@@ -261,6 +329,13 @@ definitions:
         type: boolean
     required:
     - hide_new
+    type: object
+  controllers.userSettings:
+    properties:
+      is_trusted:
+        type: boolean
+    required:
+    - is_trusted
     type: object
   models.Progress:
     properties:
@@ -291,6 +366,9 @@ definitions:
       created_at:
         type: string
       is_admin:
+        type: boolean
+      is_trusted:
+        description: may save podcasts on the server, like admins can
         type: boolean
       user_id:
         type: string
@@ -417,6 +495,24 @@ paths:
             $ref: '#/definitions/controllers.episodeDetails'
       tags:
       - episodes
+  /episodes/{id}/audio:
+    get:
+      parameters:
+      - description: Episode ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      summary: Get our copy of an episode's audio
+      tags:
+      - episodes
   /episodes/{id}/cover:
     get:
       parameters:
@@ -536,6 +632,90 @@ paths:
       summary: Send and receive changes to the queue
       tags:
       - queue
+  /saving:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.savingResponse'
+      summary: Get an overview of what's saved on the server
+      tags:
+      - saving
+  /saving/episodes/{id}:
+    delete:
+      parameters:
+      - description: Episode ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      summary: Delete an episode's file from the server, or cancel saving it
+      tags:
+      - saving
+    post:
+      parameters:
+      - description: Episode ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      summary: Save an episode on the server, or replace its file with a new download
+      tags:
+      - saving
+  /saving/podcasts/{id}:
+    delete:
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      summary: Stop saving a podcast and delete its files
+      tags:
+      - saving
+    put:
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.saveSettings'
+      responses:
+        "204":
+          description: No Content
+      summary: Choose which of a podcast's episodes to save on the server
+      tags:
+      - saving
+  /saving/podcasts/{id}/retry:
+    post:
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      summary: Try again to save a podcast's failed episodes
+      tags:
+      - saving
   /sessions:
     get:
       responses:
@@ -700,6 +880,24 @@ paths:
         "204":
           description: No Content
       summary: Remove a user and everything they saved
+      tags:
+      - admin
+    put:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.userSettings'
+      responses:
+        "204":
+          description: No Content
       tags:
       - admin
   /users/{id}/reset-link:

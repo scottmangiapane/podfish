@@ -2,6 +2,7 @@ export interface TUser {
   user_id: string;
   username: string;
   is_admin: boolean;
+  is_trusted: boolean; // May save podcasts on the server, like admins can.
   created_at: string;
 }
 
@@ -21,7 +22,13 @@ export interface TPodcast {
   last_sync_at: string | null;
   last_sync_error: string;
   hide_new: boolean;
+  save_mode: TSaveMode;
 }
+
+/** Which episodes are saved on the server by themselves. */
+export type TSaveMode = "all" | "new" | "off";
+/** Whether an episode is saved on the server. */
+export type TSaveState = "" | "failed" | "saved" | "waiting";
 
 export interface TEpisode {
   episode_id: string;
@@ -33,10 +40,12 @@ export interface TEpisode {
   duration: number;
   audio_url: string;
   image_url: string;
+  save_state: TSaveState;
 }
 
 export interface TEpisodeDetails extends TEpisode {
   description: string; // HTML
+  in_feed: boolean;
 }
 
 export interface TDevice {
@@ -51,4 +60,23 @@ export interface TImportResult {
   added: number;
   already_subscribed: number;
   invalid: number;
+}
+
+export interface TSaving {
+  free: number; // in bytes
+  podcasts: TSavedPodcast[];
+  problem: string;
+}
+
+export interface TSavedPodcast {
+  podcast_id: string;
+  title: string;
+  save_mode: TSaveMode;
+  followers: number;
+  saved: number;
+  waiting: number;
+  failed: number;
+  error: string;
+  bytes: number;
+  removed: number; // Saved ones that are no longer in the feed.
 }

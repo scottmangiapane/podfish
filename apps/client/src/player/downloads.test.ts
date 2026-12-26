@@ -4,6 +4,7 @@ import { makeEpisode, makeTrack, openApp, resetDevice, server, type TApp } from 
 const a = makeTrack("a");
 const b = makeTrack("b");
 const DONE: Omit<TNativeDownload, "id"> = { received: 9, state: "done", total: 9 };
+const SAVED_COPY = { headers: { Authorization: "Bearer token" }, uri: "/api/v1/episodes/a/audio" };
 let app: TApp;
 
 beforeEach(() => {
@@ -17,7 +18,7 @@ function saved(username = "tester") {
 
 test("keeps up with Android and remembers it after a restart", async () => {
   app.downloads.start(a);
-  expect(app.files.start).toHaveBeenCalledWith("a", a.audioUrl);
+  expect(app.files.start).toHaveBeenCalledWith("a", [{ uri: a.audioUrl }, SAVED_COPY]);
   await app.setFiles([{ id: "a", received: 4, state: "downloading", total: 9 }]);
   expect(saved()).toMatchObject([{ received: 4, state: "downloading", total: 9 }]);
 
@@ -38,7 +39,7 @@ test("starts again if Android doesn't know about an unfinished one", async () =>
   app.downloads.start(a);
   app.files.start.mockClear();
   await app.setFiles([]);
-  expect(app.files.start).toHaveBeenCalledWith("a", a.audioUrl);
+  expect(app.files.start).toHaveBeenCalledWith("a", [{ uri: a.audioUrl }, SAVED_COPY]);
 });
 
 test("forgets a finished one if its file is gone, but keeps failures", async () => {

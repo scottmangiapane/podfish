@@ -30,17 +30,24 @@ type listedEpisode struct {
 	Duration        int       `json:"duration"`
 	AudioURL        string    `json:"audio_url"`
 	ImageURL        string    `json:"image_url"`
+	SaveState       string    `json:"save_state" enums:",waiting,saved,failed"` // on the server
 }
 
 type episodeDetails struct {
 	listedEpisode
 	Description string `json:"description"` // sanitized HTML
+	InFeed      bool   `json:"in_feed"`
 }
 
 func listEpisodes(db *gorm.DB, userID string) *gorm.DB {
 	return subscribed(db, userID, "episodes").
-		Select("episodes.*, podcasts.title AS podcast_title, podcasts.image_url AS podcast_image_url").
-		Joins("JOIN podcasts ON podcasts.podcast_id = episodes.podcast_id")
+		Select(`episodes.*, podcasts.title AS podcast_title, podcasts.image_url AS podcast_image_url, CASE
+			WHEN saved_episodes.path <> '' THEN 'saved'
+			WHEN saved_episodes.next_attempt_at IS NOT NULL THEN 'waiting'
+			WHEN saved_episodes.error <> '' THEN 'failed'
+			ELSE '' END AS save_state`).
+		Joins("JOIN podcasts ON podcasts.podcast_id = episodes.podcast_id").
+		Joins("LEFT JOIN saved_episodes ON saved_episodes.episode_id = episodes.episode_id")
 }
 
 type episodesQuery struct {
@@ -140,7 +147,7 @@ func (ctl *Controller) GetEpisode(c *gin.Context) {
 	if !ok {
 		return
 	}
-	details := episodeDetails{Description: episode.Description}
+	details := episodeDetails{Description: episode.Description, InFeed: episode.InFeed}
 	err := listEpisodes(ctl.db, middleware.GetUserID(c)).
 		Where("episodes.episode_id = ?", episode.EpisodeID).
 		Take(&details.listedEpisode).Error

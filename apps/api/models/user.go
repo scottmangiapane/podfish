@@ -7,6 +7,7 @@ type User struct {
 	Username     string    `json:"username"`
 	PasswordHash string    `json:"-"`
 	IsAdmin      bool      `json:"is_admin"`
+	IsTrusted    bool      `json:"is_trusted"` // may save podcasts on the server, like admins can
 	CreatedAt    time.Time `json:"created_at"`
 }
 
@@ -22,6 +23,9 @@ type Session struct {
 	IsCurrent       bool      `json:"is_current" gorm:"-"` // the one that made the request
 	ExpiresAt       time.Time `json:"-"`
 }
+
+// CanSave reports whether they may choose what's saved on the server.
+func (u User) CanSave() bool { return u.IsAdmin || u.IsTrusted }
 
 const (
 	LinkInvite = "invite"

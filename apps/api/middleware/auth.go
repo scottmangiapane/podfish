@@ -68,6 +68,12 @@ func RequireAdmin(c *gin.Context) {
 	}
 }
 
+func RequireSaver(c *gin.Context) {
+	if !GetSession(c).User.CanSave() {
+		Abort(c, http.StatusForbidden, "Only admins and trusted people can do that")
+	}
+}
+
 func GetSession(c *gin.Context) *models.Session {
 	return c.MustGet(sessionKey).(*models.Session)
 }

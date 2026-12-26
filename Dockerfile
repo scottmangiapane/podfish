@@ -24,11 +24,11 @@ RUN xx-apk add --no-cache gcc musl-dev
 RUN CGO_ENABLED=1 xx-go build -trimpath -ldflags="-s -w" -o /api . && xx-verify /api
 
 FROM alpine:3
-RUN adduser -D -u 1000 app && mkdir /data && chown app /data
+RUN adduser -D -u 1000 app && mkdir /data /podcasts && chown app /data /podcasts
 COPY --from=api /api /usr/local/bin/api
 COPY --from=web /app/dist /srv/web
 USER app
-ENV DATABASE_PATH=/data/app.db WEB_DIR=/srv/web
+ENV DATABASE_PATH=/data/app.db PODCASTS_DIR=/podcasts WEB_DIR=/srv/web
 VOLUME /data
 EXPOSE 8080
 CMD ["api"]

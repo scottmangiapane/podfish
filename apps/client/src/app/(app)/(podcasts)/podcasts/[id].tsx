@@ -14,8 +14,10 @@ import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
 import PodcastDescription from "@/components/PodcastDescription";
+import PodcastMenu from "@/components/PodcastMenu";
 import Text from "@/components/Text";
 import { usePageTitle } from "@/pageTitle";
+import { useCanSave } from "@/session";
 import { useColors, useIsWide, usePagePadding } from "@/theme";
 
 export default function Podcast() {
@@ -60,6 +62,7 @@ function PodcastHeader({ onCollapse, podcast }: { onCollapse: () => void; podcas
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();
   const router = useRouter();
+  const canSave = useCanSave();
   const unsubscribe = useUnsubscribe();
   const [confirming, setConfirming] = useState(false);
   const title = podcast.title || podcast.rss;
@@ -79,8 +82,9 @@ function PodcastHeader({ onCollapse, podcast }: { onCollapse: () => void; podcas
       <PodcastDescription html={podcast.description} onCollapse={onCollapse} />
       {podcast.last_sync_error !== "" && <Message error={new Error(`Couldn't check for new episodes: ${podcast.last_sync_error}`)} />}
       <Message error={unsubscribe.error} />
-      <View style={{ alignItems: "flex-start" }}>
+      <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
         <Button icon="check" label="Subscribed" loading={unsubscribe.isPending} onPress={() => setConfirming(true)} variant="secondary" />
+        {canSave && <PodcastMenu podcast={podcast} />}
       </View>
       <Text role="heading" size={20} weight="bold">Episodes</Text>
       {confirming && (

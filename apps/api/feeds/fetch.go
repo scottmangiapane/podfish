@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -40,19 +41,25 @@ type response struct {
 	notModified  bool
 }
 
-// NewClient makes a client for URLs that come from users or feeds.
-func NewClient(allowPrivate bool) *http.Client {
-	dialer := &net.Dialer{Timeout: 10 * time.Second}
-	if !allowPrivate {
+// NewClient makes a client for URLs that come from users or feeds. The only private
+// addresses it can reach are the ones it's given.
+func NewClient(allowed ...netip.Prefix) *http.Client {
+	dialer := &net.Dialer{
+		Timeout: 10 * time.Second,
 		// This runs after DNS resolution on the exact address being dialed, so
 		// neither redirects nor DNS tricks can reach the server's own network.
-		dialer.Control = func(_, address string, _ syscall.RawConn) error {
+		Control: func(_, address string, _ syscall.RawConn) error {
 			addrPort, err := netip.ParseAddrPort(address)
-			if err != nil || !isPublic(addrPort.Addr()) {
+			if err != nil {
+				return errBlocked
+			}
+			addr := addrPort.Addr().Unmap()
+			isAllowed := slices.ContainsFunc(allowed, func(prefix netip.Prefix) bool { return prefix.Contains(addr) })
+			if !isAllowed && !isPublic(addr) {
 				return errBlocked
 			}
 			return nil
-		}
+		},
 	}
 	return &http.Client{
 		Timeout: fetchTimeout,

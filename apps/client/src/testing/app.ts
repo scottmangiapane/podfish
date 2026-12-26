@@ -73,7 +73,7 @@ export function openApp(username = "tester") {
     play(track: TTrack) {
       playback.playTrack(track);
       report({});
-      report({ currentTime: progress.get(track.id).position, playing: true });
+      report({ currentTime: progress.get(track.id).position, duration: track.duration, playing: true });
     },
 
     lastSource: () => audio.replace.mock.lastCall?.[0],
@@ -97,10 +97,12 @@ export function makeEpisode(id: string): TEpisodeDetails {
     duration: 600,
     episode_id: id,
     image_url: "",
+    in_feed: true,
     podcast_id: "podcast",
     podcast_image_url: "",
     podcast_title: "Podcast",
     published_at: "2026-01-01T00:00:00Z",
+    save_state: "",
     title: `Episode ${id}`,
   };
 }

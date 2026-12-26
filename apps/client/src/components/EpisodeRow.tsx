@@ -6,6 +6,7 @@ import DownloadMark from "@/components/DownloadMark";
 import EpisodeMenu from "@/components/EpisodeMenu";
 import Icon from "@/components/Icon";
 import PlayEpisodeButton from "@/components/PlayEpisodeButton";
+import SaveMark from "@/components/SaveMark";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { formatDate, formatDuration } from "@/format";
@@ -46,6 +47,7 @@ export default function EpisodeRow({ episode }: { episode: TEpisode }) {
           <Text color={played ? "dim" : "text"} numberOfLines={2} weight="semibold">{episode.title}</Text>
           <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
             <DownloadMark episodeId={episode.episode_id} />
+            <SaveMark state={episode.save_state} />
             <Text color="dim" size={14}>{formatDate(episode.published_at)}</Text>
             {played ? (
               <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>

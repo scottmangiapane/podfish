@@ -3,7 +3,7 @@ import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { queryClient, useCancelInvite, useInvites, useRemoveUser, useUsers } from "@/api/queries";
+import { queryClient, useCancelInvite, useInvites, useRemoveUser, useTrustUser, useUsers } from "@/api/queries";
 import { request } from "@/api/request";
 import type { TUser } from "@/api/types";
 import Button from "@/components/Button";
@@ -30,6 +30,7 @@ export default function People() {
   const me = session.use((state) => state.user);
   const cancelInvite = useCancelInvite();
   const removeUser = useRemoveUser();
+  const trustUser = useTrustUser();
   const [chosen, setChosen] = useState<TUser | null>(null);
   const [removing, setRemoving] = useState<TUser | null>(null);
   const mutation = useMutation({
@@ -42,6 +43,11 @@ export default function People() {
   function createResetLink(user: TUser) {
     setChosen(null);
     mutation.mutate(user);
+  }
+
+  function trust(user: TUser) {
+    setChosen(null);
+    trustUser.mutate({ id: user.user_id, trusted: !user.is_trusted });
   }
 
   function askToRemove(user: TUser) {
@@ -82,7 +88,7 @@ export default function People() {
       {users.data && (
         <SettingsSection title="People">
           {users.data.map((user) => (
-            <SettingsRow detail={user.is_admin ? "Admin" : undefined} key={user.user_id} label={user.username}>
+            <SettingsRow detail={user.is_admin ? "Admin" : user.is_trusted ? "Trusted" : undefined} key={user.user_id} label={user.username}>
               <IconButton color="dim" icon="more-horiz" label={`Options for ${user.username}`} onPress={() => setChosen(user)} />
             </SettingsRow>
           ))}
@@ -91,6 +97,13 @@ export default function People() {
       {chosen && (
         <Sheet onClose={() => setChosen(null)} title={chosen.username}>
           <SheetItem icon="lock-reset" label="Create password reset link" onPress={() => createResetLink(chosen)} />
+          {!chosen.is_admin && (
+            <SheetItem
+              icon={chosen.is_trusted ? "cloud-off" : "cloud-upload"}
+              label={chosen.is_trusted ? "Stop trusting to save on server" : "Trust to save on server"}
+              onPress={() => trust(chosen)}
+            />
+          )}
           {chosen.user_id !== me?.user_id && (
             <SheetItem color="danger" icon="person-remove" label="Remove" onPress={() => askToRemove(chosen)} />
           )}

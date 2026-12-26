@@ -13,10 +13,17 @@ import androidx.work.workDataOf
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.records.Field
+import expo.modules.kotlin.records.Record
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "download"
 private const val ID_PREFIX = "download:"
+
+class Source : Record {
+  @Field val headers: Map<String, String>? = null
+  @Field val uri: String = ""
+}
 
 /** Downloads files by ID, even while the app is closed. */
 class DownloaderModule : Module() {
@@ -27,13 +34,17 @@ class DownloaderModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("Downloader")
 
-    Function("start") { id: String, url: String ->
+    Function("start") { id: String, sources: List<Source> ->
       val request = OneTimeWorkRequestBuilder<DownloadWorker>()
         .addTag(TAG)
         .addTag(ID_PREFIX + id)
         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
         .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-        .setInputData(workDataOf("id" to id, "url" to url))
+        .setInputData(workDataOf(
+          "authorizations" to sources.map { it.headers?.get("Authorization").orEmpty() }.toTypedArray(),
+          "id" to id,
+          "urls" to sources.map { it.uri }.toTypedArray(),
+        ))
         .build()
       work.enqueueUniqueWork(ID_PREFIX + id, ExistingWorkPolicy.KEEP, request)
       return@Function

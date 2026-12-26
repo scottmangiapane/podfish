@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net/netip"
 	"net/url"
 	"os"
 	"strconv"
@@ -10,15 +11,16 @@ import (
 )
 
 type Config struct {
-	Address           string
-	AllowPrivateFeeds bool
-	APIDocs           bool
-	DatabasePath      string
-	FeedPollInterval  time.Duration
-	PublicURL         string
-	TrustedProxies    []string
-	WebDir            string
-	WebOrigin         string
+	Address          string
+	APIDocs          bool
+	DatabasePath     string
+	FeedPollInterval time.Duration
+	PodcastsDir      string
+	PrivateFeeds     []netip.Prefix
+	PublicURL        string
+	TrustedProxies   []string
+	WebDir           string
+	WebOrigin        string
 }
 
 func (c Config) UsesTLS() bool { return strings.HasPrefix(c.PublicURL, "https://") }
@@ -47,18 +49,29 @@ func Load() (Config, error) {
 	}
 
 	cfg := Config{
-		Address:           str("ADDRESS", ":8080"),
-		AllowPrivateFeeds: boolean("ALLOW_PRIVATE_FEEDS", false),
-		APIDocs:           boolean("API_DOCS", false),
-		DatabasePath:      str("DATABASE_PATH", "data/app.db"),
-		FeedPollInterval:  time.Duration(positive("FEED_POLL_INTERVAL", 60)) * time.Minute,
-		PublicURL:         strings.TrimRight(str("PUBLIC_URL", "http://localhost:8080"), "/"),
-		WebDir:            str("WEB_DIR", ""),
-		WebOrigin:         strings.TrimRight(str("WEB_ORIGIN", ""), "/"),
+		Address:          str("ADDRESS", ":8080"),
+		APIDocs:          boolean("API_DOCS", false),
+		DatabasePath:     str("DATABASE_PATH", "data/app.db"),
+		FeedPollInterval: time.Duration(positive("FEED_POLL_INTERVAL", 60)) * time.Minute,
+		PodcastsDir:      str("PODCASTS_DIR", "data/podcasts"),
+		PublicURL:        strings.TrimRight(str("PUBLIC_URL", "http://localhost:8080"), "/"),
+		WebDir:           str("WEB_DIR", ""),
+		WebOrigin:        strings.TrimRight(str("WEB_ORIGIN", ""), "/"),
 	}
 	if proxies := str("TRUSTED_PROXIES", ""); proxies != "" {
 		for proxy := range strings.SplitSeq(proxies, ",") {
 			cfg.TrustedProxies = append(cfg.TrustedProxies, strings.TrimSpace(proxy))
+		}
+	}
+
+	if addresses := str("PRIVATE_FEEDS", ""); addresses != "" {
+		for address := range strings.SplitSeq(addresses, ",") {
+			prefix, err := parseAddresses(strings.TrimSpace(address))
+			if err != nil {
+				errs = append(errs, "PRIVATE_FEEDS must be IP addresses or ranges, such as 192.168.1.50 or 192.168.1.0/24")
+				break
+			}
+			cfg.PrivateFeeds = append(cfg.PrivateFeeds, prefix)
 		}
 	}
 
@@ -69,4 +82,14 @@ func Load() (Config, error) {
 		return cfg, fmt.Errorf("invalid configuration: %s", strings.Join(errs, "; "))
 	}
 	return cfg, nil
+}
+
+// parseAddresses accepts a single address or a range.
+func parseAddresses(input string) (netip.Prefix, error) {
+	if addr, err := netip.ParseAddr(input); err == nil {
+		addr = addr.Unmap()
+		return netip.PrefixFrom(addr, addr.BitLen()), nil
+	}
+	prefix, err := netip.ParsePrefix(input)
+	return prefix.Masked(), err
 }

@@ -4,15 +4,20 @@ import { Platform } from "react-native";
 import { downloads } from "@/player/downloads";
 import { getLockScreenCover } from "@/player/lockScreenCover";
 import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type TPlayer, type TPlayerStatus, type TTrack } from "@/player/Player";
+import { audioSources, type TSource } from "@/player/sources";
 
 export function createExpoAudioPlayer(): TPlayer {
   const audio = createAudioPlayer(null, { updateInterval: 500 });
   const listeners = new Set<(status: TPlayerStatus) => void>();
   // Seeking and rate changes only stick once the new source has loaded.
-  let pending: { startAt: number } | null = null;
+  let isPending = false;
   let rate = 1;
   let volume = 1;
   let current: TTrack | null = null;
+  let isPaused = false;
+  // Tried if the current one can't be opened.
+  let otherSources: TSource[] = [];
+  let position = 0;
 
   setAudioModeAsync({
     playsInSilentMode: true,
@@ -31,34 +36,53 @@ export function createExpoAudioPlayer(): TPlayer {
     audio.volume = volume ** 2; // Ears notice small changes more when it's quiet, so this makes the slider feel even.
   }
 
+  function open(source: TSource) {
+    audio.replace(source);
+    applyVolume(); // Browsers go back to full volume for each episode.
+  }
+
   function onStatus(status: AudioStatus) {
-    if (pending && status.isLoaded) {
-      const { startAt } = pending;
-      pending = null;
+    // Browsers say it's loaded as soon as they try to play it, but they don't know its length yet.
+    if (!status.error && status.isLoaded && status.duration > 0) otherSources = [];
+    if (isPending && status.isLoaded) {
+      isPending = false;
       applyRate();
-      if (startAt > 0) void audio.seekTo(startAt);
+      if (position > 0) void audio.seekTo(position);
       return; // This status still has the position from before the seek.
     }
     const failed = Boolean(status.error);
+    const nextSource = failed ? otherSources.shift() : undefined;
+    if (nextSource) {
+      isPending = true;
+      open(nextSource);
+      if (!isPaused) audio.play();
+      return;
+    }
+    if (!isPending && !failed) position = status.currentTime;
     const next: TPlayerStatus = {
-      position: pending?.startAt ?? status.currentTime,
+      position: isPending ? position : status.currentTime,
       duration: Number.isFinite(status.duration) ? status.duration : 0,
       playing: status.playing,
-      loading: !failed && (pending !== null || status.isBuffering),
+      loading: !failed && (isPending || status.isBuffering),
       finished: status.didJustFinish,
       failed,
     };
-    if (!pending || failed) listeners.forEach((listener) => listener(next));
+    if (!isPending || failed) listeners.forEach((listener) => listener(next));
   }
   audio.addListener("playbackStatusUpdate", onStatus);
 
   return {
     load(track: TTrack, startAt, newRate) {
       current = track;
-      pending = { startAt };
+      position = startAt;
+      isPending = true;
       rate = newRate;
-      audio.replace({ uri: downloads.open(track.id) ?? track.audioUrl });
-      applyVolume(); // Browsers go back to full volume for each episode.
+      isPaused = true; // Until it's told to play.
+      const downloaded = downloads.open(track.id);
+      const sources = audioSources(track);
+      if (downloaded) sources.unshift({ uri: downloaded });
+      otherSources = sources.slice(1);
+      open(sources[0]);
       const metadata = { title: track.title, artist: track.podcastTitle };
       // Android stops background audio after a few minutes unless this is active.
       audio.setActiveForLockScreen(
@@ -77,21 +101,28 @@ export function createExpoAudioPlayer(): TPlayer {
     },
     unload() {
       current = null;
-      pending = null;
+      otherSources = [];
+      isPending = false;
       audio.pause();
       audio.clearLockScreenControls();
       audio.replace(null);
       downloads.open(undefined);
     },
-    play: () => audio.play(),
-    pause: () => audio.pause(),
+    play() {
+      isPaused = false;
+      audio.play();
+    },
+    pause() {
+      isPaused = true;
+      audio.pause();
+    },
     seekTo(seconds) {
-      if (pending) pending.startAt = seconds;
-      else void audio.seekTo(seconds);
+      position = seconds;
+      if (!isPending) void audio.seekTo(seconds);
     },
     setRate(newRate) {
       rate = newRate;
-      if (!pending) applyRate();
+      if (!isPending) applyRate();
     },
     setVolume(newVolume) {
       volume = newVolume;

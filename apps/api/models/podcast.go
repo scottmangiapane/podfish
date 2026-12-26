@@ -15,6 +15,8 @@ type Podcast struct {
 	LastSyncError string     `json:"last_sync_error"`
 	FailureCount  int        `json:"-"`
 	NextSyncAt    time.Time  `json:"-"`
+	SaveMode      string     `json:"save_mode"`
+	SaveModeSince *time.Time `json:"-"`
 	CreatedAt     time.Time  `json:"-"`
 }
 
@@ -35,5 +37,6 @@ type Episode struct {
 	Duration    int       `json:"duration"`
 	AudioURL    string    `json:"audio_url"`
 	ImageURL    string    `json:"image_url"`
+	InFeed      bool      `json:"-"` // Publishers can remove episodes, but we keep them.
 	CreatedAt   time.Time `json:"-"`
 }

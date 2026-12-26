@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { AppState, Platform } from "react-native";
 
 import { ApiError, request } from "@/api/request";
-import type { TDevice, TEpisode, TEpisodeDetails, TImportResult, TInvite, TPodcast, TUser } from "@/api/types";
+import type { TDevice, TEpisode, TEpisodeDetails, TImportResult, TInvite, TPodcast, TSaveMode, TSaving, TUser } from "@/api/types";
 import { connection } from "@/connection";
 import { downloads } from "@/player/downloads";
 import { progress } from "@/player/progress";
@@ -12,6 +12,7 @@ import { queue } from "@/player/queue";
 
 const PAGE_SIZE = 50;
 const SYNC_CHECK_MS = 5000;
+const SAVE_CHECK_MS = 10_000;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -78,6 +79,7 @@ export function useEpisodes(podcast: TPodcast | undefined) {
     },
     initialPageParam: "",
     getNextPageParam: (page) => page.length === PAGE_SIZE ? page[page.length - 1].episode_id : undefined,
+    refetchInterval: (query) => query.state.data?.pages.some((page) => page.some(isWaiting)) ? SAVE_CHECK_MS : false,
   });
 }
 
@@ -89,6 +91,7 @@ export function useEpisode(id: string) {
   const { data = saved ?? (opened?.episode_id === id ? opened : undefined), error, isFetching, refetch } = useQuery({
     queryKey: ["episodes", "details", id],
     queryFn: () => request<TEpisodeDetails>(`/episodes/${id}`),
+    refetchInterval: (query) => query.state.data && isWaiting(query.state.data) ? SAVE_CHECK_MS : false,
   });
   return { data, error, isFetching, refetch };
 }
@@ -181,6 +184,59 @@ export function useRemoveUser() {
   });
 }
 
+export function useTrustUser() {
+  return useMutation({
+    mutationFn: ({ id, trusted }: { id: string; trusted: boolean }) =>
+      request(`/users/${id}`, { body: { is_trusted: trusted }, method: "PUT" }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
+  });
+}
+
+export function useSaving() {
+  return useQuery({
+    queryKey: ["saving"],
+    queryFn: () => request<TSaving>("/saving"),
+    refetchInterval: (query) => query.state.data?.podcasts.some(({ waiting }) => waiting > 0) ? SAVE_CHECK_MS : false,
+    staleTime: 0,
+  });
+}
+
+export function useSaveEpisode() {
+  return useMutation({
+    mutationFn: (id: string) => request(`/saving/episodes/${id}`, { method: "POST" }),
+    onSettled: refreshSaving,
+  });
+}
+
+export function useDeleteSavedEpisode() {
+  return useMutation({
+    mutationFn: (id: string) => request(`/saving/episodes/${id}`, { method: "DELETE" }),
+    onSettled: refreshSaving,
+  });
+}
+
+export function useSavePodcast() {
+  return useMutation({
+    mutationFn: ({ id, mode }: { id: string; mode: TSaveMode }) =>
+      request(`/saving/podcasts/${id}`, { body: { mode }, method: "PUT" }),
+    onSettled: refreshSaving,
+  });
+}
+
+export function useDeleteSavedPodcast() {
+  return useMutation({
+    mutationFn: (id: string) => request(`/saving/podcasts/${id}`, { method: "DELETE" }),
+    onSettled: refreshSaving,
+  });
+}
+
+export function useRetrySaving() {
+  return useMutation({
+    mutationFn: (id: string) => request(`/saving/podcasts/${id}/retry`, { method: "POST" }),
+    onSettled: refreshSaving,
+  });
+}
+
 export function useInvites() {
   return useQuery({ queryKey: ["invites"], queryFn: () => request<TInvite[]>("/invites") });
 }
@@ -194,6 +250,14 @@ export function useCancelInvite() {
 
 function refreshSubscriptions() {
   return queryClient.invalidateQueries({ exact: true, queryKey: ["subscriptions"] });
+}
+
+function refreshSaving() {
+  return Promise.all(["episodes", "saving", "subscriptions"].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+}
+
+function isWaiting({ save_state }: TEpisode) {
+  return save_state === "waiting";
 }
 
 function isSyncing(podcast: TPodcast) {

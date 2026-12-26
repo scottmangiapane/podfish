@@ -1,5 +1,7 @@
 import { requireOptionalNativeModule } from "expo";
 
+import type { TSource } from "@/player/sources";
+
 export type TDownloadState = "waiting" | "downloading" | "done" | "failed";
 
 export interface TNativeDownload {
@@ -14,7 +16,8 @@ interface TDownloader {
   getAll(): Promise<TNativeDownload[]>;
   getUri(id: string): string | null;
   remove(id: string): void;
-  start(id: string, url: string): void;
+  /** Tries the sources in order. */
+  start(id: string, sources: TSource[]): void;
 }
 
 /** Our own Android module, in modules/downloader. It's null on other platforms. */

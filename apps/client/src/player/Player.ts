@@ -1,4 +1,4 @@
-import type { TEpisode } from "@/api/types";
+import type { TEpisode, TSaveState } from "@/api/types";
 
 export const SKIP_BACK_SECONDS = 10;
 export const SKIP_FORWARD_SECONDS = 30;
@@ -11,6 +11,7 @@ export interface TTrack {
   audioUrl: string;
   artworkUrl: string;
   duration: number; // From the feed, so it's often a little off.
+  saveState?: TSaveState;
 }
 
 export function toTrack(episode: TEpisode): TTrack {
@@ -22,6 +23,7 @@ export function toTrack(episode: TEpisode): TTrack {
     audioUrl: episode.audio_url,
     artworkUrl: episode.image_url || episode.podcast_image_url,
     duration: episode.duration,
+    saveState: episode.save_state,
   };
 }
 

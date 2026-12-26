@@ -7,6 +7,7 @@ import { downloader, type TDownloadState, type TNativeDownload } from "@/player/
 import { oneAtATime } from "@/player/oneAtATime";
 import type { TTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
+import { audioSources } from "@/player/sources";
 import { session } from "@/session";
 import { read, remove, write } from "@/storage";
 import { createStore } from "@/store";
@@ -43,7 +44,7 @@ export const downloads = {
     const { played } = progress.get(track.id);
     const others = store.get().items.filter((item) => item.track.id !== track.id);
     save([{ played, received: 0, state: "waiting", total: 0, track }, ...others]);
-    downloader.start(track.id, track.audioUrl);
+    downloader.start(track.id, audioSources(track));
     void saveCovers(track);
     void fetchEpisodes();
     void downloads.refresh();
@@ -114,7 +115,7 @@ function update(item: TDownload, found: TNativeDownload | undefined): TDownload 
   if (!found) {
     if (item.state === "failed") return item; // Android forgets about these after a while.
     if (item.state === "done") return []; // The file is gone.
-    downloader?.start(item.track.id, item.track.audioUrl);
+    downloader?.start(item.track.id, audioSources(item.track));
     return item;
   }
   // Android doesn't report progress between attempts, so keep showing the latest.

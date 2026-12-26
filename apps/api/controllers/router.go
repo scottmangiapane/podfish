@@ -11,6 +11,7 @@ import (
 	"podfish/api/covers"
 	"podfish/api/docs"
 	"podfish/api/feeds"
+	"podfish/api/library"
 	"podfish/api/middleware"
 )
 
@@ -20,18 +21,19 @@ const (
 )
 
 type Controller struct {
-	cfg    config.Config
-	covers *covers.Store
-	db     *gorm.DB
-	feeds  *feeds.Service
+	cfg     config.Config
+	covers  *covers.Store
+	db      *gorm.DB
+	feeds   *feeds.Service
+	library *library.Library
 }
 
 // @title       Podfish API
 // @version     1
 // @description Sign in to the web app first, and requests from this page will use your account. They change your real data.
 // @BasePath    /api/v1
-func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *covers.Store) (*gin.Engine, error) {
-	ctl := &Controller{cfg: cfg, covers: store, db: db, feeds: service}
+func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *covers.Store, lib *library.Library) (*gin.Engine, error) {
+	ctl := &Controller{cfg: cfg, covers: store, db: db, feeds: service, library: lib}
 
 	r := gin.New()
 	if err := r.SetTrustedProxies(cfg.TrustedProxies); err != nil {
@@ -66,6 +68,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *co
 	// Episodes
 	authorized.GET("/episodes", ctl.GetEpisodes)
 	authorized.GET("/episodes/:id", ctl.GetEpisode)
+	authorized.GET("/episodes/:id/audio", ctl.GetEpisodeAudio)
 	authorized.GET("/episodes/:id/cover", ctl.GetEpisodeCover)
 	authorized.GET("/episodes/in-progress", ctl.GetInProgressEpisodes)
 	authorized.GET("/episodes/new", ctl.GetNewEpisodes)
@@ -75,6 +78,11 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *co
 
 	// Queue
 	authorized.POST("/queue/sync", ctl.PostQueueSync)
+
+	// Saving
+	savers := authorized.Group("/saving", middleware.RequireSaver)
+	savers.POST("/episodes/:id", ctl.PostSavedEpisode)
+	savers.PUT("/podcasts/:id", ctl.PutSavedPodcast)
 
 	// Sessions
 	authorized.GET("/sessions", ctl.GetSessions)
@@ -99,7 +107,12 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *co
 	admin.GET("/invites", ctl.GetInvites)
 	admin.POST("/invites", ctl.PostInvite)
 	admin.DELETE("/invites/:id", ctl.DeleteInvite)
+	admin.GET("/saving", ctl.GetSaving)
+	admin.DELETE("/saving/episodes/:id", ctl.DeleteSavedEpisode)
+	admin.DELETE("/saving/podcasts/:id", ctl.DeleteSavedPodcast)
+	admin.POST("/saving/podcasts/:id/retry", ctl.PostSavedPodcastRetry)
 	admin.GET("/users", ctl.GetUsers)
+	admin.PUT("/users/:id", ctl.PutUser)
 	admin.DELETE("/users/:id", ctl.DeleteUser)
 	admin.POST("/users/:id/reset-link", ctl.PostUserResetLink)
 

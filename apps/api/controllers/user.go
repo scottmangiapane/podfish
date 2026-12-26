@@ -161,6 +161,32 @@ func (ctl *Controller) GetUsers(c *gin.Context) {
 	c.JSON(http.StatusOK, users)
 }
 
+type userSettings struct {
+	IsTrusted *bool `json:"is_trusted" binding:"required"`
+}
+
+// @Tags admin
+// @Router /users/{id} [put]
+// @Param id path string true "User ID"
+// @Param request body controllers.userSettings true "Request body"
+// @Success 204
+func (ctl *Controller) PutUser(c *gin.Context) {
+	var req userSettings
+	if !bind(c, &req) {
+		return
+	}
+	result := ctl.db.Model(&models.User{}).Where("user_id = ?", c.Param("id")).Update("is_trusted", *req.IsTrusted)
+	if result.Error != nil {
+		middleware.AbortInternal(c, "update user", result.Error)
+		return
+	}
+	if result.RowsAffected == 0 {
+		middleware.Abort(c, http.StatusNotFound, "User not found")
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
 // @Tags admin
 // @Summary Remove a user and everything they saved
 // @Router /users/{id} [delete]

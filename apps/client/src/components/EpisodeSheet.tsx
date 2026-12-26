@@ -1,11 +1,16 @@
 import { useRouter } from "expo-router";
+import { useState } from "react";
 
+import { useDeleteSavedEpisode } from "@/api/queries";
+import ConfirmSheet from "@/components/ConfirmSheet";
+import SaveItems from "@/components/SaveItems";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import { downloads } from "@/player/downloads";
 import { playback } from "@/player/playback";
 import type { TTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
+import { useCanSave } from "@/session";
 
 interface TProps {
   onClose: () => void;
@@ -15,6 +20,9 @@ interface TProps {
 
 export default function EpisodeSheet({ onClose, showLinks = false, track }: TProps) {
   const router = useRouter();
+  const canSave = useCanSave();
+  const deleteSaved = useDeleteSavedEpisode();
+  const [confirming, setConfirming] = useState(false);
   const isCurrent = playback.use((state) => state.track?.id === track.id);
   const download = downloads.use(({ items }) => items.find((item) => item.track.id === track.id)?.state);
   const played = progress.use((state) => state.episodes[track.id]?.played ?? false);
@@ -28,6 +36,18 @@ export default function EpisodeSheet({ onClose, showLinks = false, track }: TPro
     };
   }
 
+  if (confirming) {
+    return (
+      <ConfirmSheet
+        icon="delete-outline"
+        label="Delete from server"
+        message="If the podcast has removed this episode, you can't get it back."
+        onCancel={onClose}
+        onConfirm={choose(() => deleteSaved.mutate(track.id))}
+        title={`Delete ${track.title} from the server?`}
+      />
+    );
+  }
   return (
     <Sheet onClose={onClose} title={track.title}>
       {!isCurrent && (
@@ -63,6 +83,7 @@ export default function EpisodeSheet({ onClose, showLinks = false, track }: TPro
           onPress={choose(() => downloads.remove(track.id))}
         />
       )}
+      {canSave && <SaveItems onClose={onClose} onDelete={() => setConfirming(true)} track={track} />}
       {showLinks && (
         <>
           <SheetItem

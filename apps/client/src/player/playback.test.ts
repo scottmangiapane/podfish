@@ -94,7 +94,8 @@ describe("losing the connection", () => {
 
   test("trying again too early doesn't lose your place", () => {
     app.playback.toggle();
-    app.report({ error: "Source error", isLoaded: false });
+    app.report({ error: "Source error", isLoaded: false }); // The publisher's copy
+    app.report({ error: "Source error", isLoaded: false }); // The server's copy
     app.report({ isLoaded: false }); // The player goes on reporting that it's at the start.
     expect(app.playback.get()).toMatchObject({ loading: false, position: 120 });
     app.playback.toggle();
@@ -199,4 +200,49 @@ test("marking a paused episode as played moves on without playing", () => {
   expect(app.progress.get("a").played).toBe(true);
   expect(app.playback.get()).toMatchObject({ playing: false, track: b });
   expect(app.audio.play).not.toHaveBeenCalled();
+});
+
+describe("saved copies", () => {
+  const SAVED_COPY = { headers: { Authorization: "Bearer token" }, uri: "/api/v1/episodes/a/audio" };
+  const saved = { ...a, saveState: "saved" as const };
+
+  test("play first, and the publisher's takes over if there's a problem", () => {
+    app.progress.save("a", 90);
+    app.playback.playTrack(saved);
+    expect(app.lastSource()).toEqual(SAVED_COPY);
+    app.report({ playing: true }); // Browsers say this before they've loaded anything.
+    app.audio.play.mockClear();
+    app.report({ error: "Source error", isLoaded: false });
+    expect(app.lastSource()).toEqual({ uri: a.audioUrl }); // Without our token.
+    expect(app.audio.play).toHaveBeenCalled();
+    app.report({});
+    expect(app.audio.seekTo).toHaveBeenCalledWith(90);
+  });
+
+  test("are a last resort if we didn't know about them", () => {
+    app.playback.playTrack(a);
+    expect(app.lastSource()).toEqual({ uri: a.audioUrl });
+    app.report({ error: "Source error", isLoaded: false });
+    expect(app.lastSource()).toEqual(SAVED_COPY);
+  });
+
+  test("don't start after playback was stopped", () => {
+    app.playback.playTrack(saved);
+    app.report({ playing: true });
+    app.playback.toggle();
+    app.playback.playTrack({ ...b, saveState: "saved" });
+    app.audio.play.mockClear();
+    app.report({ isLoaded: false });
+    app.playback.unload();
+    app.report({ error: "Source error", isLoaded: false });
+    expect(app.audio.play).not.toHaveBeenCalled();
+  });
+
+  test("don't replace an episode that already started", () => {
+    app.play(saved);
+    app.report({ currentTime: 5, duration: 600, playing: true });
+    const sources = app.audio.replace.mock.calls.length;
+    app.report({ error: "Source error", isLoaded: false });
+    expect(app.audio.replace).toHaveBeenCalledTimes(sources);
+  });
 });

@@ -22,6 +22,7 @@ import (
 	"podfish/api/covers"
 	"podfish/api/database"
 	"podfish/api/feeds"
+	"podfish/api/library"
 	"podfish/api/models"
 	"podfish/api/security"
 	"podfish/api/worker"
@@ -58,14 +59,15 @@ func serve(cfg config.Config, db *gorm.DB) error {
 	if err := printSetupLink(cfg, db); err != nil {
 		return err
 	}
-	client := feeds.NewClient(cfg.AllowPrivateFeeds)
+	client := feeds.NewClient(cfg.PrivateFeeds...)
 	service := feeds.NewService(db, cfg.FeedPollInterval, client)
 	store, err := covers.NewStore(filepath.Join(filepath.Dir(cfg.DatabasePath), "covers"), client)
 	if err != nil {
 		return err
 	}
+	lib := library.New(db, cfg.PodcastsDir, client)
 	gin.SetMode(gin.ReleaseMode)
-	router, err := controllers.NewRouter(cfg, db, service, store)
+	router, err := controllers.NewRouter(cfg, db, service, store, lib)
 	if err != nil {
 		return err
 	}
@@ -79,6 +81,7 @@ func serve(cfg config.Config, db *gorm.DB) error {
 	var wg sync.WaitGroup
 	defer wg.Wait()
 	wg.Go(func() { worker.Run(ctx, db, service, store) })
+	wg.Go(func() { lib.Run(ctx) })
 	wg.Go(func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

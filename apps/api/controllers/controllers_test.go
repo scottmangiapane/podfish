@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"strings"
 	"sync"
 	"testing"
@@ -17,6 +18,7 @@ import (
 	"podfish/api/covers"
 	"podfish/api/feeds"
 	"podfish/api/internal/testdb"
+	"podfish/api/library"
 	"podfish/api/models"
 	"podfish/api/security"
 )
@@ -25,9 +27,10 @@ const password = "correct horse"
 
 type app struct {
 	*testing.T
-	cfg    config.Config
-	db     *gorm.DB
-	router http.Handler
+	cfg     config.Config
+	db      *gorm.DB
+	library *library.Library
+	router  http.Handler
 }
 
 func newApp(t *testing.T, change func(*config.Config)) *app {
@@ -37,16 +40,17 @@ func newApp(t *testing.T, change func(*config.Config)) *app {
 		change(&cfg)
 	}
 	db := testdb.Open(t)
-	client := feeds.NewClient(true)
+	client := feeds.NewClient(netip.MustParsePrefix("127.0.0.0/8"))
 	store, err := covers.NewStore(t.TempDir(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
-	router, err := NewRouter(cfg, db, feeds.NewService(db, time.Hour, client), store)
+	lib := library.New(db, t.TempDir(), client)
+	router, err := NewRouter(cfg, db, feeds.NewService(db, time.Hour, client), store, lib)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &app{T: t, cfg: cfg, db: db, router: router}
+	return &app{T: t, cfg: cfg, db: db, library: lib, router: router}
 }
 
 func (a *app) request(method, path, token string, body any, want int, headers ...string) (*httptest.ResponseRecorder, map[string]any) {
