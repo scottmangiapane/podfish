@@ -13,6 +13,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { reset } from "@/api/auth";
 import { queryClient } from "@/api/queries";
+import { useSpacebar } from "@/player/spacebar";
 import { session } from "@/session";
 import { useColors, useIsDark } from "@/theme";
 
@@ -27,6 +28,8 @@ export default function RootLayout() {
     Figtree_800ExtraBold,
     ...MaterialIcons.font,
   });
+
+  useSpacebar();
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background);
