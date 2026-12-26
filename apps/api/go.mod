@@ -1,4 +1,4 @@
-module podcastapp/api
+module podfish/api
 
 go 1.27.5
 

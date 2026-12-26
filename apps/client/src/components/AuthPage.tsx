@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,6 +31,10 @@ export default function AuthPage({ children, subtitle, title }: TProps) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={{ gap: 20, maxWidth: 400, width: "100%" }}>
+          <View style={{ alignItems: "center", flexDirection: "row", gap: 12 }}>
+            <Image source={require("@/../assets/favicon.png")} style={{ height: 48, width: 48 }} />
+            <Text size={20} weight="bold">Podfish</Text>
+          </View>
           <View style={{ gap: 4 }}>
             <Text role="heading" size={32} weight="bold">{title}</Text>
             {subtitle && <Text color="dim">{subtitle}</Text>}

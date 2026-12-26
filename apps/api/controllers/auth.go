@@ -11,10 +11,10 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"podcastapp/api/database"
-	"podcastapp/api/middleware"
-	"podcastapp/api/models"
-	"podcastapp/api/security"
+	"podfish/api/database"
+	"podfish/api/middleware"
+	"podfish/api/models"
+	"podfish/api/security"
 )
 
 const (

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"podcastapp/api/config"
+	"podfish/api/config"
 )
 
 func TestDocs(t *testing.T) {
@@ -21,7 +21,7 @@ func TestDocs(t *testing.T) {
 
 	a := newApp(t, func(cfg *config.Config) { cfg.APIDocs = true })
 	for path, want := range map[string]string{
-		"":                     "<title>Podcast API",
+		"":                     "<title>Podfish API",
 		"start.js":             "SwaggerUIBundle(",
 		"swagger-ui-bundle.js": "",
 		"swagger-ui.css":       ".swagger-ui",

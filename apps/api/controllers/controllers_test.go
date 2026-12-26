@@ -13,12 +13,12 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"podcastapp/api/config"
-	"podcastapp/api/covers"
-	"podcastapp/api/feeds"
-	"podcastapp/api/internal/testdb"
-	"podcastapp/api/models"
-	"podcastapp/api/security"
+	"podfish/api/config"
+	"podfish/api/covers"
+	"podfish/api/feeds"
+	"podfish/api/internal/testdb"
+	"podfish/api/models"
+	"podfish/api/security"
 )
 
 const password = "correct horse"

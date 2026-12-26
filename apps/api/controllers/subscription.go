@@ -8,10 +8,10 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"podcastapp/api/database"
-	"podcastapp/api/feeds"
-	"podcastapp/api/middleware"
-	"podcastapp/api/models"
+	"podfish/api/database"
+	"podfish/api/feeds"
+	"podfish/api/middleware"
+	"podfish/api/models"
 )
 
 const maxImportedFeeds = 2000

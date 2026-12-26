@@ -14,9 +14,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"podcastapp/api/database"
-	"podcastapp/api/internal/testdb"
-	"podcastapp/api/models"
+	"podfish/api/database"
+	"podfish/api/internal/testdb"
+	"podfish/api/models"
 )
 
 const sampleFeed = `<?xml version="1.0"?>

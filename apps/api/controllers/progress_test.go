@@ -9,7 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"podcastapp/api/models"
+	"podfish/api/models"
 )
 
 type progressMap map[string]models.Progress

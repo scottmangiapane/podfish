@@ -8,10 +8,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"podcastapp/api/database"
-	"podcastapp/api/middleware"
-	"podcastapp/api/models"
-	"podcastapp/api/security"
+	"podfish/api/database"
+	"podfish/api/middleware"
+	"podfish/api/models"
+	"podfish/api/security"
 )
 
 const (

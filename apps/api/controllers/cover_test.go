@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"podcastapp/api/models"
+	"podfish/api/models"
 
 	"github.com/gin-gonic/gin"
 )

@@ -10,8 +10,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"podcastapp/api/database"
-	"podcastapp/api/models"
+	"podfish/api/database"
+	"podfish/api/models"
 )
 
 const (

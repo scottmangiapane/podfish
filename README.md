@@ -1,4 +1,6 @@
-# Podcast app (working title)
+<img src="apps/client/assets/favicon.png" alt="" width="96">
+
+# Podfish
 
 A free, self-hostable podcast app for Android and web.
 

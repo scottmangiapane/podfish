@@ -1,4 +1,4 @@
-package com.podcastapp.downloader
+package io.github.scottmangiapane.podfish.downloader
 
 import android.content.Context
 import androidx.work.Data

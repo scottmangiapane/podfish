@@ -7,7 +7,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"podcastapp/api/database"
+	"podfish/api/database"
 )
 
 func Open(t *testing.T) *gorm.DB {

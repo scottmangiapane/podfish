@@ -9,8 +9,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"podcastapp/api/database"
-	"podcastapp/api/models"
+	"podfish/api/database"
+	"podfish/api/models"
 )
 
 func (a *app) syncQueue(token string, version int64, changes ...gin.H) (int64, []string) {

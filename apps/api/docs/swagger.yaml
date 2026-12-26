@@ -296,7 +296,7 @@ info:
   contact: {}
   description: Sign in to the web app first, and requests from this page will use
     your account. They change your real data.
-  title: Podcast API
+  title: Podfish API
   version: "1"
 paths:
   /auth/reset-password:

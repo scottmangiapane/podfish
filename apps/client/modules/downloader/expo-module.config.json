@@ -1,6 +1,6 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["com.podcastapp.downloader.DownloaderModule"]
+    "modules": ["io.github.scottmangiapane.podfish.downloader.DownloaderModule"]
   }
 }

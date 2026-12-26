@@ -9,14 +9,14 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"podcastapp/api/database"
-	"podcastapp/api/models"
-	"podcastapp/api/security"
+	"podfish/api/database"
+	"podfish/api/models"
+	"podfish/api/security"
 )
 
 const (
 	// Browsers share cookies between ports, so a plain name could clash with other apps on the same server.
-	SessionCookie = "podcastapp_session"
+	SessionCookie = "podfish_session"
 
 	renewInterval = time.Hour
 	sessionKey    = "session"

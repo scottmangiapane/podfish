@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"podcastapp/api/middleware"
+	"podfish/api/middleware"
 )
 
 func bind(c *gin.Context, req any) bool {

@@ -17,14 +17,14 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"podcastapp/api/config"
-	"podcastapp/api/controllers"
-	"podcastapp/api/covers"
-	"podcastapp/api/database"
-	"podcastapp/api/feeds"
-	"podcastapp/api/models"
-	"podcastapp/api/security"
-	"podcastapp/api/worker"
+	"podfish/api/config"
+	"podfish/api/controllers"
+	"podfish/api/covers"
+	"podfish/api/database"
+	"podfish/api/feeds"
+	"podfish/api/models"
+	"podfish/api/security"
+	"podfish/api/worker"
 )
 
 func main() {

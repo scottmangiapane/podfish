@@ -10,7 +10,7 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/mmcdole/gofeed"
 
-	"podcastapp/api/models"
+	"podfish/api/models"
 )
 
 var (

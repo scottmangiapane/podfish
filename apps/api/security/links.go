@@ -7,8 +7,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"podcastapp/api/database"
-	"podcastapp/api/models"
+	"podfish/api/database"
+	"podfish/api/models"
 )
 
 var ErrInvalidLink = errors.New("link is invalid or has expired")

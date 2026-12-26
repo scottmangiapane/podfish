@@ -9,7 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"podcastapp/api/middleware"
+	"podfish/api/middleware"
 )
 
 // Audio comes from anywhere, but everything else only from here.

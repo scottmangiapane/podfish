@@ -7,11 +7,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"podcastapp/api/config"
-	"podcastapp/api/covers"
-	"podcastapp/api/docs"
-	"podcastapp/api/feeds"
-	"podcastapp/api/middleware"
+	"podfish/api/config"
+	"podfish/api/covers"
+	"podfish/api/docs"
+	"podfish/api/feeds"
+	"podfish/api/middleware"
 )
 
 const (
@@ -26,7 +26,7 @@ type Controller struct {
 	feeds  *feeds.Service
 }
 
-// @title       Podcast API
+// @title       Podfish API
 // @version     1
 // @description Sign in to the web app first, and requests from this page will use your account. They change your real data.
 // @BasePath    /api/v1

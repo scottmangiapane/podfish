@@ -10,8 +10,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"podcastapp/api/covers"
-	"podcastapp/api/middleware"
+	"podfish/api/covers"
+	"podfish/api/middleware"
 )
 
 // @Tags subscriptions
