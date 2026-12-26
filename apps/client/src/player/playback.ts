@@ -100,13 +100,12 @@ export const playback = {
     if (loaded && !failed && current.track?.id === track.id) return player.play();
     if (loaded) savePosition(current.position);
     queue.remove(track.id);
-    const { position } = progress.get(track.id);
-    write("playback.track", track);
-    store.set({ track, position, duration: track.duration, loading: true });
+    setTrack(track);
+    store.set({ loading: true });
     loaded = true;
     failed = false;
     markStarted();
-    player.load(track, position, current.rate);
+    player.load(track, store.get().position, current.rate);
     player.play();
     sync();
   },
@@ -154,37 +153,46 @@ export const playback = {
   },
 
   setPlayed(episodeId: string, played: boolean) {
+    const { playing, track } = store.get();
+    const isCurrent = track?.id === episodeId;
     if (played) queue.remove(episodeId);
-    if (loaded && store.get().track?.id === episodeId) {
-      if (played && store.get().playing) return finish();
-      stop();
-    }
+    if (played && isCurrent) return finish(playing);
+    if (loaded && isCurrent) stop();
     progress.save(episodeId, 0, played);
-    if (store.get().track?.id === episodeId) store.set({ position: 0 });
+    if (isCurrent) store.set({ position: 0 });
     sync();
   },
 
   unload() {
     if (loaded) savePosition(store.get().position);
     stop();
-    remove("playback.track");
-    store.set({ track: null, position: 0, duration: 0, sleepAt: null });
+    setTrack(null);
+    store.set({ sleepAt: null });
   },
 };
 
-function finish() {
+/** Moves on to the next episode in the queue. If it shouldn't start playing, it's ready for later. */
+function finish(keepPlaying = true) {
   const { sleepAt, track } = store.get();
   if (track) progress.save(track.id, 0, true);
   const next = queue.next();
   const isBedtime = sleepAt === "end-of-episode" || (sleepAt !== null && Date.now() >= sleepAt);
-  if (next && !isBedtime) {
+  if (next && keepPlaying && !isBedtime) {
     // Not stopped first, because Android won't let a stopped app start again in the background.
     loaded = false;
     return playback.playTrack(next);
   }
   stop();
-  store.set({ position: 0, sleepAt: null });
+  if (next) queue.remove(next.id);
+  setTrack(next ?? null);
+  store.set({ sleepAt: null });
   sync();
+}
+
+function setTrack(track: TTrack | null) {
+  if (track) write("playback.track", track);
+  else remove("playback.track");
+  store.set({ track, position: track ? progress.get(track.id).position : 0, duration: track?.duration ?? 0 });
 }
 
 function stop() {

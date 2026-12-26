@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -33,16 +33,16 @@ export default function Player() {
   const freeHeight = height - insets.top - insets.bottom - (isSideways ? HEADER_HEIGHT : CONTROLS_HEIGHT);
   const coverSize = Math.min(MAX_COVER, freeHeight, isSideways ? width * 0.4 : width - 48);
 
-  useEffect(() => {
-    if (!track) router.replace("/");
-    // Unlike replace, this reuses the page that the player was opened from.
-    else if (isHidden) router.dismissTo({ pathname: "/episodes/[id]", params: { id: track.id } });
-  }, [isHidden, router, track]);
-
-  function close() {
+  const close = useCallback(() => {
     if (router.canGoBack()) router.back();
     else router.replace("/");
-  }
+  }, [router]);
+
+  useEffect(() => {
+    if (!track) close(); // Such as when the last episode finishes.
+    // Unlike replace, this reuses the page that the player was opened from.
+    else if (isHidden) router.dismissTo({ pathname: "/episodes/[id]", params: { id: track.id } });
+  }, [close, isHidden, router, track]);
 
   if (!track || isHidden) return null;
 

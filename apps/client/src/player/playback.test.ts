@@ -128,11 +128,13 @@ describe("finishing an episode", () => {
     expect(app.queue.next()).toBeUndefined();
   });
 
-  test("stops when the queue is empty", () => {
+  test("closes the player when the queue is empty", () => {
     app.play(a);
     app.report({ currentTime: 600, didJustFinish: true });
-    expect(app.playback.get()).toMatchObject({ playing: false, position: 0, track: a });
+    expect(app.playback.get()).toMatchObject({ playing: false, position: 0, track: null });
     expect(app.audio.clearLockScreenControls).toHaveBeenCalled();
+    app = openApp();
+    expect(app.playback.get().track).toBeNull();
   });
 });
 
@@ -154,11 +156,18 @@ describe("the sleep timer", () => {
     expect(app.playback.get().sleepAt).toBeNull();
   });
 
-  test("doesn't start another episode once it has run out", () => {
+  test("gets the next episode ready without starting it", () => {
+    app.progress.save("b", 90);
+    app.audio.play.mockClear();
     jest.advanceTimersByTime(15 * 60_000);
     app.report({ currentTime: 600, didJustFinish: true });
-    expect(app.playback.get().track).toEqual(a);
-    expect(app.queue.next()).toEqual(b);
+    expect(app.playback.get()).toMatchObject({ playing: false, position: 90, sleepAt: null, track: b });
+    expect(app.queue.next()).toBeUndefined();
+    expect(app.audio.play).not.toHaveBeenCalled();
+    app.playback.toggle();
+    app.report({});
+    expect(app.lastSource()).toEqual({ uri: b.audioUrl });
+    expect(app.audio.seekTo).toHaveBeenLastCalledWith(90);
   });
 
   test("can stop at the end of the episode, however long that takes", () => {
@@ -167,8 +176,8 @@ describe("the sleep timer", () => {
     app.report({ currentTime: 599, playing: true });
     expect(app.audio.pause).not.toHaveBeenCalled();
     app.report({ currentTime: 600, didJustFinish: true });
-    expect(app.playback.get()).toMatchObject({ playing: false, sleepAt: null, track: a });
-    expect(app.queue.next()).toEqual(b);
+    expect(app.progress.get("a").played).toBe(true);
+    expect(app.playback.get()).toMatchObject({ playing: false, sleepAt: null, track: b });
   });
 });
 
@@ -178,4 +187,16 @@ test("marking the playing episode as played moves on", () => {
   app.playback.setPlayed("a", true);
   expect(app.progress.get("a").played).toBe(true);
   expect(app.playback.get().track).toEqual(b);
+});
+
+test("marking a paused episode as played moves on without playing", () => {
+  app.queue.playLast(b);
+  app.play(a);
+  app.report({ currentTime: 5, playing: true });
+  app.report({ currentTime: 5, playing: false });
+  app.audio.play.mockClear();
+  app.playback.setPlayed("a", true);
+  expect(app.progress.get("a").played).toBe(true);
+  expect(app.playback.get()).toMatchObject({ playing: false, track: b });
+  expect(app.audio.play).not.toHaveBeenCalled();
 });
