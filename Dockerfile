@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
 
+FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.10.0 AS xx
+
 FROM --platform=$BUILDPLATFORM node:24-alpine AS web
 WORKDIR /app
 # Installing dependencies early reduces future build times due to layer caching.
@@ -8,14 +10,18 @@ RUN npm ci
 COPY apps/client .
 RUN npx expo export --platform web
 
-FROM golang:1.27-alpine AS api
-# SQLite is written in C.
-RUN apk add --no-cache gcc musl-dev
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS api
+# Builds for other types of processors without emulating them, which is slow.
+COPY --from=xx / /
+RUN apk add --no-cache clang lld
 WORKDIR /app
 COPY apps/api/go.mod apps/api/go.sum ./
 RUN go mod download
 COPY apps/api .
-RUN go build -trimpath -ldflags="-s -w" -o /api .
+ARG TARGETPLATFORM
+# SQLite is written in C.
+RUN xx-apk add --no-cache gcc musl-dev
+RUN CGO_ENABLED=1 xx-go build -trimpath -ldflags="-s -w" -o /api . && xx-verify /api
 
 FROM alpine:3
 RUN adduser -D -u 1000 app && mkdir /data && chown app /data

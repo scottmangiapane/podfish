@@ -2,9 +2,10 @@ name: podfish
 
 services:
   api:
+    image: ghcr.io/scottmangiapane/podfish:latest
     build: .
     env_file:
-      - path: apps/api/.env
+      - path: .env
         required: false
     environment:
       DATABASE_PATH: /data/app.db

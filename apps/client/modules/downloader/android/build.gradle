@@ -4,13 +4,12 @@ plugins {
 }
 
 group = 'io.github.scottmangiapane.podfish'
-version = '1.0.0'
+version = '0' // Expo needs one, but it isn't used.
 
 android {
   namespace "io.github.scottmangiapane.podfish.downloader"
   defaultConfig {
     versionCode 1
-    versionName '1.0.0'
   }
 }
 

@@ -123,7 +123,7 @@ func fetch(ctx context.Context, client *http.Client, rss, etag, lastModified str
 	if err != nil {
 		return nil, errInvalidURL
 	}
-	req.Header.Set("User-Agent", "Podfish/0.1")
+	req.Header.Set("User-Agent", "Podfish")
 	if etag != "" {
 		req.Header.Set("If-None-Match", etag)
 	}

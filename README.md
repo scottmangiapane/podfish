@@ -9,11 +9,19 @@ A free, self-hostable podcast app for Android and web.
 
 ## Run it
 
-    docker compose up --build
+You need [Docker](https://docs.docker.com/get-started/get-docker/) and Git. There's no ready-made version to download yet, so this builds the app, which takes a few minutes:
 
-The first start prints a link in the logs for creating the admin account. After that, the app is at http://localhost:8080. To add more people, go to your account page and choose "People and invites".
+    git clone https://github.com/scottmangiapane/podfish.git
+    cd podfish
+    docker compose up --build -d
 
-Settings are optional. To change them, copy `apps/api/.env.example` to `apps/api/.env` and run the command again.
+Then find the link for creating the admin account:
+
+    docker compose logs api
+
+After that, the app is at http://localhost:8080. To add more people, go to your account page and choose "People and invites".
+
+Settings are optional. To change them, copy `.env.example` to `.env`, then run `docker compose up -d`.
 
 If the admin gets locked out:
 
@@ -27,7 +35,7 @@ The server doesn't handle encryption itself, so put a reverse proxy with HTTPS i
         reverse_proxy localhost:8080
     }
 
-Other proxies work too, as long as they send the `X-Forwarded-For` header. Then change these in `apps/api/.env`:
+Other proxies work too, as long as they send the `X-Forwarded-For` header. Then add these to `.env`:
 
     PUBLIC_URL=https://podcasts.example.com
     TRUSTED_PROXIES=172.16.0.0/12
@@ -35,9 +43,9 @@ Other proxies work too, as long as they send the `X-Forwarded-For` header. Then 
 - `PUBLIC_URL` is the address people use. Invite links and secure sign-in depend on it.
 - `TRUSTED_PROXIES` is where the proxy's requests come from, so that the limit on sign-in attempts applies to each visitor instead of everyone at once. The range above covers most Docker setups. To check it, open the app from another device and look for that device's address in `docker compose logs api`.
 
-Apply the changes and leave it running in the background:
+Apply the changes:
 
-    docker compose up --build -d
+    docker compose up -d
 
 If your proxy is on another computer, also change the port in `compose.yaml` to `8080:8080`. Without a proxy, that lets you use the app on your home network at `http://<address>:8080`, but passwords are sent unencrypted, so don't open it to the internet that way.
 
@@ -56,7 +64,7 @@ Accounts, subscriptions, queues, and listening history only exist on your server
     docker compose run --rm -T api tar -cz -C /data . > backup.tar.gz
     docker compose up -d
 
-Keep the file somewhere private, on another computer, along with your settings in `apps/api/.env`. To restore it, here or on a new server, run this. It replaces everything that's there now:
+Keep the file somewhere private, on another computer, along with your settings in `.env`. To restore it, here or on a new server, run this. It replaces everything that's there now:
 
     docker compose down
     docker compose run --rm -T api sh -c 'rm -rf /data/* && tar -xz -C /data' < backup.tar.gz
@@ -89,6 +97,8 @@ Before committing:
 GitHub runs the same checks on every pull request and every push to `main`.
 
 To browse the API, set `API_DOCS=true` and open http://localhost:8080/api/docs/.
+
+To release a version, change `version` in [app.json](apps/client/app.json), commit it, and push a tag with the same number, such as `v0.1.0`. GitHub then builds the Docker image and publishes it. That's the only place the version is set.
 
 After changing an endpoint, update [swagger.yaml](apps/api/docs/swagger.yaml):
 
