@@ -8,6 +8,8 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect, useRef } from "react";
+import { Platform } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { reset } from "@/api/auth";
 import { queryClient } from "@/api/queries";
@@ -37,19 +39,28 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) return null;
   return (
-    <QueryClientProvider client={queryClient}>
-      <StatusBar style={isDark ? "light" : "dark"} />
-      <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background }, headerShown: false }}>
-        <Stack.Protected guard={userId !== undefined}>
-          <Stack.Screen name="(app)" />
-          <Stack.Screen name="player" options={{ animation: "slide_from_bottom" }} />
-        </Stack.Protected>
-        <Stack.Protected guard={userId === undefined}>
-          <Stack.Screen name="sign-in" />
-        </Stack.Protected>
-        <Stack.Screen name="sign-up" />
-        <Stack.Screen name="reset-password" />
-      </Stack>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <StatusBar style={isDark ? "light" : "dark"} />
+        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background }, headerShown: false }}>
+          <Stack.Protected guard={userId !== undefined}>
+            <Stack.Screen name="(app)" />
+            <Stack.Screen
+              name="player"
+              options={{
+                animation: "slide_from_bottom",
+                contentStyle: { backgroundColor: "transparent" }, // Shows the page behind it while it's swiped away.
+                presentation: Platform.OS === "web" ? "card" : "transparentModal",
+              }}
+            />
+          </Stack.Protected>
+          <Stack.Protected guard={userId === undefined}>
+            <Stack.Screen name="sign-in" />
+          </Stack.Protected>
+          <Stack.Screen name="sign-up" />
+          <Stack.Screen name="reset-password" />
+        </Stack>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
