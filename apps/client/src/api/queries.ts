@@ -37,6 +37,16 @@ function isUnanswered({ state: { error } }: Query) {
   return error instanceof ApiError && error.status === 0;
 }
 
+/** Whether the server is new and has no accounts yet. */
+export function useNeedsSetup(enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: ["setup"],
+    queryFn: () => request<{ needs_setup: boolean }>("/auth/setup"),
+    staleTime: 0,
+  }).data?.needs_setup ?? false;
+}
+
 export function useSubscriptions() {
   return useQuery({
     queryKey: ["subscriptions"],

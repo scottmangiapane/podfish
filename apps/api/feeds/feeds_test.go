@@ -62,6 +62,30 @@ func TestFetchBlocksPrivateAddresses(t *testing.T) {
 	}
 }
 
+type roundTripper func(*http.Request) (*http.Response, error)
+
+func (f roundTripper) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+func TestFetchBlocksRedirectsToPrivateAddresses(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Error("request reached a private server")
+	}))
+	defer server.Close()
+
+	client := NewClient(false)
+	transport := client.Transport
+	client.Transport = roundTripper(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Host != "public.example.com" {
+			return transport.RoundTrip(req)
+		}
+		header := http.Header{"Location": {server.URL}}
+		return &http.Response{StatusCode: http.StatusFound, Header: header, Body: http.NoBody, Request: req}, nil
+	})
+	if _, err := fetch(context.Background(), client, "https://public.example.com/feed", "", ""); !errors.Is(err, errBlocked) {
+		t.Errorf("got %v, want blocked", err)
+	}
+}
+
 func TestParse(t *testing.T) {
 	feed, err := parse([]byte(sampleFeed))
 	if err != nil {

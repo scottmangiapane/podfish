@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Platform, Switch, View } from "react-native";
 
 import { parseServerURL, signIn } from "@/api/auth";
+import { useNeedsSetup } from "@/api/queries";
 import AuthPage from "@/components/AuthPage";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
@@ -20,6 +21,7 @@ export default function SignIn() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const mutation = useMutation({ mutationFn: submit });
+  const needsSetup = useNeedsSetup(isWeb); // The apps don't know which server to ask yet.
 
   async function submit() {
     if (!isWeb && !server.trim()) throw new Error("Enter your server's address");
@@ -28,7 +30,10 @@ export default function SignIn() {
   }
 
   return (
-    <AuthPage title="Sign in">
+    <AuthPage
+      subtitle={needsSetup ? "No accounts yet. To create the first one, open the setup link in the server's logs." : undefined}
+      title="Sign in"
+    >
       {!isWeb && (
         <Field
           hint="If it doesn't use HTTPS, start with http://"

@@ -58,6 +58,8 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *co
 	limited.POST("/sign-in", ctl.PostSignIn)
 	limited.POST("/sign-up", ctl.PostSignUp)
 
+	v1.GET("/auth/setup", ctl.GetSetup)
+
 	authorized := v1.Group("/", requireAuth)
 	authorized.POST("/auth/sign-out", ctl.PostSignOut)
 

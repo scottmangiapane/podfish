@@ -69,6 +69,23 @@ func (ctl *Controller) PostSignIn(c *gin.Context) {
 	ctl.startSession(c, http.StatusOK, user, req.sessionRequest)
 }
 
+type setupResponse struct {
+	NeedsSetup bool `json:"needs_setup"`
+}
+
+// @Tags auth
+// @Summary Check whether the server is new and has no accounts yet
+// @Router /auth/setup [get]
+// @Success 200 {object} controllers.setupResponse
+func (ctl *Controller) GetSetup(c *gin.Context) {
+	var count int64
+	if err := ctl.db.Model(&models.User{}).Count(&count).Error; err != nil {
+		middleware.AbortInternal(c, "check for accounts", err)
+		return
+	}
+	c.JSON(http.StatusOK, setupResponse{NeedsSetup: count == 0})
+}
+
 type signUpRequest struct {
 	Token    string `json:"token" binding:"required"`
 	Username string `json:"username" binding:"required"`

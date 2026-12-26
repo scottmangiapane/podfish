@@ -179,6 +179,11 @@ definitions:
       user:
         $ref: '#/definitions/models.User'
     type: object
+  controllers.setupResponse:
+    properties:
+      needs_setup:
+        type: boolean
+    type: object
   controllers.signInRequest:
     properties:
       device_name:
@@ -312,6 +317,16 @@ paths:
         "204":
           description: No Content
       summary: Choose a new password from a reset link
+      tags:
+      - auth
+  /auth/setup:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.setupResponse'
+      summary: Check whether the server is new and has no accounts yet
       tags:
       - auth
   /auth/sign-in:

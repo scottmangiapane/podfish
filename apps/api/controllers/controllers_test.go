@@ -120,7 +120,13 @@ func feedServer(t *testing.T, episodes int) *httptest.Server {
 func TestSignUpNeedsAnUnusedLink(t *testing.T) {
 	a := newApp(t, nil)
 	spareSetup := a.link(models.LinkSetup)
+	if _, setup := a.request("GET", "/auth/setup", "", nil, 200); setup["needs_setup"] != true {
+		t.Errorf("got %v before the first account", setup)
+	}
 	admin := a.signUp(models.LinkSetup, "Scott")
+	if _, setup := a.request("GET", "/auth/setup", "", nil, 200); setup["needs_setup"] != false {
+		t.Errorf("got %v after the first account", setup)
+	}
 	_, me := a.request("GET", "/users/me", admin, nil, 200)
 	if me["username"] != "scott" || me["is_admin"] != true {
 		t.Errorf("unexpected user: %v", me)
