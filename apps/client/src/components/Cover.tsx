@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useState } from "react";
-import { View, type DimensionValue } from "react-native";
+import { View } from "react-native";
 
 import Text from "@/components/Text";
 import { coverSource } from "@/coverSource";
@@ -11,12 +11,12 @@ interface TProps {
   large?: boolean;
   path: string;
   radius?: number;
-  size?: DimensionValue;
+  size: number;
   title: string;
   url: string;
 }
 
-export default function Cover({ large = false, path, radius = 10, size = "100%", title, url }: TProps) {
+export default function Cover({ large = false, path, radius = 10, size, title, url }: TProps) {
   const colors = useColors();
   session.use((state) => state); // The sources below depend on it.
   const [failed, setFailed] = useState<{ large: boolean; url: string } | null>(null);
@@ -40,6 +40,7 @@ export default function Cover({ large = false, path, radius = 10, size = "100%",
       {showImage ? (
         <Image
           accessibilityLabel={`${title} cover`}
+          key={size} // Otherwise, a blurry copy for the old size can replace the new one, such as when a phone is turned.
           onError={() => setFailed({ large: showLarge, url })}
           placeholder={showLarge ? small : undefined}
           placeholderContentFit="cover"
