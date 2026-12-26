@@ -9,11 +9,13 @@ COPY apps/client .
 RUN npx expo export --platform web
 
 FROM golang:1.27-alpine AS api
+# SQLite is written in C.
+RUN apk add --no-cache gcc musl-dev
 WORKDIR /app
 COPY apps/api/go.mod apps/api/go.sum ./
 RUN go mod download
 COPY apps/api .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /api .
+RUN go build -trimpath -ldflags="-s -w" -o /api .
 
 FROM alpine:3
 RUN adduser -D -u 1000 app && mkdir /data && chown app /data

@@ -72,6 +72,8 @@ Sign in with your server's address. If it doesn't use HTTPS, start with `http://
 
 ## Develop
 
+You need Go, Node.js, and a C compiler (on a Mac, run `xcode-select --install`).
+
 Run the API with `WEB_ORIGIN=http://localhost:8081`, so that it accepts requests from the development web app:
 
     cd apps/api && WEB_ORIGIN=http://localhost:8081 go run .
