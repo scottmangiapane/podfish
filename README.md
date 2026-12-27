@@ -130,7 +130,9 @@ GitHub runs the same checks on every pull request and every push to `main`.
 
 To browse the API, set `API_DOCS=true` and open http://localhost:8080/api/docs/.
 
-To release a version, change `version` in [app.json](apps/client/app.json), commit it, and push a tag with the same number, such as `v0.1.0`. GitHub then builds the Docker image and publishes it. That's the only place the version is set.
+To release a version, change `version` in [app.json](apps/client/app.json), commit it, and push a tag with the same number, such as `v0.1.0`. GitHub then publishes the Docker image and a release with the Android app attached. That's the only place the version is set. To try the Android part without publishing anything, run the "Release" workflow by hand from GitHub's Actions tab.
+
+The Android app is signed with two repository secrets: `ANDROID_KEYSTORE`, which is the keystore in Base64, and `ANDROID_KEYSTORE_PASSWORD`.
 
 After changing an endpoint, update [swagger.yaml](apps/api/docs/swagger.yaml):
 
