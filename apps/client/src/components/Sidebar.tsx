@@ -1,4 +1,4 @@
-import { Link, usePathname, type Href } from "expo-router";
+import { Link, usePathname, useRouter, type Href } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { FlatList, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,10 +6,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSubscriptions } from "@/api/queries";
 import Cover from "@/components/Cover";
 import Icon from "@/components/Icon";
+import IconButton from "@/components/IconButton";
 import Text, { FONTS } from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { SECTIONS } from "@/navigation";
-import { filterPodcasts } from "@/podcasts";
+import { search } from "@/search";
 import { session } from "@/session";
 import { RADIUS, useColors } from "@/theme";
 
@@ -19,8 +20,20 @@ export default function Sidebar() {
   const path = usePathname();
   const username = session.use((state) => state.user?.username);
   const { data: podcasts = [] } = useSubscriptions();
-  const [search, setSearch] = useState("");
+  const router = useRouter();
+  const text = search.use((state) => state.text);
   const [searchFocused, setSearchFocused] = useState(false);
+
+  function openSearch() {
+    if (path !== "/search") router.navigate("/search");
+  }
+
+  function clearSearch() {
+    search.setText("");
+    if (path !== "/search") return;
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }
 
   return (
     <View
@@ -49,11 +62,15 @@ export default function Sidebar() {
       >
         <View style={{ alignItems: "center", width: 32 }}><Icon color="dim" name="search" /></View>
         <TextInput
-          accessibilityLabel="Search your podcasts"
+          accessibilityLabel="Search"
           onBlur={() => setSearchFocused(false)}
-          onChangeText={setSearch}
+          onChangeText={(newText) => {
+            search.setText(newText);
+            if (newText) openSearch();
+          }}
           onFocus={() => setSearchFocused(true)}
-          placeholder="Search your podcasts"
+          onSubmitEditing={openSearch}
+          placeholder="Search"
           placeholderTextColor={colors.dim}
           style={{
             color: colors.text,
@@ -65,8 +82,10 @@ export default function Sidebar() {
             outlineStyle: "solid", // Browsers ignore the width without this.
             outlineWidth: 0, // The whole box is highlighted instead.
           }}
-          value={search}
+          submitBehavior="submit"
+          value={text}
         />
+        {text !== "" && <IconButton color="dim" icon="close" iconSize={20} label="Clear search" onPress={clearSearch} />}
       </View>
       {SECTIONS.filter(({ href }) => href !== "/you").map(({ href, icon, label }) => (
         <SidebarLink href={href} key={href} label={label} selected={path === href}>
@@ -93,9 +112,8 @@ export default function Sidebar() {
         </Link>
       </View>
       <FlatList
-        data={filterPodcasts(podcasts, search)}
+        data={podcasts}
         keyExtractor={(podcast) => podcast.podcast_id}
-        ListEmptyComponent={search ? <Text color="dim" style={{ padding: 12 }}>No matches</Text> : undefined}
         renderItem={({ item }) => {
           const title = item.title || item.rss;
           return (

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -318,6 +319,57 @@ func TestEpisodePaging(t *testing.T) {
 		}
 	}
 	a.request("GET", "/episodes?limit=9999", token, nil, 422)
+}
+
+func TestSearch(t *testing.T) {
+	a := newApp(t, nil)
+	token := a.signUp(models.LinkInvite, "scott")
+	titles := []string{"Beyoncé, Part 1", "Beyoncé, Part 2", "ÉLAN: 100% true", "Something else"}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `<rss version="2.0"><channel><title>Show</title>`)
+		for i, title := range titles {
+			fmt.Fprintf(w, `<item><title>%s</title><guid>%d</guid><pubDate>Tue, %02d Dec 2026 10:00:00 GMT</pubDate>`+
+				`<enclosure url="https://example.com/%d.mp3"/></item>`, title, i, i+1, i)
+		}
+		fmt.Fprint(w, `</channel></rss>`)
+	}))
+	defer server.Close()
+	a.request("POST", "/subscriptions", token, gin.H{"rss": server.URL}, 201)
+	find := func(token, query string) (found []listedEpisode) {
+		t.Helper()
+		res, _ := a.request("GET", "/episodes?"+query, token, nil, 200)
+		json.Unmarshal(res.Body.Bytes(), &found)
+		return found
+	}
+	for search, want := range map[string][]string{
+		"beyonce":      {titles[1], titles[0]},
+		"2%20BEYONCE":  {titles[1]},
+		"beyonce%20x":  {},
+		"%C3%A9lan":    {titles[2]},
+		"100%25":       {titles[2]},
+		"_":            {}, // Isn't a wildcard.
+		"%20":          {titles[3], titles[2], titles[1], titles[0]},
+		"'%20OR%201=1": {},
+	} {
+		got := []string{}
+		for _, episode := range find(token, "search="+search) {
+			got = append(got, episode.Title)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: got %q, want %q", search, got, want)
+		}
+	}
+	first := find(token, "search=part&limit=1")
+	if len(first) != 1 || first[0].PodcastTitle != "Show" {
+		t.Fatalf("got %+v", first)
+	}
+	second := find(token, "search=part&limit=1&cursor="+first[0].EpisodeID)
+	if len(second) != 1 || second[0].Title != titles[0] {
+		t.Errorf("got %+v on the next page", second)
+	}
+	if found := find(a.signUp(models.LinkInvite, "stranger"), "search=beyonce"); len(found) != 0 {
+		t.Errorf("a stranger found %+v", found)
+	}
 }
 
 func TestInvalidFeedsAreRejected(t *testing.T) {

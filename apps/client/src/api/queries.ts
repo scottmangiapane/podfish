@@ -1,4 +1,4 @@
-import { focusManager, QueryClient, type Query, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { focusManager, keepPreviousData, QueryClient, type Query, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { AppState, Platform } from "react-native";
@@ -80,6 +80,22 @@ export function useEpisodes(podcast: TPodcast | undefined) {
     initialPageParam: "",
     getNextPageParam: (page) => page.length === PAGE_SIZE ? page[page.length - 1].episode_id : undefined,
     refetchInterval: (query) => query.state.data?.pages.some((page) => page.some(isWaiting)) ? SAVE_CHECK_MS : false,
+  });
+}
+
+/** Finds episodes by title. */
+export function useEpisodeSearch(search: string) {
+  return useInfiniteQuery({
+    enabled: search !== "",
+    queryKey: ["episodes", "search", search],
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(PAGE_SIZE), search });
+      if (pageParam) params.set("cursor", pageParam);
+      return request<TEpisode[]>(`/episodes?${params}`);
+    },
+    initialPageParam: "",
+    getNextPageParam: (page) => page.length === PAGE_SIZE ? page[page.length - 1].episode_id : undefined,
+    placeholderData: keepPreviousData, // Keeps the list from flashing while typing.
   });
 }
 

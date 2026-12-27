@@ -3,6 +3,7 @@ package controllers
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -54,6 +55,7 @@ type episodesQuery struct {
 	Cursor    string `form:"cursor"`
 	Limit     int    `form:"limit,default=50" binding:"min=1,max=200"`
 	PodcastID string `form:"podcast_id"`
+	Search    string `form:"search" binding:"max=200"`
 	Sort      string `form:"sort,default=desc" binding:"oneof=asc desc"`
 }
 
@@ -62,6 +64,7 @@ type episodesQuery struct {
 // @Param cursor query string false "ID of the last episode on the previous page"
 // @Param limit query int false "Limit" default(50)
 // @Param podcast_id query string false "Podcast ID"
+// @Param search query string false "Words in the title, in any order"
 // @Param sort query string false "Sort by date" Enums(asc, desc) default(desc)
 // @Success 200 {object} []controllers.listedEpisode
 func (ctl *Controller) GetEpisodes(c *gin.Context) {
@@ -88,8 +91,18 @@ func (ctl *Controller) GetEpisodes(c *gin.Context) {
 			last.PublishedAt, last.EpisodeID)
 	}
 
+	query = query.Order(order)
+	if words := strings.Fields(simplify(req.Search)); len(words) > 0 {
+		ids, err := findTitles(query, words, req.Limit)
+		if err != nil {
+			middleware.AbortInternal(c, "search episodes", err)
+			return
+		}
+		query = listEpisodes(ctl.db, middleware.GetUserID(c)).Where("episodes.episode_id IN ?", ids).Order(order)
+	}
+
 	episodes := []listedEpisode{}
-	if err := query.Order(order).Limit(req.Limit).Find(&episodes).Error; err != nil {
+	if err := query.Limit(req.Limit).Find(&episodes).Error; err != nil {
 		middleware.AbortInternal(c, "get episodes", err)
 		return
 	}

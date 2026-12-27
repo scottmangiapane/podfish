@@ -463,6 +463,10 @@ paths:
         in: query
         name: podcast_id
         type: string
+      - description: Words in the title, in any order
+        in: query
+        name: search
+        type: string
       - default: desc
         description: Sort by date
         enum:
