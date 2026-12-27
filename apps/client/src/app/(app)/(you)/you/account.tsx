@@ -25,7 +25,7 @@ export default function Account() {
     },
   });
   return (
-    <Page backTo="/you" title="Change password">
+    <Page hasBack title="Change password">
       <Text color="dim">This signs you out on your other devices.</Text>
       <Field autoComplete="current-password" label="Current password" onChangeText={setCurrent} secureTextEntry value={current} />
       <Field

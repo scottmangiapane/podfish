@@ -19,7 +19,7 @@ export default function ImportExport() {
     networkMode: "always",
   });
   return (
-    <Page backTo="/you" title="Import and export">
+    <Page hasBack title="Import and export">
       <View style={{ alignItems: "flex-start", gap: 12 }}>
         <Text role="heading" size={20} weight="bold">Import</Text>
         <ImportPodcasts />

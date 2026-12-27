@@ -35,7 +35,7 @@ export default function Podcast() {
   const list = useRef<FlatList>(null);
   usePageTitle(podcast?.title || "Podcast");
 
-  if (!podcast) return <Page backTo="/" title="Podcast"><LoadStatus query={query} /></Page>;
+  if (!podcast) return <Page hasBack title="Podcast"><LoadStatus query={query} /></Page>;
   return (
     <FlatList
       contentContainerStyle={{ paddingBottom: 24, paddingHorizontal: padding }}
@@ -84,14 +84,13 @@ function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeade
 
   function confirm() {
     setConfirming(false);
-    unsubscribe.mutate(podcast.podcast_id, { onSuccess: () => router.dismissTo("/") });
+    unsubscribe.mutate(podcast.podcast_id, { onSuccess: () => router.canGoBack() ? router.back() : router.replace("/") });
   }
 
   return (
     <View style={{ gap: 20, paddingBottom: 20, paddingTop: insets.top + (isWide ? 24 : 12) }}>
       <PodcastIntro
         author={podcast.author}
-        backTo="/"
         coverPath={`/subscriptions/${podcast.podcast_id}/cover`}
         description={podcast.description}
         imageUrl={podcast.image_url}

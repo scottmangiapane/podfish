@@ -1,11 +1,12 @@
-import { Link, usePathname } from "expo-router";
+import { Link, useNavigationContainerRef, useRouter, useSegments } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Icon from "@/components/Icon";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
-import { currentSection, SECTIONS } from "@/navigation";
+import { SECTIONS, type TSection } from "@/navigation";
 import { useColors } from "@/theme";
 
 interface TProps {
@@ -15,7 +16,19 @@ interface TProps {
 export default function TabBar({ vertical = false }: TProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const current = currentSection(usePathname());
+  const navigation = useNavigationContainerRef();
+  const router = useRouter();
+  const segments: string[] = useSegments();
+  const newest = SECTIONS.find(({ group }) => segments.includes(group));
+  const [current, setCurrent] = useState(newest ?? SECTIONS[0]);
+  if (newest && newest !== current) setCurrent(newest); // The full-screen player isn't in a section, so this stays.
+
+  /** The tab they're in goes to its main page. The others open where they left off. */
+  function open({ group, href }: TSection) {
+    if (group === current.group) router.dismissTo(href);
+    else navigation.dispatch({ type: "JUMP_TO", payload: { name: group } });
+  }
+
   return (
     <View
       role="navigation"
@@ -29,11 +42,20 @@ export default function TabBar({ vertical = false }: TProps) {
         width: insets.left + 80,
       } : { flexDirection: "row", paddingBottom: insets.bottom + 4, paddingTop: 4 }}
     >
-      {SECTIONS.map(({ href, icon, label }) => {
-        const selected = href === current;
+      {SECTIONS.map((section) => {
+        const { href, icon, label } = section;
+        const selected = section === current;
         const color = selected ? "accent" : "dim";
         return (
-          <Link asChild dismissTo href={href} key={label}>
+          <Link
+            asChild
+            href={href}
+            key={label}
+            onPress={(event) => {
+              event.preventDefault();
+              open(section);
+            }}
+          >
             <Touchable
               accessibilityLabel={label}
               accessibilityState={{ selected }}

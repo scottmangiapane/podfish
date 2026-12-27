@@ -36,7 +36,7 @@ export default function OfflineBar() {
         <Touchable
           accessibilityRole="button"
           hitSlop={8}
-          onPress={() => router.push("/you/downloads")}
+          onPress={() => router.push("/you/downloads", { withAnchor: true })}
           style={{ justifyContent: "center", minHeight: 48 }}
         >
           <Text color="accent" weight="semibold">Downloads</Text>

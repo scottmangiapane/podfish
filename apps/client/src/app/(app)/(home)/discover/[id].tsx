@@ -28,7 +28,7 @@ export default function PodcastPreview() {
   const scroll = useRef<ScrollViewInstance>(null);
   usePageTitle(podcast?.title || "Podcast");
 
-  if (!podcast) return <Page backTo="/discover" title="Podcast"><LoadStatus query={query} /></Page>;
+  if (!podcast) return <Page hasBack title="Podcast"><LoadStatus query={query} /></Page>;
   return (
     <ScrollView
       contentContainerStyle={{ gap: 20, paddingBottom: 24, paddingHorizontal: padding, paddingTop: insets.top + (isWide ? 24 : 12) }}
@@ -37,7 +37,6 @@ export default function PodcastPreview() {
     >
       <PodcastIntro
         author={podcast.author}
-        backTo="/discover"
         coverPath={`/discover/covers/${podcast.cover_token}`}
         description={data?.description ?? ""}
         imageUrl={podcast.image_url}

@@ -2,20 +2,17 @@ import type { Href } from "expo-router";
 
 import type { TIconName } from "@/components/Icon";
 
-interface TSection {
+export interface TSection {
+  group: string;
   href: Href & string;
   icon: TIconName;
   label: string;
 }
 
+/** Links to pages that every tab has open in the first group by alphabetical order, so that should stay "(home)". */
 export const SECTIONS: TSection[] = [
-  { href: "/", icon: "grid-view", label: "Podcasts" },
-  { href: "/new", icon: "star-outline", label: "New" },
-  { href: "/up-next", icon: "queue-music", label: "Up next" },
-  { href: "/you", icon: "person-outline", label: "You" },
+  { group: "(home)", href: "/", icon: "grid-view", label: "Podcasts" },
+  { group: "(new)", href: "/new", icon: "star-outline", label: "New" },
+  { group: "(up-next)", href: "/up-next", icon: "queue-music", label: "Up next" },
+  { group: "(you)", href: "/you", icon: "person-outline", label: "You" },
 ];
-
-/** Podcast pages count as part of "/". */
-export function currentSection(path: string) {
-  return SECTIONS.find(({ href }) => href !== "/" && path.startsWith(href))?.href ?? "/";
-}

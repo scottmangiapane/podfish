@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { request } from "@/api/request";
@@ -12,14 +12,14 @@ import TabBar from "@/components/TabBar";
 import { startSyncing } from "@/player/sync";
 import { session } from "@/session";
 import { useColors, useHasPlayBar, useNavigation } from "@/theme";
-import { useBackGesture } from "@/useBackGesture";
+
+export const unstable_settings = { anchor: "(home)" };
 
 export default function AppLayout() {
   const colors = useColors();
   const hasPlayBar = useHasPlayBar();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  useBackGesture();
 
   useEffect(() => {
     // Opening without a connection is fine. Expired sessions are handled by request.
@@ -35,15 +35,14 @@ export default function AppLayout() {
         {navigation === "side-tabs" && <TabBar vertical />}
         <View style={{ flex: 1, ...(navigation !== "tabs" && { paddingBottom: insets.bottom, paddingRight: insets.right }) }}>
           <Tabs
-            backBehavior="history" // So that going back from an episode returns to wherever it was opened.
+            backBehavior={Platform.OS === "web" ? "history" : "firstRoute"} // Browsers go back through every page.
             screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
             tabBar={() => null}
           >
-            <Tabs.Screen name="(podcasts)" />
-            <Tabs.Screen name="new" />
-            <Tabs.Screen name="up-next" />
-            <Tabs.Screen name="you" />
-            <Tabs.Screen name="episodes/[id]" />
+            <Tabs.Screen name="(home)" />
+            <Tabs.Screen name="(new)" />
+            <Tabs.Screen name="(up-next)" />
+            <Tabs.Screen name="(you)" />
           </Tabs>
           {!hasPlayBar && <MiniPlayer />}
         </View>

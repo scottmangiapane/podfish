@@ -42,7 +42,7 @@ export default function Search() {
 
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader backTo={hasSidebarSearch ? undefined : "/"} title="Search" />
+      <PageHeader hasBack={!hasSidebarSearch} title="Search" />
       <OfflineBar />
       {!hasSidebarSearch && (
         <View style={{ paddingBottom: 16, paddingHorizontal: padding }}>

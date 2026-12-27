@@ -29,7 +29,7 @@ export default function AddPodcast() {
   }
 
   return (
-    <Page backTo={canDiscover ? "/discover" : "/"} title="Add a podcast">
+    <Page hasBack title="Add a podcast">
       <Field
         hint="Paste the podcast's RSS link. Private feeds work too."
         inputMode="url"

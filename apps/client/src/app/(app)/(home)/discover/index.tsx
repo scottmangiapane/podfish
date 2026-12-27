@@ -34,7 +34,7 @@ export default function Discover() {
   if (canDiscover === false) return <Redirect href="/add" />;
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader backTo="/" title="Discover" />
+      <PageHeader hasBack title="Discover" />
       <OfflineBar />
       <View style={{ paddingBottom: 16, paddingHorizontal: padding }}>
         <Field

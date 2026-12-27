@@ -32,7 +32,7 @@ export default function Storage() {
   }
 
   return (
-    <Page backTo="/you" title="Storage">
+    <Page hasBack title="Storage">
       {data ? (
         <Text color="dim">
           {"Episodes saved on the server stay available if a podcast removes them. "}

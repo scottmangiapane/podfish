@@ -1,24 +1,20 @@
-import { useRouter } from "expo-router";
+import type { Href } from "expo-router";
 import { useState } from "react";
 
 import IconButton from "@/components/IconButton";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import { playback, SLEEP_MINUTES } from "@/player/playback";
+import { useLeavePlayer } from "@/player/useLeavePlayer";
 
 export default function PlayerMenu() {
   const track = playback.use((state) => state.track);
   const sleepAt = playback.use((state) => state.sleepAt);
-  const router = useRouter();
+  const leavePlayer = useLeavePlayer();
   const [open, setOpen] = useState<"menu" | "sleep" | null>(null);
 
-  function openNotes() {
+  function leaveFor(href: Href) {
     setOpen(null);
-    if (track) router.dismissTo({ pathname: "/episodes/[id]", params: { id: track.id } });
-  }
-
-  function openPodcast() {
-    setOpen(null);
-    if (track) router.dismissTo({ pathname: "/podcasts/[id]", params: { id: track.podcastId } });
+    leavePlayer(href);
   }
 
   function setSleepTimer(timer: Parameters<typeof playback.setSleepTimer>[0]) {
@@ -31,15 +27,15 @@ export default function PlayerMenu() {
   return (
     <>
       <IconButton icon="more-horiz" label="More options" onPress={() => setOpen("menu")} />
-      {open === "menu" && (
+      {open === "menu" && track && (
         <Sheet onClose={() => setOpen(null)} title="Options">
           <SheetItem
             icon="bedtime"
             label={stopTime ? `Sleep timer, stops ${stopTime}` : "Sleep timer"}
             onPress={() => setOpen("sleep")}
           />
-          <SheetItem icon="notes" label="Show notes" onPress={openNotes} />
-          <SheetItem icon="podcasts" label="Go to podcast" onPress={openPodcast} />
+          <SheetItem icon="notes" label="Show notes" onPress={() => leaveFor({ pathname: "/episodes/[id]", params: { id: track.id } })} />
+          <SheetItem icon="podcasts" label="Go to podcast" onPress={() => leaveFor({ pathname: "/podcasts/[id]", params: { id: track.podcastId } })} />
         </Sheet>
       )}
       {open === "sleep" && (

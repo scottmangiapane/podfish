@@ -51,7 +51,7 @@ export default function People() {
   }
 
   return (
-    <Page backTo="/you" title="People and invites">
+    <Page hasBack title="People and invites">
       <View style={{ alignItems: "flex-start" }}>
         <Button icon="person-add" label="Create invite link" loading={createLink.isPending} onPress={() => createLink.mutate(null)} />
       </View>

@@ -23,7 +23,7 @@ export default function Devices() {
   }
 
   return (
-    <Page backTo="/you" title="Signed-in devices">
+    <Page hasBack title="Signed-in devices">
       <Message error={signOutDevice.error} />
       {!query.data && <LoadStatus query={query} />}
       {current.length > 0 && (

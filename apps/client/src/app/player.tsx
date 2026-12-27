@@ -1,5 +1,4 @@
-import { useRouter } from "expo-router";
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,6 +13,7 @@ import Text from "@/components/Text";
 import VolumeControl from "@/components/VolumeControl";
 import { usePageTitle } from "@/pageTitle";
 import { playback } from "@/player/playback";
+import { useLeavePlayer } from "@/player/useLeavePlayer";
 import { useColors, useHasPlayBar } from "@/theme";
 
 const MAX_COVER = 420;
@@ -26,23 +26,17 @@ export default function Player() {
   const insets = useSafeAreaInsets();
   const isHidden = useHasPlayBar(); // It has the same controls.
   const { height, width } = useWindowDimensions();
-  const router = useRouter();
+  const leavePlayer = useLeavePlayer();
   const track = playback.use((state) => state.track);
   usePageTitle(track?.title ?? "Now playing");
   const isSideways = width > height && width >= 560 && height < 600;
   const freeHeight = height - insets.top - insets.bottom - (isSideways ? HEADER_HEIGHT : CONTROLS_HEIGHT);
   const coverSize = Math.min(MAX_COVER, freeHeight, isSideways ? width * 0.4 : width - 48);
 
-  const close = useCallback(() => {
-    if (router.canGoBack()) router.back();
-    else router.replace("/");
-  }, [router]);
-
   useEffect(() => {
-    if (!track) close(); // Such as when the last episode finishes.
-    // Unlike replace, this reuses the page that the player was opened from.
-    else if (isHidden) router.dismissTo({ pathname: "/episodes/[id]", params: { id: track.id } });
-  }, [close, isHidden, router, track]);
+    if (!track) leavePlayer(); // Such as when the last episode finishes.
+    else if (isHidden) leavePlayer({ pathname: "/episodes/[id]", params: { id: track.id } });
+  }, [isHidden, leavePlayer, track]);
 
   if (!track || isHidden) return null;
 
@@ -60,7 +54,7 @@ export default function Player() {
     </>
   );
   return (
-    <SwipeDown onSwipe={close}>
+    <SwipeDown onSwipe={() => leavePlayer()}>
       <View style={{ backgroundColor: colors.background, flex: 1 }}>
         <View
           style={{
@@ -79,7 +73,7 @@ export default function Player() {
               icon="keyboard-arrow-down"
               iconSize={32}
               label="Close player"
-              onPress={close}
+              onPress={() => leavePlayer()}
             />
             {!isSideways && <Text color="dim" size={14} weight="semibold">Now playing</Text>}
             <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>

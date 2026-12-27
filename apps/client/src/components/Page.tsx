@@ -1,4 +1,3 @@
-import { useRouter, type Href } from "expo-router";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,15 +9,14 @@ import { useIsWide, usePagePadding } from "@/theme";
 
 interface THeaderProps {
   actions?: ReactNode;
-  backTo?: Href;
+  hasBack?: boolean;
   title: string;
 }
 
-export function PageHeader({ actions, backTo, title }: THeaderProps) {
+export function PageHeader({ actions, hasBack, title }: THeaderProps) {
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();
   const padding = usePagePadding();
-  const router = useRouter();
   const paddingTop = insets.top + (isWide ? 24 : 12);
   usePageTitle(title);
   return (
@@ -34,7 +32,7 @@ export function PageHeader({ actions, backTo, title }: THeaderProps) {
         paddingTop,
       }}
     >
-      {backTo && <BackButton onPress={() => router.dismissTo(backTo)} />}
+      {hasBack && <BackButton />}
       <Text numberOfLines={1} role="heading" size={isWide ? 32 : 28} style={{ flex: 1 }} weight="bold">{title}</Text>
       {actions}
     </View>

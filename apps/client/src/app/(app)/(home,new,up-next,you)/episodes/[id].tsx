@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -26,7 +26,6 @@ export default function Episode() {
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();
   const padding = usePagePadding();
-  const router = useRouter();
   const query = useEpisode(id);
   const episode = query.data;
   usePageTitle(episode?.title ?? "Episode");
@@ -41,7 +40,7 @@ export default function Episode() {
       }}
       key={id}
     >
-      <BackButton onPress={() => router.canGoBack() ? router.back() : router.replace("/")} />
+      <BackButton />
       {episode ? <Details episode={episode} /> : <LoadStatus query={query} />}
     </ScrollView>
   );

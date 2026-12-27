@@ -91,7 +91,7 @@ export default function Sidebar() {
         {text !== "" && <IconButton color="dim" icon="close" iconSize={20} label="Clear search" onPress={clearSearch} />}
       </View>
       {SECTIONS.filter(({ href }) => href !== "/you").map(({ href, icon, label }) => (
-        <SidebarLink href={href} key={href} label={label} selected={path === href}>
+        <SidebarLink dismissTo href={href} key={href} label={label} selected={path === href}>
           <Icon color={path === href ? "accent" : "text"} name={icon} />
         </SidebarLink>
       ))}
@@ -121,7 +121,7 @@ export default function Sidebar() {
           const title = podcastName(item);
           return (
             <SidebarLink
-              href={{ pathname: "/podcasts/[id]", params: { id: item.podcast_id } }}
+              href={{ pathname: "/(app)/(home)/podcasts/[id]", params: { id: item.podcast_id } }}
               label={title}
               selected={path === `/podcasts/${item.podcast_id}`}
             >
@@ -132,7 +132,7 @@ export default function Sidebar() {
         style={{ flex: 1 }}
       />
       <View style={{ borderColor: colors.line, borderTopWidth: 1, paddingTop: 8 }}>
-        <SidebarLink href="/you" label={username ?? "You"} selected={path.startsWith("/you")}>
+        <SidebarLink dismissTo href="/you" label={username ?? "You"} selected={path.startsWith("/you")}>
           <Icon color={path.startsWith("/you") ? "accent" : "text"} name="person-outline" />
         </SidebarLink>
       </View>
@@ -142,15 +142,16 @@ export default function Sidebar() {
 
 interface TLinkProps {
   children: ReactNode;
+  dismissTo?: boolean;
   href: Href;
   label: string;
   selected: boolean;
 }
 
-function SidebarLink({ children, href, label, selected }: TLinkProps) {
+function SidebarLink({ children, dismissTo, href, label, selected }: TLinkProps) {
   const colors = useColors();
   return (
-    <Link asChild dismissTo href={href}>
+    <Link asChild dismissTo={dismissTo} href={href}>
       <Touchable
         accessibilityLabel={label}
         accessibilityState={{ selected }}

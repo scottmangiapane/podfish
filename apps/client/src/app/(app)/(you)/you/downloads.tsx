@@ -21,7 +21,7 @@ export default function Downloads() {
   }
 
   return (
-    <Page backTo="/you" title="Downloads">
+    <Page hasBack title="Downloads">
       <Text color="dim">
         {items.length > 0
           ? `${count}, ${formatBytes(used)}. Episodes are removed once you finish them.`
