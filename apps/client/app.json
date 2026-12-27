@@ -53,6 +53,17 @@
             "usesCleartextTraffic": true
           }
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "backgroundColor": "#12141b"
+          },
+          "image": "./assets/android-icon-foreground.png",
+          "imageWidth": 288
+        }
       ]
     ],
     "scheme": "podfish",

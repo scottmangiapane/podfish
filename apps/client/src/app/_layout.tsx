@@ -33,7 +33,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background);
-  }, [colors]);
+    if (Platform.OS === "web") document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+  }, [colors, isDark]);
 
   useEffect(() => {
     if (previousUserId.current && previousUserId.current !== userId) reset();
