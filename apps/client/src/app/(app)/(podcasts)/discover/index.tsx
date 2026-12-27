@@ -134,6 +134,8 @@ function Trending() {
             </View>
           }
           numColumns={columns}
+          onRefresh={() => void query.refetch()}
+          refreshing={query.isRefetching}
           renderItem={({ item }) => (
             <PodcastTile
               coverPath={coverPath(item)}
