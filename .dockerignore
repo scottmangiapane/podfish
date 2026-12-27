@@ -4,6 +4,7 @@
 **/.expo
 **/data
 **/dist
+**/keystore.properties
 **/node_modules
 .git
 apps/client/android

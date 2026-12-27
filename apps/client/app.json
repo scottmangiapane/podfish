@@ -64,7 +64,8 @@
           "image": "./assets/android-icon-foreground.png",
           "imageWidth": 288
         }
-      ]
+      ],
+      "./plugins/withRelease"
     ],
     "scheme": "podfish",
     "experiments": {

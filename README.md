@@ -107,6 +107,11 @@ This needs JDK 17 or later (Android Studio includes one):
 
 Sign in with your server's address. If it doesn't use HTTPS, start with `http://`.
 
+It's signed with a debug key that anyone can use, which is fine for trying it out. To use your own, create a keystore that has a key named `podfish`, then add its location and password to `apps/client/keystore.properties`, which Git ignores. Android only installs updates that are signed with the same key, so keep a backup:
+
+    storeFile=/path/to/podfish-release-key.jks
+    storePassword=
+
 ## Develop
 
 You need Go, Node.js, and a C compiler (on a Mac, run `xcode-select --install`).
