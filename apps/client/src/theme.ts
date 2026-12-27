@@ -1,3 +1,4 @@
+import { requireOptionalNativeModule } from "expo";
 import { Platform, useColorScheme, useWindowDimensions } from "react-native";
 
 import { read, write } from "@/storage";
@@ -41,10 +42,19 @@ const dark: TColors = {
   text: "#f3f4f8",
 };
 
+interface TNativeAppearance {
+  setAppearance(appearance: TAppearance): void;
+}
+
+/** Our own Android module, in modules/appearance, for the screen it shows while loading. It's null on other platforms. */
+const nativeAppearance = requireOptionalNativeModule<TNativeAppearance>("PodfishAppearance");
+
 const store = createStore({ appearance: read<TAppearance>("appearance", "system") });
+nativeAppearance?.setAppearance(store.get().appearance);
 
 export function setAppearance(appearance: TAppearance) {
   write("appearance", appearance);
+  nativeAppearance?.setAppearance(appearance);
   store.set({ appearance });
 }
 

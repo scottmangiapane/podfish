@@ -1,0 +1,14 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.scottmangiapane.podfish'
+version = '0' // Expo needs one, but it isn't used.
+
+android {
+  namespace "io.github.scottmangiapane.podfish.appearance"
+  defaultConfig {
+    versionCode 1
+  }
+}
