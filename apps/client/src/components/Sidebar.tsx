@@ -1,28 +1,25 @@
-import { Link, usePathname, useRouter, type Href } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { FlatList, TextInput, View } from "react-native";
+import { Link, usePathname, useRouter } from "expo-router";
+import { useState } from "react";
+import { TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAddHref } from "@/api/discover";
-import { useSubscriptions } from "@/api/podcasts";
-import Cover from "@/components/Cover";
 import Icon from "@/components/Icon";
 import IconButton from "@/components/IconButton";
 import Text, { FONTS } from "@/components/Text";
 import Touchable from "@/components/Touchable";
-import { SECTIONS } from "@/navigation";
-import { podcastName } from "@/podcasts";
+import { SECTIONS, type TSection } from "@/navigation";
 import { search } from "@/search";
 import { session } from "@/session";
 import { RADIUS, useColors } from "@/theme";
+import { useSections } from "@/useSections";
+
+const ACCOUNT = SECTIONS[SECTIONS.length - 1];
 
 export default function Sidebar() {
-  const addHref = useAddHref();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const username = session.use((state) => state.user?.username);
-  const { data: podcasts = [] } = useSubscriptions();
   const router = useRouter();
   const text = search.use((state) => state.text);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -90,68 +87,26 @@ export default function Sidebar() {
         />
         {text !== "" && <IconButton color="dim" icon="close" iconSize={20} label="Clear search" onPress={clearSearch} />}
       </View>
-      {SECTIONS.filter(({ href }) => href !== "/you").map(({ href, icon, label }) => (
-        <SidebarLink dismissTo href={href} key={href} label={label} selected={path === href}>
-          <Icon color={path === href ? "accent" : "text"} name={icon} />
-        </SidebarLink>
-      ))}
-      <View
-        style={{
-          alignItems: "center",
-          borderColor: colors.line,
-          borderTopWidth: 1,
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 8,
-          paddingLeft: 8,
-          paddingTop: 4,
-        }}
-      >
-        <Text color="dim" role="heading" size={14} weight="semibold">Your podcasts</Text>
-        <Link asChild href={addHref}>
-          <Touchable accessibilityLabel="Add a podcast" style={{ alignItems: "center", height: 44, justifyContent: "center", width: 44 }}>
-            <Icon name="add" />
-          </Touchable>
-        </Link>
-      </View>
-      <FlatList
-        data={podcasts}
-        keyExtractor={(podcast) => podcast.podcast_id}
-        renderItem={({ item }) => {
-          const title = podcastName(item);
-          return (
-            <SidebarLink
-              href={{ pathname: "/(app)/(home)/podcasts/[id]", params: { id: item.podcast_id } }}
-              label={title}
-              selected={path === `/podcasts/${item.podcast_id}`}
-            >
-              <Cover path={`/subscriptions/${item.podcast_id}/cover`} radius="small" size={32} title={title} url={item.image_url} />
-            </SidebarLink>
-          );
-        }}
-        style={{ flex: 1 }}
-      />
+      {SECTIONS.filter((section) => section !== ACCOUNT).map((section) => <SidebarLink key={section.href} section={section} />)}
+      <View style={{ flex: 1 }} />
       <View style={{ borderColor: colors.line, borderTopWidth: 1, paddingTop: 8 }}>
-        <SidebarLink dismissTo href="/you" label={username ?? "You"} selected={path.startsWith("/you")}>
-          <Icon color={path.startsWith("/you") ? "accent" : "text"} name="person-outline" />
-        </SidebarLink>
+        <SidebarLink label={username} section={ACCOUNT} />
       </View>
     </View>
   );
 }
 
 interface TLinkProps {
-  children: ReactNode;
-  dismissTo?: boolean;
-  href: Href;
-  label: string;
-  selected: boolean;
+  label?: string;
+  section: TSection;
 }
 
-function SidebarLink({ children, dismissTo, href, label, selected }: TLinkProps) {
+function SidebarLink({ section, label = section.label }: TLinkProps) {
   const colors = useColors();
+  const { current, linkTo } = useSections();
+  const selected = section === current;
   return (
-    <Link asChild dismissTo={dismissTo} href={href}>
+    <Link asChild {...linkTo(section)}>
       <Touchable
         accessibilityLabel={label}
         accessibilityState={{ selected }}
@@ -165,7 +120,7 @@ function SidebarLink({ children, dismissTo, href, label, selected }: TLinkProps)
           paddingHorizontal: 8,
         }}
       >
-        <View style={{ alignItems: "center", width: 32 }}>{children}</View>
+        <View style={{ alignItems: "center", width: 32 }}><Icon color={selected ? "accent" : "text"} name={section.icon} /></View>
         <Text color={selected ? "accent" : "text"} numberOfLines={1} style={{ flex: 1 }} weight={selected ? "semibold" : "regular"}>
           {label}
         </Text>
