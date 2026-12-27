@@ -231,7 +231,7 @@ func (l *Library) Request(episodeID string) error {
 }
 
 // Remove deletes an episode's file or cancels its download. The row stays, so that
-// the podcast's setting doesn't bring it back.
+// the podcast's setting doesn't bring it back until someone chooses to save all again.
 func (l *Library) Remove(episodeID string) error {
 	var saved models.SavedEpisode
 	if err := l.db.Find(&saved, "episode_id = ?", episodeID).Error; err != nil || saved.EpisodeID == "" {
@@ -255,8 +255,12 @@ func (l *Library) SetMode(podcastID, mode string) error {
 			return err
 		}
 		err := tx.Model(&podcast).Updates(map[string]any{"save_mode": mode, "save_mode_since": database.Now()}).Error
-		if err != nil || mode == models.SaveAll {
+		if err != nil {
 			return err
+		}
+		if mode == models.SaveAll {
+			// Includes those that were deleted or given up on before.
+			return tx.Delete(&models.SavedEpisode{}, "path = '' AND next_attempt_at IS NULL AND "+ofPodcast, podcastID).Error
 		}
 		// Those that the old setting added, but haven't been saved yet.
 		return tx.Delete(&models.SavedEpisode{},

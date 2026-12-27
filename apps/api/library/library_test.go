@@ -140,6 +140,21 @@ func TestSaveModes(t *testing.T) {
 	if len(f.files()) != 2 {
 		t.Errorf("a deleted one came back: %q", f.files())
 	}
+	f.must(f.SetMode("show", models.SaveAll)) // Already chosen, so nothing changes.
+	f.work()
+	if len(f.files()) != 2 {
+		t.Errorf("a deleted one came back: %q", f.files())
+	}
+	f.must(f.SetMode("show", models.SaveNew))
+	f.work()
+	if len(f.files()) != 2 {
+		t.Errorf("saving new ones brought back a deleted one: %q", f.files())
+	}
+	f.must(f.SetMode("show", models.SaveAll))
+	f.work()
+	if len(f.files()) != 3 {
+		t.Errorf("choosing to save all again should include deleted ones: %q", f.files())
+	}
 	f.must(f.RemovePodcast("show"))
 	f.work()
 	f.wantFiles()
