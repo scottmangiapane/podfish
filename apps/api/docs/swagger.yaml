@@ -1,5 +1,25 @@
 basePath: /api/v1
 definitions:
+  controllers.discoverResponse:
+    properties:
+      is_enabled:
+        type: boolean
+    type: object
+  controllers.discoveredPodcast:
+    properties:
+      author:
+        type: string
+      cover_token:
+        type: string
+      id:
+        type: integer
+      image_url:
+        type: string
+      rss:
+        type: string
+      title:
+        type: string
+    type: object
   controllers.episodeDetails:
     properties:
       audio_url:
@@ -98,6 +118,38 @@ definitions:
     required:
     - current_password
     - new_password
+    type: object
+  controllers.previewEpisode:
+    properties:
+      duration:
+        type: integer
+      published_at:
+        type: string
+      title:
+        type: string
+    type: object
+  controllers.previewResponse:
+    properties:
+      author:
+        type: string
+      cover_token:
+        type: string
+      description:
+        type: string
+      episode_count:
+        type: integer
+      episodes:
+        items:
+          $ref: '#/definitions/controllers.previewEpisode'
+        type: array
+      id:
+        type: integer
+      image_url:
+        type: string
+      rss:
+        type: string
+      title:
+        type: string
     type: object
   controllers.progressChange:
     properties:
@@ -449,6 +501,93 @@ paths:
       summary: Create an account from an invite or setup link
       tags:
       - auth
+  /discover:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.discoverResponse'
+      summary: Check whether the server has a key for finding podcasts
+      tags:
+      - discover
+  /discover/covers/{token}:
+    get:
+      parameters:
+      - description: The podcast's cover_token
+        in: path
+        name: token
+        required: true
+        type: string
+      - description: Small by default
+        enum:
+        - large
+        in: query
+        name: size
+        type: string
+      produces:
+      - image/jpeg
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      summary: Get our copy of a cover from the results
+      tags:
+      - discover
+  /discover/podcasts/{id}:
+    get:
+      parameters:
+      - description: Podcast Index ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.previewResponse'
+      summary: Look at a podcast before subscribing, including its latest episodes
+      tags:
+      - discover
+  /discover/search:
+    get:
+      parameters:
+      - description: Words from the title or author
+        in: query
+        name: q
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.discoveredPodcast'
+            type: array
+      tags:
+      - discover
+  /discover/trending:
+    get:
+      parameters:
+      - description: Names of Podcast Index categories, separated by commas
+        in: query
+        name: categories
+        type: string
+      - description: Codes such as en-us, separated by commas
+        in: query
+        name: languages
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.discoveredPodcast'
+            type: array
+      tags:
+      - discover
   /episodes:
     get:
       parameters:

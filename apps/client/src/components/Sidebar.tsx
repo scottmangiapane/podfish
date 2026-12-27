@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { FlatList, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useAddHref } from "@/api/discover";
 import { useSubscriptions } from "@/api/podcasts";
 import Cover from "@/components/Cover";
 import Icon from "@/components/Icon";
@@ -16,6 +17,7 @@ import { session } from "@/session";
 import { RADIUS, useColors } from "@/theme";
 
 export default function Sidebar() {
+  const addHref = useAddHref();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const path = usePathname();
@@ -106,7 +108,7 @@ export default function Sidebar() {
         }}
       >
         <Text color="dim" role="heading" size={14} weight="semibold">Your podcasts</Text>
-        <Link asChild href="/add">
+        <Link asChild href={addHref}>
           <Touchable accessibilityLabel="Add a podcast" style={{ alignItems: "center", height: 44, justifyContent: "center", width: 44 }}>
             <Icon name="add" />
           </Touchable>

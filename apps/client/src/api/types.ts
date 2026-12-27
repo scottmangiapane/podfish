@@ -26,6 +26,22 @@ export interface TPodcast {
   save_mode: TSaveMode;
 }
 
+/** A podcast from the directory. */
+export interface TFoundPodcast {
+  id: number; // The directory's, not ours.
+  rss: string;
+  title: string;
+  author: string;
+  image_url: string;
+  cover_token: string;
+}
+
+export interface TPodcastPreview extends TFoundPodcast {
+  description: string; // HTML
+  episode_count: number;
+  episodes: { duration: number; published_at: string | null; title: string }[]; // Only the latest.
+}
+
 /** Which episodes are saved on the server by themselves. */
 export type TSaveMode = "all" | "new" | "off";
 /** Whether an episode is saved on the server. */

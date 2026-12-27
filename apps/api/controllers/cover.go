@@ -56,11 +56,15 @@ func (ctl *Controller) serveCover(c *gin.Context, query *gorm.DB) {
 		middleware.Abort(c, http.StatusNotFound, "Cover not found")
 		return
 	}
+	ctl.sendCover(c, urls[0])
+}
+
+func (ctl *Controller) sendCover(c *gin.Context, url string) {
 	size := covers.Small
 	if c.Query("size") == "large" {
 		size = covers.Large
 	}
-	path, err := ctl.covers.Get(c.Request.Context(), urls[0], size)
+	path, err := ctl.covers.Get(c.Request.Context(), url, size)
 	if errors.Is(err, covers.ErrUnavailable) {
 		middleware.Abort(c, http.StatusBadGateway, "Cover is unavailable")
 		return

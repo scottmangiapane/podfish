@@ -21,6 +21,7 @@ import (
 	"podfish/api/controllers"
 	"podfish/api/covers"
 	"podfish/api/database"
+	"podfish/api/directory"
 	"podfish/api/feeds"
 	"podfish/api/httpclient"
 	"podfish/api/library"
@@ -67,8 +68,9 @@ func serve(cfg config.Config, db *gorm.DB) error {
 		return err
 	}
 	lib := library.New(db, cfg.PodcastsDir, client)
+	dir := directory.New(client, cfg.PodcastIndexURL, cfg.PodcastIndexKey, cfg.PodcastIndexSecret)
 	gin.SetMode(gin.ReleaseMode)
-	router, err := controllers.NewRouter(cfg, db, service, store, lib)
+	router, err := controllers.NewRouter(cfg, db, dir, service, store, lib)
 	if err != nil {
 		return err
 	}

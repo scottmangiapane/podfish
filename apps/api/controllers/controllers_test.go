@@ -17,6 +17,7 @@ import (
 
 	"podfish/api/config"
 	"podfish/api/covers"
+	"podfish/api/directory"
 	"podfish/api/feeds"
 	"podfish/api/httpclient"
 	"podfish/api/internal/testdb"
@@ -48,7 +49,7 @@ func newApp(t *testing.T, change func(*config.Config)) *app {
 		t.Fatal(err)
 	}
 	lib := library.New(db, t.TempDir(), client)
-	router, err := NewRouter(cfg, db, feeds.NewService(db, time.Hour, client), store, lib)
+	router, err := NewRouter(cfg, db, directory.New(client, cfg.PodcastIndexURL, cfg.PodcastIndexKey, cfg.PodcastIndexSecret), feeds.NewService(db, time.Hour, client), store, lib)
 	if err != nil {
 		t.Fatal(err)
 	}

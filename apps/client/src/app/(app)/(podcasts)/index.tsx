@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { FlatList, View, type LayoutChangeEvent } from "react-native";
+import { FlatList, View } from "react-native";
 
+import { useAddHref } from "@/api/discover";
 import { useSubscriptions } from "@/api/podcasts";
 import Button from "@/components/Button";
 import IconButton from "@/components/IconButton";
@@ -10,25 +10,19 @@ import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/PodcastTile";
 import Text from "@/components/Text";
+import { podcastName } from "@/podcasts";
 import { search } from "@/search";
-import { useIsWide, useNavigation, usePagePadding } from "@/theme";
+import { useNavigation, usePagePadding } from "@/theme";
+import { useCoverGrid } from "@/useCoverGrid";
 
 export default function Podcasts() {
-  const isWide = useIsWide();
+  const addHref = useAddHref();
   const hasSidebarSearch = useNavigation() === "sidebar";
+  const padding = usePagePadding();
   const router = useRouter();
   const query = useSubscriptions();
   const podcasts = query.data;
-  const [width, setWidth] = useState(0);
-
-  const gap = isWide ? 20 : 12;
-  const padding = usePagePadding();
-  const columns = Math.max(3, Math.floor((width - 2 * padding + gap) / (130 + gap)));
-  const tileWidth = Math.floor((width - 2 * padding - gap * (columns - 1)) / columns);
-
-  function measure(event: LayoutChangeEvent) {
-    setWidth(event.nativeEvent.layout.width);
-  }
+  const { columns, gap, measure, tileWidth } = useCoverGrid();
 
   function openSearch() {
     search.setText("");
@@ -36,11 +30,11 @@ export default function Podcasts() {
   }
 
   const actions = hasSidebarSearch ? (
-    <Button icon="add" label="Add podcast" onPress={() => router.push("/add")} />
+    <Button icon="add" label="Add podcast" onPress={() => router.push(addHref)} />
   ) : (
     <>
       <IconButton icon="search" label="Search" onPress={openSearch} />
-      <IconButton icon="add" label="Add a podcast" onPress={() => router.push("/add")} />
+      <IconButton icon="add" label="Add a podcast" onPress={() => router.push(addHref)} />
     </>
   );
 
@@ -49,7 +43,7 @@ export default function Podcasts() {
       <PageHeader actions={actions} title="Podcasts" />
       <OfflineBar />
       {!podcasts && <View style={{ padding }}><LoadStatus hasOfflineBar query={query} /></View>}
-      {podcasts && width > 0 && (
+      {podcasts && tileWidth > 0 && (
         <FlatList
           columnWrapperStyle={{ gap }}
           contentContainerStyle={{ gap: 16, padding, paddingTop: 8 }}
@@ -59,13 +53,21 @@ export default function Podcasts() {
           ListEmptyComponent={
             <View style={{ alignItems: "flex-start", gap: 16 }}>
               <Text color="dim">Podcasts you add will show up here.</Text>
-              <Button icon="add" label="Add your first podcast" onPress={() => router.push("/add")} />
+              <Button icon="add" label="Add your first podcast" onPress={() => router.push(addHref)} />
             </View>
           }
           numColumns={columns}
           onRefresh={() => void query.refetch()}
           refreshing={query.isRefetching}
-          renderItem={({ item }) => <PodcastTile podcast={item} width={tileWidth} />}
+          renderItem={({ item }) => (
+            <PodcastTile
+              coverPath={`/subscriptions/${item.podcast_id}/cover`}
+              href={{ pathname: "/podcasts/[id]", params: { id: item.podcast_id } }}
+              imageUrl={item.image_url}
+              title={podcastName(item)}
+              width={tileWidth}
+            />
+          )}
         />
       )}
     </View>

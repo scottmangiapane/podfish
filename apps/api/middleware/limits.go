@@ -15,8 +15,18 @@ func LimitBody(bytes int64) gin.HandlerFunc {
 	}
 }
 
-// RateLimit counts requests in memory, so restarting the server resets it.
+// RateLimit is for requests from people who may not be signed in.
 func RateLimit(limit int, window time.Duration) gin.HandlerFunc {
+	return rateLimit(limit, window, func(c *gin.Context) string { return clientKey(c.ClientIP()) })
+}
+
+// RateLimitUser has to come after RequireAuth.
+func RateLimitUser(limit int, window time.Duration) gin.HandlerFunc {
+	return rateLimit(limit, window, GetUserID)
+}
+
+// rateLimit counts requests in memory, so restarting the server resets it.
+func rateLimit(limit int, window time.Duration, keyOf func(*gin.Context) string) gin.HandlerFunc {
 	var mu sync.Mutex
 	counts := map[string]int{}
 	resetAt := time.Now().Add(window)
@@ -27,7 +37,7 @@ func RateLimit(limit int, window time.Duration) gin.HandlerFunc {
 			clear(counts)
 			resetAt = now.Add(window)
 		}
-		key := clientKey(c.ClientIP())
+		key := keyOf(c)
 		counts[key]++
 		exceeded := counts[key] > limit
 		mu.Unlock()

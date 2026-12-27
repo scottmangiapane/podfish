@@ -49,6 +49,15 @@ Apply the changes:
 
 If your proxy is on another computer, also set `ADDRESS=0.0.0.0:8080` in `.env`. Without a proxy, that lets you use the app on your home network at `http://<address>:8080`, but passwords are sent unencrypted, so don't open it to the internet that way.
 
+## Find podcasts
+
+Podcasts can always be added by RSS link or imported from another app. To also search for them and see what's popular, sign up for a free key at [Podcast Index](https://api.podcastindex.org), an open podcast directory. They'll email you the key and its secret. Then add both to `.env` and run `docker compose up -d`:
+
+    PODCAST_INDEX_KEY='your key'
+    PODCAST_INDEX_SECRET='your secret'
+
+Keep the quotes, since the secret can have symbols in it. The key stays on your server. Podcast Index sees what's searched for, but not who searched.
+
 ## Save podcasts on the server
 
 Podcasts sometimes remove old episodes. To keep a copy, open the options of a podcast or an episode and choose what to save on the server. Everyone who follows the podcast can then play it, even if the original is gone.

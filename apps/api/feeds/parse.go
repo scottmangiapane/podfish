@@ -44,15 +44,15 @@ func parse(body []byte) (*parsedFeed, error) {
 	}
 
 	parsed := &parsedFeed{
-		title:       plainText(feed.Title),
+		title:       PlainText(feed.Title),
 		description: descriptionPolicy.Sanitize(feed.Description),
 	}
 	if feed.Image != nil {
-		parsed.imageURL = httpURL(feed.Image.URL)
+		parsed.imageURL = HTTPURL(feed.Image.URL)
 	}
 	if feed.ITunesExt != nil {
-		parsed.author = plainText(feed.ITunesExt.Author)
-		if image := httpURL(feed.ITunesExt.Image); image != "" {
+		parsed.author = PlainText(feed.ITunesExt.Author)
+		if image := HTTPURL(feed.ITunesExt.Image); image != "" {
 			parsed.imageURL = image
 		}
 	}
@@ -72,13 +72,13 @@ func parse(body []byte) (*parsedFeed, error) {
 func parseEpisode(item *gofeed.Item) models.Episode {
 	episode := models.Episode{
 		GUID:        strings.TrimSpace(item.GUID),
-		Title:       plainText(item.Title),
+		Title:       PlainText(item.Title),
 		Description: descriptionPolicy.Sanitize(longest(item.Description, item.Content)),
 	}
 	for _, enclosure := range item.Enclosures {
 		// Some feeds leave out the type, but video is never playable here.
 		if !strings.HasPrefix(enclosure.Type, "video/") && !strings.HasPrefix(enclosure.Type, "image/") {
-			episode.AudioURL = httpURL(enclosure.URL)
+			episode.AudioURL = HTTPURL(enclosure.URL)
 			break
 		}
 	}
@@ -90,7 +90,7 @@ func parseEpisode(item *gofeed.Item) models.Episode {
 	}
 	if item.ITunesExt != nil {
 		episode.Duration = parseDuration(item.ITunesExt.Duration)
-		episode.ImageURL = httpURL(item.ITunesExt.Image)
+		episode.ImageURL = HTTPURL(item.ITunesExt.Image)
 	}
 	return episode
 }
@@ -113,13 +113,15 @@ func parseDuration(input string) int {
 	return total
 }
 
-func plainText(input string) string {
+// PlainText is for titles and names, which are shown as is.
+func PlainText(input string) string {
 	text := textPolicy.Sanitize(input)
-	// The policy escapes text for HTML, but titles are shown as is.
+	// The policy escapes text for HTML.
 	return strings.TrimSpace(strings.NewReplacer("&#39;", "'", "&#34;", `"`, "&lt;", "<", "&gt;", ">", "&amp;", "&").Replace(text))
 }
 
-func httpURL(input string) string {
+// HTTPURL returns an empty string for anything that isn't a web address.
+func HTTPURL(input string) string {
 	u, err := url.Parse(strings.TrimSpace(input))
 	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 		return ""

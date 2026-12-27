@@ -6,16 +6,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEpisodes } from "@/api/episodes";
 import { useSubscription, useUnsubscribe } from "@/api/podcasts";
 import type { TPodcast } from "@/api/types";
-import BackButton from "@/components/BackButton";
 import Button from "@/components/Button";
 import ConfirmSheet from "@/components/ConfirmSheet";
-import CoverHeader from "@/components/CoverHeader";
 import EpisodeRow from "@/components/EpisodeRow";
 import Icon from "@/components/Icon";
 import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
-import PodcastDescription from "@/components/PodcastDescription";
+import PodcastIntro from "@/components/PodcastIntro";
 import PodcastMenu from "@/components/PodcastMenu";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
@@ -91,12 +89,15 @@ function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeade
 
   return (
     <View style={{ gap: 20, paddingBottom: 20, paddingTop: insets.top + (isWide ? 24 : 12) }}>
-      <BackButton onPress={() => router.dismissTo("/")} />
-      <CoverHeader path={`/subscriptions/${podcast.podcast_id}/cover`} title={title} url={podcast.image_url}>
-        <Text numberOfLines={4} role="heading" size={isWide ? 32 : 24} weight="bold">{title}</Text>
-        {podcast.author !== "" && <Text color="accent" numberOfLines={2} weight="semibold">{podcast.author}</Text>}
-      </CoverHeader>
-      <PodcastDescription html={podcast.description} onCollapse={onCollapse} />
+      <PodcastIntro
+        author={podcast.author}
+        backTo="/"
+        coverPath={`/subscriptions/${podcast.podcast_id}/cover`}
+        description={podcast.description}
+        imageUrl={podcast.image_url}
+        onCollapse={onCollapse}
+        title={title}
+      />
       {podcast.last_sync_error !== "" && <Message error={new Error(`Couldn't check for new episodes: ${podcast.last_sync_error}`)} />}
       <Message error={unsubscribe.error} />
       <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>

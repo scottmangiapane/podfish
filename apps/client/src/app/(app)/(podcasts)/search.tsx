@@ -1,34 +1,40 @@
-import { useEffect, useState } from "react";
+import { Link } from "expo-router";
+import { useState } from "react";
 import { ActivityIndicator, FlatList, View } from "react-native";
 
+import { useCanDiscover } from "@/api/discover";
 import { useEpisodeSearch } from "@/api/episodes";
 import { useSubscriptions } from "@/api/podcasts";
 import type { TPodcast } from "@/api/types";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
+import Icon from "@/components/Icon";
 import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import PodcastRow from "@/components/PodcastRow";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 import TrackRow from "@/components/TrackRow";
 import { toTrack } from "@/player/Player";
 import { filterPodcasts, podcastName } from "@/podcasts";
 import { search } from "@/search";
 import { useColors, useNavigation, usePagePadding } from "@/theme";
+import { useSettled } from "@/useSettled";
 
 const MAX_PODCASTS = 5; // Until all of them are asked for, so that episodes aren't too far down.
 const MIN_LENGTH = 2; // A single letter would find nearly every episode.
 const TYPING_MS = 300;
 
 export default function Search() {
+  const canDiscover = useCanDiscover();
   const colors = useColors();
   const hasSidebarSearch = useNavigation() === "sidebar";
   const padding = usePagePadding();
   const text = search.use((state) => state.text);
   const words = text.trim();
   const canSearchEpisodes = words.length >= MIN_LENGTH;
-  const settledWords = useSettled(canSearchEpisodes ? words : "");
+  const settledWords = useSettled(canSearchEpisodes ? words : "", TYPING_MS);
   const episodes = useEpisodeSearch(settledWords);
   const { data: allPodcasts = [] } = useSubscriptions();
   const podcasts = words ? filterPodcasts(allPodcasts, words) : [];
@@ -59,6 +65,7 @@ export default function Search() {
         ListHeaderComponent={
           <>
             {podcasts.length > 0 && <Podcasts key={words} podcasts={podcasts} />}
+            {canDiscover && words !== "" && <SearchAll words={words} />}
             {canSearchEpisodes && (podcasts.length > 0 || Boolean(found?.length)) && (
               <Text color="dim" role="heading" weight="semibold">Episodes</Text>
             )}
@@ -71,6 +78,18 @@ export default function Search() {
         style={{ flex: 1 }}
       />
     </View>
+  );
+}
+
+/** Goes before the episodes, since there can be too many to scroll past. */
+function SearchAll({ words }: { words: string }) {
+  return (
+    <Link asChild href={{ pathname: "/discover", params: { search: words } }}>
+      <Touchable style={{ alignItems: "center", flexDirection: "row", gap: 12, marginBottom: 16, minHeight: 44 }}>
+        <Icon color="accent" name="travel-explore" />
+        <Text color="accent" numberOfLines={1} style={{ flexShrink: 1 }} weight="semibold">Search all podcasts for “{words}”</Text>
+      </Touchable>
+    </Link>
   );
 }
 
@@ -101,14 +120,4 @@ function Podcasts({ podcasts }: { podcasts: TPodcast[] }) {
       )}
     </View>
   );
-}
-
-/** Waits until the value has stopped changing. */
-function useSettled(value: string) {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), TYPING_MS);
-    return () => clearTimeout(timer);
-  }, [value]);
-  return settled;
 }

@@ -9,6 +9,7 @@ import (
 
 	"podfish/api/config"
 	"podfish/api/covers"
+	"podfish/api/directory"
 	"podfish/api/docs"
 	"podfish/api/feeds"
 	"podfish/api/library"
@@ -21,19 +22,20 @@ const (
 )
 
 type Controller struct {
-	cfg     config.Config
-	covers  *covers.Store
-	db      *gorm.DB
-	feeds   *feeds.Service
-	library *library.Library
+	cfg       config.Config
+	covers    *covers.Store
+	db        *gorm.DB
+	directory *directory.Directory // nil if it isn't set up
+	feeds     *feeds.Service
+	library   *library.Library
 }
 
 // @title       Podfish API
 // @version     1
 // @description Sign in to the web app first, and requests from this page will use your account. They change your real data.
 // @BasePath    /api/v1
-func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *covers.Store, lib *library.Library) (*gin.Engine, error) {
-	ctl := &Controller{cfg: cfg, covers: store, db: db, feeds: service, library: lib}
+func NewRouter(cfg config.Config, db *gorm.DB, dir *directory.Directory, service *feeds.Service, store *covers.Store, lib *library.Library) (*gin.Engine, error) {
+	ctl := &Controller{cfg: cfg, covers: store, db: db, directory: dir, feeds: service, library: lib}
 
 	r := gin.New()
 	if err := r.SetTrustedProxies(cfg.TrustedProxies); err != nil {
@@ -64,6 +66,15 @@ func NewRouter(cfg config.Config, db *gorm.DB, service *feeds.Service, store *co
 
 	authorized := v1.Group("/", requireAuth)
 	authorized.POST("/auth/sign-out", ctl.PostSignOut)
+
+	// Discover
+	authorized.GET("/discover", ctl.GetDiscover)
+	discover := authorized.Group("/discover", ctl.requireDirectory)
+	discover.GET("/covers/:token", ctl.GetDiscoverCover)
+	discoverLimit := middleware.RateLimitUser(100, 5*time.Minute)
+	discover.GET("/podcasts/:id", discoverLimit, ctl.GetDiscoverPodcast)
+	discover.GET("/search", discoverLimit, ctl.GetDiscoverSearch)
+	discover.GET("/trending", discoverLimit, ctl.GetDiscoverTrending)
 
 	// Episodes
 	authorized.GET("/episodes", ctl.GetEpisodes)

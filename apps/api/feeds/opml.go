@@ -41,7 +41,7 @@ func ParseOPML(r io.Reader) ([]OPMLFeed, error) {
 				if title == "" {
 					title = o.Text
 				}
-				feeds = append(feeds, OPMLFeed{Title: plainText(title), RSS: o.XMLURL})
+				feeds = append(feeds, OPMLFeed{Title: PlainText(title), RSS: o.XMLURL})
 			}
 			walk(o.Children)
 		}

@@ -22,3 +22,14 @@ func TestPrivateFeeds(t *testing.T) {
 		}
 	}
 }
+
+func TestPodcastIndexNeedsBothSettings(t *testing.T) {
+	t.Setenv("PODCAST_INDEX_KEY", "key")
+	if _, err := Load(); err == nil {
+		t.Error("a key without a secret should be rejected")
+	}
+	t.Setenv("PODCAST_INDEX_SECRET", "secret")
+	if _, err := Load(); err != nil {
+		t.Error(err)
+	}
+}
