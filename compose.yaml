@@ -8,6 +8,7 @@ services:
       - path: .env
         required: false
     environment:
+      ADDRESS: :8080 # Inside of the container. To change the port on your server, use .env.
       DATABASE_PATH: /data/app.db
       PODCASTS_DIR: /podcasts
     healthcheck:
@@ -16,7 +17,7 @@ services:
       start_period: 5s
       timeout: 3s
     ports:
-      - 127.0.0.1:8080:8080
+      - ${ADDRESS:-127.0.0.1:8080}:8080
     restart: unless-stopped
     volumes:
       - data:/data

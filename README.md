@@ -21,7 +21,7 @@ Then find the link for creating the admin account:
 
 After that, the app is at http://localhost:8080. To add more people, go to your account page and choose "People and invites".
 
-Settings are optional. To change them, copy `.env.example` to `.env`, then run `docker compose up -d`.
+Settings, such as the port, are optional. To change them, copy `.env.example` to `.env`, then run `docker compose up -d`.
 
 If the admin gets locked out:
 
@@ -47,7 +47,7 @@ Apply the changes:
 
     docker compose up -d
 
-If your proxy is on another computer, also change the port in `compose.yaml` to `8080:8080`. Without a proxy, that lets you use the app on your home network at `http://<address>:8080`, but passwords are sent unencrypted, so don't open it to the internet that way.
+If your proxy is on another computer, also set `ADDRESS=0.0.0.0:8080` in `.env`. Without a proxy, that lets you use the app on your home network at `http://<address>:8080`, but passwords are sent unencrypted, so don't open it to the internet that way.
 
 ## Save podcasts on the server
 
