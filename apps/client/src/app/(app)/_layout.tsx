@@ -12,12 +12,14 @@ import TabBar from "@/components/TabBar";
 import { startSyncing } from "@/player/sync";
 import { session } from "@/session";
 import { useColors, useHasPlayBar, useNavigation } from "@/theme";
+import { useBackGesture } from "@/useBackGesture";
 
 export default function AppLayout() {
   const colors = useColors();
   const hasPlayBar = useHasPlayBar();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  useBackGesture();
 
   useEffect(() => {
     // Opening without a connection is fine. Expired sessions are handled by request.
