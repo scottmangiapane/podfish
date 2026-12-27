@@ -183,11 +183,7 @@ func (ctl *Controller) PostResetPassword(c *gin.Context) {
 		middleware.Abort(c, http.StatusForbidden, "This link is invalid or has expired")
 		return
 	}
-	if err != nil {
-		middleware.AbortInternal(c, "reset password", err)
-		return
-	}
-	c.Status(http.StatusNoContent)
+	finish(c, "reset password", err)
 }
 
 // setPassword also signs out every other session and cancels any reset links.

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { View } from "react-native";
 
-import { useSubscriptions } from "@/api/queries";
+import { useSubscriptions } from "@/api/podcasts";
 import Button from "@/components/Button";
 import ImportPodcasts from "@/components/ImportPodcasts";
 import LoadStatus from "@/components/LoadStatus";

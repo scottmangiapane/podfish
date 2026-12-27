@@ -1,8 +1,6 @@
-import { View } from "react-native";
-
-import { useDeleteSavedEpisode, useEpisode, useSaveEpisode } from "@/api/queries";
-import Message from "@/components/Message";
-import { SheetItem } from "@/components/Sheet";
+import { useEpisode } from "@/api/episodes";
+import { useDeleteSavedEpisode, useSaveEpisode } from "@/api/saving";
+import { SheetError, SheetItem } from "@/components/Sheet";
 import type { TTrack } from "@/player/Player";
 import { session } from "@/session";
 
@@ -24,7 +22,6 @@ export default function SaveItems({ onClose, onDelete, track }: TProps) {
   const { data } = useEpisode(track.id); // The track may be from before it was saved.
   const save = useSaveEpisode();
   const cancel = useDeleteSavedEpisode();
-  const error = save.error ?? cancel.error;
   const state = data?.save_state ?? track.saveState ?? "";
   return (
     <>
@@ -38,7 +35,7 @@ export default function SaveItems({ onClose, onDelete, track }: TProps) {
           onPress={() => state === "saved" ? onDelete() : cancel.mutate(track.id, { onSuccess: onClose })}
         />
       )}
-      {error && <View style={{ paddingHorizontal: 20 }}><Message error={error} /></View>}
+      <SheetError error={save.error ?? cancel.error} />
     </>
   );
 }

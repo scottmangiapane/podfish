@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Icon, { type TIconName } from "@/components/Icon";
+import Message from "@/components/Message";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { RADIUS, useColors, useIsWide, type TColors } from "@/theme";
@@ -46,6 +47,12 @@ export default function Sheet({ children, onClose, title }: TProps) {
       </View>
     </Modal>
   );
+}
+
+/** For actions that keep the sheet open until they're done. */
+export function SheetError({ error }: { error: unknown }) {
+  if (!error) return null;
+  return <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}><Message error={error} /></View>;
 }
 
 interface TItemProps {

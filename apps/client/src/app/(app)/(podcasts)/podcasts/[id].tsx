@@ -3,7 +3,8 @@ import { useRef, useState } from "react";
 import { ActivityIndicator, FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useEpisodes, useSubscription, useUnsubscribe } from "@/api/queries";
+import { useEpisodes } from "@/api/episodes";
+import { useSubscription, useUnsubscribe } from "@/api/podcasts";
 import type { TPodcast } from "@/api/types";
 import BackButton from "@/components/BackButton";
 import Button from "@/components/Button";
@@ -17,6 +18,7 @@ import PodcastDescription from "@/components/PodcastDescription";
 import PodcastMenu from "@/components/PodcastMenu";
 import Text from "@/components/Text";
 import { usePageTitle } from "@/pageTitle";
+import { podcastName } from "@/podcasts";
 import { useCanSave } from "@/session";
 import { useColors, useIsWide, usePagePadding } from "@/theme";
 
@@ -65,7 +67,7 @@ function PodcastHeader({ onCollapse, podcast }: { onCollapse: () => void; podcas
   const canSave = useCanSave();
   const unsubscribe = useUnsubscribe();
   const [confirming, setConfirming] = useState(false);
-  const title = podcast.title || podcast.rss;
+  const title = podcastName(podcast);
 
   function confirm() {
     setConfirming(false);

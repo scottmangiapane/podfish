@@ -25,10 +25,10 @@ const (
 
 // These are shown to admins. They leave out addresses, which can be private.
 var (
-	errNotAudio    = errors.New("The podcast's server sent something that isn't audio")
-	errTooLarge    = errors.New("The file is larger than 2 GB")
-	errInterrupted = errors.New("The download was interrupted")
-	errUnreachable = errors.New("Couldn't reach the podcast's server")
+	errNotAudio    = errors.New("The podcast's server sent something that isn't audio.")
+	errTooLarge    = errors.New("The file is larger than 2 GB.")
+	errInterrupted = errors.New("The download was interrupted.")
+	errUnreachable = errors.New("Couldn't reach the podcast's server.")
 )
 
 // download saves an episode's audio. It only gets its final name once it's complete.
@@ -39,14 +39,13 @@ func (l *Library) download(ctx context.Context, job *job) (*models.SavedEpisode,
 	if err != nil {
 		return nil, errUnreachable
 	}
-	req.Header.Set("User-Agent", "Podfish")
 	res, err := l.client.Do(req)
 	if err != nil {
 		return nil, errUnreachable
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("The podcast's server responded with HTTP %d", res.StatusCode)
+		return nil, fmt.Errorf("The podcast's server responded with HTTP %d.", res.StatusCode)
 	}
 
 	free, err := l.Free()

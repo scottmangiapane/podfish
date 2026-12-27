@@ -3,13 +3,14 @@ import { useState, type ReactNode } from "react";
 import { FlatList, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useSubscriptions } from "@/api/queries";
+import { useSubscriptions } from "@/api/podcasts";
 import Cover from "@/components/Cover";
 import Icon from "@/components/Icon";
 import IconButton from "@/components/IconButton";
 import Text, { FONTS } from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { SECTIONS } from "@/navigation";
+import { podcastName } from "@/podcasts";
 import { search } from "@/search";
 import { session } from "@/session";
 import { RADIUS, useColors } from "@/theme";
@@ -115,7 +116,7 @@ export default function Sidebar() {
         data={podcasts}
         keyExtractor={(podcast) => podcast.podcast_id}
         renderItem={({ item }) => {
-          const title = item.title || item.rss;
+          const title = podcastName(item);
           return (
             <SidebarLink
               href={{ pathname: "/podcasts/[id]", params: { id: item.podcast_id } }}

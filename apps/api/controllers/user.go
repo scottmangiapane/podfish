@@ -54,11 +54,7 @@ func (ctl *Controller) PutMyPassword(c *gin.Context) {
 	err := ctl.db.Transaction(func(tx *gorm.DB) error {
 		return setPassword(tx, session.UserID, hash, session.SessionID)
 	})
-	if err != nil {
-		middleware.AbortInternal(c, "change password", err)
-		return
-	}
-	c.Status(http.StatusNoContent)
+	finish(c, "change password", err)
 }
 
 // @Tags sessions
@@ -83,15 +79,7 @@ func (ctl *Controller) GetSessions(c *gin.Context) {
 // @Success 204
 func (ctl *Controller) DeleteSession(c *gin.Context) {
 	result := ctl.db.Delete(&models.Session{}, "session_id = ? AND user_id = ?", c.Param("id"), middleware.GetUserID(c))
-	if result.Error != nil {
-		middleware.AbortInternal(c, "sign out device", result.Error)
-		return
-	}
-	if result.RowsAffected == 0 {
-		middleware.Abort(c, http.StatusNotFound, "Session not found")
-		return
-	}
-	c.Status(http.StatusNoContent)
+	finishChange(c, "sign out device", "Session not found", result)
 }
 
 type inviteResponse struct {
@@ -126,15 +114,7 @@ func (ctl *Controller) GetInvites(c *gin.Context) {
 // @Success 204
 func (ctl *Controller) DeleteInvite(c *gin.Context) {
 	result := ctl.db.Delete(&models.Link{}, "token_hash = ? AND kind = ?", c.Param("id"), models.LinkInvite)
-	if result.Error != nil {
-		middleware.AbortInternal(c, "cancel invite", result.Error)
-		return
-	}
-	if result.RowsAffected == 0 {
-		middleware.Abort(c, http.StatusNotFound, "That invite was already used or canceled")
-		return
-	}
-	c.Status(http.StatusNoContent)
+	finishChange(c, "cancel invite", "That invite was already used or canceled", result)
 }
 
 // @Tags admin
@@ -176,15 +156,7 @@ func (ctl *Controller) PutUser(c *gin.Context) {
 		return
 	}
 	result := ctl.db.Model(&models.User{}).Where("user_id = ?", c.Param("id")).Update("is_trusted", *req.IsTrusted)
-	if result.Error != nil {
-		middleware.AbortInternal(c, "update user", result.Error)
-		return
-	}
-	if result.RowsAffected == 0 {
-		middleware.Abort(c, http.StatusNotFound, "User not found")
-		return
-	}
-	c.Status(http.StatusNoContent)
+	finishChange(c, "update user", "User not found", result)
 }
 
 // @Tags admin
@@ -199,15 +171,7 @@ func (ctl *Controller) DeleteUser(c *gin.Context) {
 		return
 	}
 	result := ctl.db.Delete(&models.User{}, "user_id = ?", c.Param("id"))
-	if result.Error != nil {
-		middleware.AbortInternal(c, "remove user", result.Error)
-		return
-	}
-	if result.RowsAffected == 0 {
-		middleware.Abort(c, http.StatusNotFound, "User not found")
-		return
-	}
-	c.Status(http.StatusNoContent)
+	finishChange(c, "remove user", "User not found", result)
 }
 
 // @Tags admin

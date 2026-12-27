@@ -1,6 +1,6 @@
 import { requireOptionalNativeModule } from "expo";
 
-import type { TSource } from "@/player/sources";
+import type { TSource } from "@/serverSource";
 
 export type TDownloadState = "waiting" | "downloading" | "done" | "failed";
 

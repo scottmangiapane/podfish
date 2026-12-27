@@ -18,6 +18,7 @@ import (
 	"podfish/api/config"
 	"podfish/api/covers"
 	"podfish/api/feeds"
+	"podfish/api/httpclient"
 	"podfish/api/internal/testdb"
 	"podfish/api/library"
 	"podfish/api/models"
@@ -41,7 +42,7 @@ func newApp(t *testing.T, change func(*config.Config)) *app {
 		change(&cfg)
 	}
 	db := testdb.Open(t)
-	client := feeds.NewClient(netip.MustParsePrefix("127.0.0.0/8"))
+	client := httpclient.New(netip.MustParsePrefix("127.0.0.0/8"))
 	store, err := covers.NewStore(t.TempDir(), client)
 	if err != nil {
 		t.Fatal(err)

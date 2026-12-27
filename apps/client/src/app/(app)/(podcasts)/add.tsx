@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { useAddPodcast } from "@/api/queries";
+import { useAddPodcast } from "@/api/podcasts";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
 import ImportPodcasts from "@/components/ImportPodcasts";

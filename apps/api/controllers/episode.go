@@ -91,14 +91,14 @@ func (ctl *Controller) GetEpisodes(c *gin.Context) {
 			last.PublishedAt, last.EpisodeID)
 	}
 
-	query = query.Order(order)
+	query = query.Order(order).Session(&gorm.Session{}) // Lets it run more than once.
 	if words := strings.Fields(simplify(req.Search)); len(words) > 0 {
 		ids, err := findTitles(query, words, req.Limit)
 		if err != nil {
 			middleware.AbortInternal(c, "search episodes", err)
 			return
 		}
-		query = listEpisodes(ctl.db, middleware.GetUserID(c)).Where("episodes.episode_id IN ?", ids).Order(order)
+		query = query.Where("episodes.episode_id IN ?", ids)
 	}
 
 	episodes := []listedEpisode{}

@@ -5,20 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
-	"net/netip"
 	"net/url"
-	"slices"
 	"strings"
-	"syscall"
-	"time"
+
+	"podfish/api/httpclient"
 )
 
-const (
-	fetchTimeout = 30 * time.Second
-	maxFeedSize  = 30 * 1024 * 1024
-)
+const maxFeedSize = 30 * 1024 * 1024
 
 // Error has a message that's safe to show users. Other errors may contain feed
 // URLs, which can include private tokens.
@@ -41,76 +35,6 @@ type response struct {
 	notModified  bool
 }
 
-// NewClient makes a client for URLs that come from users or feeds. The only private
-// addresses it can reach are the ones it's given.
-func NewClient(allowed ...netip.Prefix) *http.Client {
-	dialer := &net.Dialer{
-		Timeout: 10 * time.Second,
-		// This runs after DNS resolution on the exact address being dialed, so
-		// neither redirects nor DNS tricks can reach the server's own network.
-		Control: func(_, address string, _ syscall.RawConn) error {
-			addrPort, err := netip.ParseAddrPort(address)
-			if err != nil {
-				return errBlocked
-			}
-			addr := addrPort.Addr().Unmap()
-			isAllowed := slices.ContainsFunc(allowed, func(prefix netip.Prefix) bool { return prefix.Contains(addr) })
-			if !isAllowed && !isPublic(addr) {
-				return errBlocked
-			}
-			return nil
-		},
-	}
-	return &http.Client{
-		Timeout: fetchTimeout,
-		Transport: &http.Transport{
-			DialContext:           dialer.DialContext,
-			ForceAttemptHTTP2:     true,
-			IdleConnTimeout:       30 * time.Second,
-			MaxIdleConns:          20,
-			ResponseHeaderTimeout: 20 * time.Second,
-			TLSHandshakeTimeout:   10 * time.Second,
-		},
-	}
-}
-
-var (
-	publicIPv6 = netip.MustParsePrefix("2000::/3")
-
-	// Ranges that aren't covered by the standard library's checks.
-	blockedRanges = []netip.Prefix{
-		netip.MustParsePrefix("0.0.0.0/8"),
-		netip.MustParsePrefix("100.64.0.0/10"),
-		netip.MustParsePrefix("192.0.0.0/24"),
-		netip.MustParsePrefix("192.0.2.0/24"),
-		netip.MustParsePrefix("192.88.99.0/24"),
-		netip.MustParsePrefix("198.18.0.0/15"),
-		netip.MustParsePrefix("198.51.100.0/24"),
-		netip.MustParsePrefix("203.0.113.0/24"),
-		netip.MustParsePrefix("240.0.0.0/4"),
-		netip.MustParsePrefix("2001::/23"),
-		netip.MustParsePrefix("2001:db8::/32"),
-		netip.MustParsePrefix("2002::/16"),
-		netip.MustParsePrefix("3fff::/20"),
-	}
-)
-
-func isPublic(addr netip.Addr) bool {
-	addr = addr.Unmap()
-	if !addr.IsGlobalUnicast() || addr.IsPrivate() {
-		return false
-	}
-	if addr.Is6() && !publicIPv6.Contains(addr) {
-		return false
-	}
-	for _, blocked := range blockedRanges {
-		if blocked.Contains(addr) {
-			return false
-		}
-	}
-	return true
-}
-
 func normalizeURL(input string) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(input))
 	if err != nil || u.Hostname() == "" || len(input) > 2048 {
@@ -130,7 +54,6 @@ func fetch(ctx context.Context, client *http.Client, rss, etag, lastModified str
 	if err != nil {
 		return nil, errInvalidURL
 	}
-	req.Header.Set("User-Agent", "Podfish")
 	if etag != "" {
 		req.Header.Set("If-None-Match", etag)
 	}
@@ -140,7 +63,7 @@ func fetch(ctx context.Context, client *http.Client, rss, etag, lastModified str
 
 	res, err := client.Do(req)
 	if err != nil {
-		if errors.Is(err, errBlocked) {
+		if errors.Is(err, httpclient.ErrBlocked) {
 			return nil, errBlocked
 		}
 		return nil, errUnreachable

@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
-import { useDeleteSavedEpisode } from "@/api/queries";
+import { useDeleteSavedEpisode } from "@/api/saving";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import SaveItems from "@/components/SaveItems";
 import Sheet, { SheetItem } from "@/components/Sheet";

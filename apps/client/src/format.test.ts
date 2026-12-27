@@ -1,10 +1,15 @@
-import { formatBytes, formatDate, formatDuration, formatTime } from "@/format";
+import { formatBytes, formatCount, formatDate, formatDuration, formatTime } from "@/format";
 
 afterEach(() => jest.useRealTimers());
 
 test("times and durations", () => {
   expect([0, 187, 3729].map(formatTime)).toEqual(["0:00", "3:07", "1:02:09"]);
   expect([10, 2880, 3600, 4080].map(formatDuration)).toEqual(["1 min", "48 min", "1 hr", "1 hr 8 min"]);
+});
+
+test("amounts", () => {
+  expect([formatCount(1, "episode"), formatCount(0, "episode")]).toEqual(["1 episode", "0 episodes"]);
+  expect([formatCount(1, "person", "people"), formatCount(2, "person", "people")]).toEqual(["1 person", "2 people"]);
 });
 
 test("sizes", () => {

@@ -33,6 +33,15 @@ func Load() (Config, error) {
 		}
 		return fallback
 	}
+	list := func(key string) []string {
+		var items []string
+		if val := str(key, ""); val != "" {
+			for item := range strings.SplitSeq(val, ",") {
+				items = append(items, strings.TrimSpace(item))
+			}
+		}
+		return items
+	}
 	boolean := func(key string, fallback bool) bool {
 		val, err := strconv.ParseBool(str(key, strconv.FormatBool(fallback)))
 		if err != nil {
@@ -55,26 +64,18 @@ func Load() (Config, error) {
 		FeedPollInterval: time.Duration(positive("FEED_POLL_INTERVAL", 60)) * time.Minute,
 		PodcastsDir:      str("PODCASTS_DIR", "data/podcasts"),
 		PublicURL:        strings.TrimRight(str("PUBLIC_URL", "http://localhost:8080"), "/"),
+		TrustedProxies:   list("TRUSTED_PROXIES"),
 		WebDir:           str("WEB_DIR", ""),
 		WebOrigin:        strings.TrimRight(str("WEB_ORIGIN", ""), "/"),
 	}
-	if proxies := str("TRUSTED_PROXIES", ""); proxies != "" {
-		for proxy := range strings.SplitSeq(proxies, ",") {
-			cfg.TrustedProxies = append(cfg.TrustedProxies, strings.TrimSpace(proxy))
+	for _, address := range list("PRIVATE_FEEDS") {
+		prefix, err := parseAddresses(address)
+		if err != nil {
+			errs = append(errs, "PRIVATE_FEEDS must be IP addresses or ranges, such as 192.168.1.50 or 192.168.1.0/24")
+			break
 		}
+		cfg.PrivateFeeds = append(cfg.PrivateFeeds, prefix)
 	}
-
-	if addresses := str("PRIVATE_FEEDS", ""); addresses != "" {
-		for address := range strings.SplitSeq(addresses, ",") {
-			prefix, err := parseAddresses(strings.TrimSpace(address))
-			if err != nil {
-				errs = append(errs, "PRIVATE_FEEDS must be IP addresses or ranges, such as 192.168.1.50 or 192.168.1.0/24")
-				break
-			}
-			cfg.PrivateFeeds = append(cfg.PrivateFeeds, prefix)
-		}
-	}
-
 	if u, err := url.Parse(cfg.PublicURL); err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 		errs = append(errs, "PUBLIC_URL must be an http or https URL")
 	}

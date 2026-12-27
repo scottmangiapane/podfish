@@ -1,10 +1,11 @@
 import type { TPodcast } from "@/api/types";
+import { podcastName } from "@/podcasts";
 
 /** Makes a file that other podcast apps can import. */
 export function toOPML(podcasts: Pick<TPodcast, "rss" | "title">[]) {
-  const outlines = podcasts.map(({ rss, title }) => {
-    const name = escape(title || rss);
-    return `    <outline type="rss" text="${name}" title="${name}" xmlUrl="${escape(rss)}"/>\n`;
+  const outlines = podcasts.map((podcast) => {
+    const name = escape(podcastName(podcast));
+    return `    <outline type="rss" text="${name}" title="${name}" xmlUrl="${escape(podcast.rss)}"/>\n`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <opml version="2.0">

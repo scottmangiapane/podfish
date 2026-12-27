@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 
-import { useEpisodesInProgress } from "@/api/queries";
+import { useEpisodesInProgress } from "@/api/episodes";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";

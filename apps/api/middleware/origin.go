@@ -22,7 +22,7 @@ func ProtectOrigin(webOrigin string) (gin.HandlerFunc, error) {
 		if webOrigin != "" && c.GetHeader("Origin") == webOrigin {
 			c.Header("Access-Control-Allow-Credentials", "true")
 			c.Header("Access-Control-Allow-Headers", "Authorization, Content-Type")
-			c.Header("Access-Control-Allow-Methods", "DELETE, GET, PATCH, POST, PUT")
+			c.Header("Access-Control-Allow-Methods", "DELETE, GET, POST, PUT")
 			c.Header("Access-Control-Allow-Origin", webOrigin)
 			if c.Request.Method == http.MethodOptions {
 				c.AbortWithStatus(http.StatusNoContent)

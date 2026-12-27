@@ -1,20 +1,19 @@
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, View } from "react-native";
 
-import { useEpisodeSearch, useSubscriptions } from "@/api/queries";
+import { useEpisodeSearch } from "@/api/episodes";
+import { useSubscriptions } from "@/api/podcasts";
 import type { TPodcast } from "@/api/types";
 import Button from "@/components/Button";
-import CoverRow from "@/components/CoverRow";
 import Field from "@/components/Field";
-import Icon from "@/components/Icon";
 import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
+import PodcastRow from "@/components/PodcastRow";
 import Text from "@/components/Text";
 import TrackRow from "@/components/TrackRow";
 import { toTrack } from "@/player/Player";
-import { filterPodcasts } from "@/podcasts";
+import { filterPodcasts, podcastName } from "@/podcasts";
 import { search } from "@/search";
 import { useColors, useNavigation, usePagePadding } from "@/theme";
 
@@ -76,26 +75,25 @@ export default function Search() {
 }
 
 function Podcasts({ podcasts }: { podcasts: TPodcast[] }) {
-  const router = useRouter();
   const [showAll, setShowAll] = useState(false);
   const isShortened = !showAll && podcasts.length > MAX_PODCASTS;
   return (
     <View style={{ paddingBottom: 16 }}>
       <Text color="dim" role="heading" weight="semibold">Podcasts</Text>
-      {podcasts.slice(0, isShortened ? MAX_PODCASTS : undefined).map(({ author, image_url, podcast_id, rss, title }) => (
-        <CoverRow
-          artworkUrl={image_url}
-          coverPath={`/subscriptions/${podcast_id}/cover`}
-          key={podcast_id}
-          label={title || rss}
-          onPress={() => router.push({ pathname: "/podcasts/[id]", params: { id: podcast_id } })}
-          podcastTitle={title || rss}
-          subtitle={author}
-          title={title || rss}
-        >
-          <View style={{ alignItems: "center", width: 44 }}><Icon color="dim" name="chevron-right" /></View>
-        </CoverRow>
-      ))}
+      {podcasts.slice(0, isShortened ? MAX_PODCASTS : undefined).map((podcast) => {
+        const title = podcastName(podcast);
+        return (
+          <PodcastRow
+            id={podcast.podcast_id}
+            imageUrl={podcast.image_url}
+            key={podcast.podcast_id}
+            label={title}
+            podcastTitle={title}
+            subtitle={podcast.author}
+            title={title}
+          />
+        );
+      })}
       {isShortened && (
         <View style={{ alignItems: "flex-start" }}>
           <Button label={`Show all ${podcasts.length}`} onPress={() => setShowAll(true)} variant="secondary" />

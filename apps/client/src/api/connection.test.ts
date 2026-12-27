@@ -1,7 +1,7 @@
 import { QueryObserver } from "@tanstack/react-query";
 import { AppState } from "react-native";
 
-import { queryClient } from "@/api/queries";
+import { queryClient } from "@/api/queryClient";
 import { request } from "@/api/request";
 import { connection } from "@/connection";
 import { session } from "@/session";

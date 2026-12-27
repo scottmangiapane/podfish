@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, View, type LayoutChangeEvent } from "react-native";
 
-import { useSubscriptions } from "@/api/queries";
+import { useSubscriptions } from "@/api/podcasts";
 import Button from "@/components/Button";
 import IconButton from "@/components/IconButton";
 import LoadStatus from "@/components/LoadStatus";

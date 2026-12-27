@@ -1,15 +1,13 @@
 import { Image } from "expo-image";
 
 import type { TTrack } from "@/player/Player";
-import { session } from "@/session";
+import { serverSource } from "@/serverSource";
 
 /** The path is of the copy on our server. The original's address only tells us when the cover changes. */
 export function coverSource(path: string, url: string, size: "large" | "small") {
-  const { serverURL, token } = session.get();
   return {
     cacheKey: `${size}:${url}`,
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    uri: `${serverURL}/api/v1${path}${size === "large" ? "?size=large" : ""}`,
+    ...serverSource(size === "large" ? `${path}?size=large` : path),
   };
 }
 

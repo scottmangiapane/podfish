@@ -22,6 +22,7 @@ import (
 	"podfish/api/covers"
 	"podfish/api/database"
 	"podfish/api/feeds"
+	"podfish/api/httpclient"
 	"podfish/api/library"
 	"podfish/api/models"
 	"podfish/api/security"
@@ -59,7 +60,7 @@ func serve(cfg config.Config, db *gorm.DB) error {
 	if err := printSetupLink(cfg, db); err != nil {
 		return err
 	}
-	client := feeds.NewClient(cfg.PrivateFeeds...)
+	client := httpclient.New(cfg.PrivateFeeds...)
 	service := feeds.NewService(db, cfg.FeedPollInterval, client)
 	store, err := covers.NewStore(filepath.Join(filepath.Dir(cfg.DatabasePath), "covers"), client)
 	if err != nil {

@@ -1,23 +1,22 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { SectionList, View } from "react-native";
 
-import { useHideNew, useNewEpisodes, useSubscriptions } from "@/api/queries";
+import { useNewEpisodes } from "@/api/episodes";
+import { useHideNew, useSubscriptions } from "@/api/podcasts";
 import type { TEpisode } from "@/api/types";
-import CoverRow from "@/components/CoverRow";
-import Icon from "@/components/Icon";
 import IconButton from "@/components/IconButton";
 import LoadStatus from "@/components/LoadStatus";
-import Message from "@/components/Message";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
-import Sheet, { SheetItem } from "@/components/Sheet";
+import PodcastRow from "@/components/PodcastRow";
+import Sheet, { SheetError, SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
 import TrackRow from "@/components/TrackRow";
 import { groupByDay } from "@/newEpisodes";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
+import { podcastName } from "@/podcasts";
 import { usePagePadding } from "@/theme";
 
 export default function New() {
@@ -59,21 +58,17 @@ export default function New() {
 }
 
 function GroupRow({ episodes }: { episodes: TEpisode[] }) {
-  const router = useRouter();
   const { podcast_id, podcast_image_url, podcast_title } = episodes[0];
   const title = `${episodes.length} new episodes`;
   return (
-    <CoverRow
-      artworkUrl={podcast_image_url}
-      coverPath={`/subscriptions/${podcast_id}/cover`}
+    <PodcastRow
+      id={podcast_id}
+      imageUrl={podcast_image_url}
       label={`${title} from ${podcast_title}`}
-      onPress={() => router.push({ pathname: "/podcasts/[id]", params: { id: podcast_id } })}
       podcastTitle={podcast_title}
       subtitle={podcast_title}
       title={title}
-    >
-      <View style={{ alignItems: "center", width: 44 }}><Icon color="dim" name="chevron-right" /></View>
-    </CoverRow>
+    />
   );
 }
 
@@ -82,13 +77,13 @@ function PodcastChooser({ onClose }: { onClose: () => void }) {
   const { error, mutate } = useHideNew();
   return (
     <Sheet onClose={onClose} title="Show new episodes from">
-      <View style={{ paddingHorizontal: 20 }}><Message error={error} /></View>
-      {podcasts.map(({ hide_new, podcast_id, rss, title }) => (
+      <SheetError error={error} />
+      {podcasts.map((podcast) => (
         <SheetItem
-          key={podcast_id}
-          label={title || rss}
-          onPress={() => mutate({ hide: !hide_new, id: podcast_id })}
-          selected={!hide_new}
+          key={podcast.podcast_id}
+          label={podcastName(podcast)}
+          onPress={() => mutate({ hide: !podcast.hide_new, id: podcast.podcast_id })}
+          selected={!podcast.hide_new}
         />
       ))}
     </Sheet>

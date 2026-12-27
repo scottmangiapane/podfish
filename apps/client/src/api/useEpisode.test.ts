@@ -2,7 +2,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react-native";
 import { createElement, type ReactNode } from "react";
 
-import { queryClient, useEpisode } from "@/api/queries";
+import { useEpisode } from "@/api/episodes";
+import { queryClient } from "@/api/queryClient";
 import { downloads } from "@/player/downloads";
 import { session } from "@/session";
 import { makeEpisode, makeTrack, server } from "@/testing/app";

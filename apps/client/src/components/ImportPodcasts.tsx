@@ -1,11 +1,12 @@
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 
-import { useImportPodcasts } from "@/api/queries";
+import { useImportPodcasts } from "@/api/podcasts";
 import type { TImportResult } from "@/api/types";
 import Button from "@/components/Button";
 import Message from "@/components/Message";
 import Text from "@/components/Text";
+import { formatCount } from "@/format";
 
 export default function ImportPodcasts() {
   const importFile = useImportPodcasts();
@@ -28,7 +29,7 @@ export default function ImportPodcasts() {
 
 function describe({ added, already_subscribed, invalid }: TImportResult) {
   return [
-    `Added ${added} ${added === 1 ? "podcast" : "podcasts"}.`,
+    `Added ${formatCount(added, "podcast")}.`,
     already_subscribed > 0 && `You already had ${already_subscribed}.`,
     invalid > 0 && `Skipped ${invalid} with an invalid address.`,
     added > 0 && "Covers and episodes will show up over the next few minutes.",

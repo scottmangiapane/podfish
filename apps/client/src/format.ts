@@ -1,6 +1,5 @@
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
-const DAY_MS = 24 * HOUR * 1000;
 
 /** 3:07 or 1:02:09 */
 export function formatTime(seconds: number) {
@@ -23,7 +22,7 @@ export function formatDate(iso: string) {
   const date = new Date(iso);
   const now = new Date();
   if (date.toDateString() === now.toDateString()) return "Today";
-  if (date.toDateString() === new Date(now.getTime() - DAY_MS).toDateString()) return "Yesterday";
+  if (date.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString()) return "Yesterday";
   const year = date.getFullYear() === now.getFullYear() ? undefined : "numeric";
   return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year });
 }
@@ -36,6 +35,11 @@ export function formatDay(iso: string) {
   const now = new Date();
   const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
   return date >= weekAgo && date < now ? date.toLocaleDateString(undefined, { weekday: "long" }) : label;
+}
+
+/** 1 episode or 3 episodes */
+export function formatCount(count: number, one: string, many = `${one}s`) {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 /** 850 KB, 48 MB, or 1.2 GB */

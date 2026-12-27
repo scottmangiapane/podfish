@@ -1,11 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { queryClient, useCancelInvite, useInvites, useRemoveUser, useTrustUser, useUsers } from "@/api/queries";
-import { request } from "@/api/request";
 import type { TUser } from "@/api/types";
+import { useCancelInvite, useCreateLink, useInvites, useRemoveUser, useTrustUser, useUsers } from "@/api/users";
 import Button from "@/components/Button";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import IconButton from "@/components/IconButton";
@@ -19,11 +17,6 @@ import { formatDate } from "@/format";
 import { session } from "@/session";
 import { RADIUS, useColors } from "@/theme";
 
-interface TLink {
-  description: string;
-  url: string;
-}
-
 export default function People() {
   const users = useUsers();
   const invites = useInvites();
@@ -33,16 +26,13 @@ export default function People() {
   const trustUser = useTrustUser();
   const [chosen, setChosen] = useState<TUser | null>(null);
   const [removing, setRemoving] = useState<TUser | null>(null);
-  const mutation = useMutation({
-    mutationFn: createLink,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["invites"] }),
-  });
+  const createLink = useCreateLink();
   // The link on screen may be the one that stops working.
-  const hideLink = { onSuccess: () => mutation.reset() };
+  const hideLink = { onSuccess: () => createLink.reset() };
 
   function createResetLink(user: TUser) {
     setChosen(null);
-    mutation.mutate(user);
+    createLink.mutate(user);
   }
 
   function trust(user: TUser) {
@@ -63,10 +53,10 @@ export default function People() {
   return (
     <Page backTo="/you" title="People and invites">
       <View style={{ alignItems: "flex-start" }}>
-        <Button icon="person-add" label="Create invite link" loading={mutation.isPending} onPress={() => mutation.mutate(null)} />
+        <Button icon="person-add" label="Create invite link" loading={createLink.isPending} onPress={() => createLink.mutate(null)} />
       </View>
-      <Message error={mutation.error ?? cancelInvite.error ?? removeUser.error} />
-      {mutation.data && <LinkCard key={mutation.data.url} link={mutation.data} />}
+      <Message error={createLink.error ?? cancelInvite.error ?? removeUser.error ?? trustUser.error} />
+      {createLink.data && <LinkCard key={createLink.data.url} {...createLink.data} />}
       {(!users.data || !invites.data) && <LoadStatus query={users.data ? invites : users} />}
       {invites.data && invites.data.length > 0 && (
         <SettingsSection title="Unused invites">
@@ -123,28 +113,23 @@ export default function People() {
   );
 }
 
-function LinkCard({ link }: { link: TLink }) {
+function LinkCard({ url, user }: { url: string; user: TUser | null }) {
   const colors = useColors();
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    setCopied(await Clipboard.setStringAsync(link.url));
+    setCopied(await Clipboard.setStringAsync(url));
   }
 
   return (
     <View style={{ alignItems: "flex-start", backgroundColor: colors.card, borderRadius: RADIUS.medium, gap: 12, padding: 16 }}>
-      <Text>{link.description}</Text>
-      <Text selectable size={14}>{link.url}</Text>
+      <Text>
+        {user
+          ? `Send this to ${user.username} to choose a new password. It works once and expires in 24 hours.`
+          : "Send this to someone to let them create an account. It works once and expires in 7 days."}
+      </Text>
+      <Text selectable size={14}>{url}</Text>
       <Button icon={copied ? "check" : "content-copy"} label={copied ? "Copied" : "Copy link"} onPress={() => void copy()} />
     </View>
   );
-}
-
-/** Makes a password reset link for a user, or an invite if there isn't one. */
-async function createLink(user: TUser | null): Promise<TLink> {
-  const { url } = await request<{ url: string }>(user ? `/users/${user.user_id}/reset-link` : "/invites", { method: "POST" });
-  const description = user
-    ? `Send this to ${user.username} to choose a new password. It works once and expires in 24 hours.`
-    : "Send this to someone to let them create an account. It works once and expires in 7 days.";
-  return { description, url };
 }

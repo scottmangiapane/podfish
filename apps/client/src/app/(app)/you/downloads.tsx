@@ -6,14 +6,14 @@ import ConfirmSheet from "@/components/ConfirmSheet";
 import Page from "@/components/Page";
 import Text from "@/components/Text";
 import TrackRow from "@/components/TrackRow";
-import { formatBytes } from "@/format";
+import { formatBytes, formatCount } from "@/format";
 import { downloads, type TDownload } from "@/player/downloads";
 
 export default function Downloads() {
   const items = downloads.use((state) => state.items);
   const [confirming, setConfirming] = useState(false);
   const used = items.reduce((sum, { received }) => sum + received, 0);
-  const count = items.length === 1 ? "1 episode" : `${items.length} episodes`;
+  const count = formatCount(items.length, "episode");
 
   function clear() {
     setConfirming(false);

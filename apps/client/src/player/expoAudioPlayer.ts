@@ -4,20 +4,19 @@ import { Platform } from "react-native";
 import { downloads } from "@/player/downloads";
 import { getLockScreenCover } from "@/player/lockScreenCover";
 import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type TPlayer, type TPlayerStatus, type TTrack } from "@/player/Player";
-import { audioSources, type TSource } from "@/player/sources";
+import { audioSources } from "@/player/sources";
+import type { TSource } from "@/serverSource";
 
 export function createExpoAudioPlayer(): TPlayer {
   const audio = createAudioPlayer(null, { updateInterval: 500 });
   const listeners = new Set<(status: TPlayerStatus) => void>();
-  // Seeking and rate changes only stick once the new source has loaded.
-  let isPending = false;
-  let rate = 1;
-  let volume = 1;
   let current: TTrack | null = null;
   let isPaused = false;
-  // Tried if the current one can't be opened.
-  let otherSources: TSource[] = [];
+  let isPending = false; // Seeking and rate changes only stick once the new source has loaded.
+  let otherSources: TSource[] = []; // Tried if the current one can't be opened.
   let position = 0;
+  let rate = 1;
+  let volume = 1;
 
   setAudioModeAsync({
     playsInSilentMode: true,
@@ -72,7 +71,7 @@ export function createExpoAudioPlayer(): TPlayer {
   audio.addListener("playbackStatusUpdate", onStatus);
 
   return {
-    load(track: TTrack, startAt, newRate) {
+    load(track, startAt, newRate) {
       current = track;
       position = startAt;
       isPending = true;

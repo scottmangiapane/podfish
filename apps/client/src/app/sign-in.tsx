@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Platform, Switch, View } from "react-native";
 
 import { parseServerURL, signIn } from "@/api/auth";
-import { useNeedsSetup } from "@/api/queries";
+import { useNeedsSetup } from "@/api/users";
 import AuthPage from "@/components/AuthPage";
 import Button from "@/components/Button";
 import Field from "@/components/Field";

@@ -1,8 +1,10 @@
 import { Link } from "expo-router";
+
 import type { TPodcast } from "@/api/types";
 import Cover from "@/components/Cover";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
+import { podcastName } from "@/podcasts";
 
 interface TProps {
   podcast: TPodcast;
@@ -10,7 +12,7 @@ interface TProps {
 }
 
 export default function PodcastTile({ podcast, width }: TProps) {
-  const title = podcast.title || podcast.rss;
+  const title = podcastName(podcast);
   return (
     <Link asChild href={{ pathname: "/podcasts/[id]", params: { id: podcast.podcast_id } }}>
       <Touchable accessibilityLabel={title} style={{ gap: 8, width }}>

@@ -12,7 +12,7 @@ import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { reset } from "@/api/auth";
-import { queryClient } from "@/api/queries";
+import { queryClient } from "@/api/queryClient";
 import { useSpacebar } from "@/player/spacebar";
 import { session } from "@/session";
 import { useColors, useIsDark } from "@/theme";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { useDevices, useSignOutDevice } from "@/api/queries";
 import type { TDevice } from "@/api/types";
+import { useDevices, useSignOutDevice } from "@/api/users";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import IconButton from "@/components/IconButton";
 import LoadStatus from "@/components/LoadStatus";

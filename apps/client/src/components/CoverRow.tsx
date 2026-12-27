@@ -21,7 +21,7 @@ interface TProps {
   title: string;
 }
 
-/** An episode from any podcast. The children go at the end of the row. */
+/** An episode or a podcast. The children go at the end of the row. */
 export default function CoverRow({ artworkUrl, children, coverPath, label, mark, onPress, podcastTitle, progress, subtitle, title }: TProps) {
   return (
     <View style={{ alignItems: "center", flexDirection: "row", gap: 12, height: COVER_ROW_HEIGHT }}>

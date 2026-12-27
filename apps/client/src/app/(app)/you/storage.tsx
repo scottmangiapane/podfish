@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { useDeleteSavedPodcast, useRetrySaving, useSavePodcast, useSaving } from "@/api/queries";
+import { useDeleteSavedPodcast, useRetrySaving, useSavePodcast, useSaving } from "@/api/saving";
 import type { TSavedPodcast } from "@/api/types";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import IconButton from "@/components/IconButton";
@@ -12,7 +12,7 @@ import { SaveModeItems } from "@/components/PodcastMenu";
 import { SettingsRow, SettingsSection } from "@/components/Settings";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
-import { formatBytes } from "@/format";
+import { formatBytes, formatCount } from "@/format";
 
 const MODES = { all: "All episodes", new: "New episodes", off: "Not automatic" };
 
@@ -58,8 +58,8 @@ export default function Storage() {
               {podcast.error !== "" && (
                 <Text color="danger" size={14} style={{ paddingBottom: 12, paddingHorizontal: 16 }}>
                   {podcast.failed > 0
-                    ? `${count(podcast.failed, "episode")} couldn't be saved. ${podcast.error}.`
-                    : `${podcast.error}. Trying again later.`}
+                    ? `${formatCount(podcast.failed, "episode")} couldn't be saved. ${podcast.error}`
+                    : `${podcast.error} Trying again later.`}
                 </Text>
               )}
             </View>
@@ -94,7 +94,7 @@ export default function Storage() {
             deletePodcast.mutate(deleting.podcast_id);
           }}
           title={deleting.saved > 0
-            ? `Delete ${count(deleting.saved, "saved episode")} of ${deleting.title}?`
+            ? `Delete ${formatCount(deleting.saved, "saved episode")} of ${deleting.title}?`
             : `Stop saving ${deleting.title}?`}
         />
       )}
@@ -108,18 +108,14 @@ function describe({ bytes, followers, save_mode, saved, waiting }: TSavedPodcast
     `${saved} saved`,
     waiting > 0 && `${waiting} waiting`,
     bytes > 0 && formatBytes(bytes),
-    count(followers, "follower"),
+    formatCount(followers, "follower"),
   ].filter(Boolean).join(", ");
 }
 
 function warn({ followers, removed }: TSavedPodcast) {
   return [
-    followers > 0 && `${count(followers, "person", "people")} ${followers === 1 ? "follows" : "follow"} this podcast.`,
-    removed > 0 && `${count(removed, "episode")} ${removed === 1 ? "is" : "are"} no longer in the feed, so you may not be able to get ${removed === 1 ? "it" : "them"} back.`,
+    followers > 0 && `${formatCount(followers, "person", "people")} ${followers === 1 ? "follows" : "follow"} this podcast.`,
+    removed > 0 && `${formatCount(removed, "episode")} ${removed === 1 ? "is" : "are"} no longer in the feed, so you may not be able to get ${removed === 1 ? "it" : "them"} back.`,
     "New episodes won't be saved anymore.",
   ].filter(Boolean).join(" ");
-}
-
-function count(amount: number, one: string, many = `${one}s`) {
-  return `${amount} ${amount === 1 ? one : many}`;
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/google/uuid"
 
 	"podfish/api/database"
+	"podfish/api/httpclient"
 	"podfish/api/internal/testdb"
 	"podfish/api/models"
 )
@@ -35,68 +36,10 @@ const sampleFeed = `<?xml version="1.0"?>
 <item><title>Bad link</title><guid>5</guid><enclosure url="javascript:alert(1)" type="audio/mpeg"/></item>
 </channel></rss>`
 
-func TestIsPublic(t *testing.T) {
-	for _, ip := range []string{"127.0.0.1", "10.0.0.1", "172.17.0.2", "192.168.1.1", "169.254.169.254", "100.64.0.1",
-		"0.0.0.0", "224.0.0.1", "::1", "::", "fe80::1", "fd00::1", "::ffff:127.0.0.1", "64:ff9b::7f00:1", "2002:7f00:1::"} {
-		if isPublic(netip.MustParseAddr(ip)) {
-			t.Errorf("%s should be blocked", ip)
-		}
-	}
-	for _, ip := range []string{"1.1.1.1", "172.32.0.1", "2606:4700:4700::1111"} {
-		if !isPublic(netip.MustParseAddr(ip)) {
-			t.Errorf("%s should be allowed", ip)
-		}
-	}
-}
-
-func TestFetchBlocksPrivateAddresses(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		t.Error("request reached a private server")
-	}))
-	defer server.Close()
-	_, port, _ := strings.Cut(strings.TrimPrefix(server.URL, "http://"), ":")
-
-	client := NewClient()
-	for _, host := range []string{"127.0.0.1", "localhost", "[::1]", "[::ffff:127.0.0.1]", "0.0.0.0"} {
-		_, err := fetch(context.Background(), client, "http://"+host+":"+port, "", "")
-		if !errors.Is(err, errBlocked) {
-			t.Errorf("%s: got %v, want blocked", host, err)
-		}
-	}
-}
-
-func TestFetchOnlyReachesAllowedPrivateAddresses(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	defer server.Close()
-	for allowed, want := range map[string]error{"127.0.0.1/32": nil, "127.0.0.0/8": nil, "127.0.0.2/32": errBlocked, "192.168.0.0/16": errBlocked} {
-		client := NewClient(netip.MustParsePrefix(allowed))
-		if _, err := fetch(context.Background(), client, server.URL, "", ""); !errors.Is(err, want) {
-			t.Errorf("allowing %s: got %v, want %v", allowed, err, want)
-		}
-	}
-}
-
-type roundTripper func(*http.Request) (*http.Response, error)
-
-func (f roundTripper) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
-
-func TestFetchBlocksRedirectsToPrivateAddresses(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		t.Error("request reached a private server")
-	}))
-	defer server.Close()
-
-	client := NewClient()
-	transport := client.Transport
-	client.Transport = roundTripper(func(req *http.Request) (*http.Response, error) {
-		if req.URL.Host != "public.example.com" {
-			return transport.RoundTrip(req)
-		}
-		header := http.Header{"Location": {server.URL}}
-		return &http.Response{StatusCode: http.StatusFound, Header: header, Body: http.NoBody, Request: req}, nil
-	})
-	if _, err := fetch(context.Background(), client, "https://public.example.com/feed", "", ""); !errors.Is(err, errBlocked) {
-		t.Errorf("got %v, want blocked", err)
+func TestBlockedAddressesAreExplained(t *testing.T) {
+	_, err := fetch(context.Background(), httpclient.New(), "http://127.0.0.1", "", "")
+	if !errors.Is(err, errBlocked) {
+		t.Errorf("got %v, want %v", err, errBlocked)
 	}
 }
 
@@ -146,7 +89,7 @@ func TestSyncUpdatesAndBacksOff(t *testing.T) {
 	}))
 	defer server.Close()
 
-	service := NewService(db, time.Hour, NewClient(loopback))
+	service := NewService(db, time.Hour, httpclient.New(loopback))
 	podcast, err := service.Add(context.Background(), server.URL)
 	if err != nil {
 		t.Fatal(err)
@@ -198,7 +141,7 @@ func TestRemovedEpisodesAreKept(t *testing.T) {
 		fmt.Fprint(w, `</channel></rss>`)
 	}))
 	defer server.Close()
-	service := NewService(db, time.Hour, NewClient(loopback))
+	service := NewService(db, time.Hour, httpclient.New(loopback))
 	podcast, err := service.Add(context.Background(), server.URL)
 	if err != nil {
 		t.Fatal(err)
@@ -236,7 +179,7 @@ func TestWorkersNeverClaimTheSamePodcast(t *testing.T) {
 	const total = 40
 	now := database.Now()
 	db.Create(&models.User{UserID: "u", Username: "user", CreatedAt: now})
-	service := NewService(db, time.Hour, NewClient(loopback))
+	service := NewService(db, time.Hour, httpclient.New(loopback))
 	for i := range total {
 		podcast, err := service.AddLater(fmt.Sprintf("https://example.com/%d", i), "")
 		if err != nil {

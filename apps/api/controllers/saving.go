@@ -41,7 +41,7 @@ func (ctl *Controller) GetSaving(c *gin.Context) {
 	res := savingResponse{Podcasts: []savedPodcast{}}
 	// This leaves out feed URLs, since admins may not follow all of these.
 	err := ctl.db.Table("podcasts").
-		Select(`podcasts.podcast_id, podcasts.title, podcasts.save_mode,
+		Select(`podcasts.podcast_id, COALESCE(NULLIF(podcasts.title, ''), 'Untitled') AS title, podcasts.save_mode,
 			(SELECT COUNT(*) FROM subscriptions WHERE subscriptions.podcast_id = podcasts.podcast_id) AS followers,
 			COALESCE(SUM(saved.path <> ''), 0) AS saved,
 			COALESCE(SUM(saved.next_attempt_at IS NOT NULL), 0) AS waiting,
@@ -136,14 +136,6 @@ func (ctl *Controller) DeleteSavedEpisode(c *gin.Context) {
 	if episode, ok := ctl.findEpisode(c, c.Param("id")); ok {
 		finish(c, "delete saved episode", ctl.library.Remove(episode.EpisodeID))
 	}
-}
-
-func finish(c *gin.Context, action string, err error) {
-	if err != nil {
-		middleware.AbortInternal(c, action, err)
-		return
-	}
-	c.Status(http.StatusNoContent)
 }
 
 // @Tags episodes

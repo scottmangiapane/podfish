@@ -2,7 +2,7 @@ import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useEpisode } from "@/api/queries";
+import { useEpisode } from "@/api/episodes";
 import type { TEpisodeDetails } from "@/api/types";
 import BackButton from "@/components/BackButton";
 import Button from "@/components/Button";

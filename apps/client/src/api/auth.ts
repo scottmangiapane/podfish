@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-import { queryClient } from "@/api/queries";
+import { queryClient } from "@/api/queryClient";
 import { request } from "@/api/request";
 import type { TUser } from "@/api/types";
 import { downloads } from "@/player/downloads";
@@ -8,6 +8,7 @@ import { playback } from "@/player/playback";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
 import { syncAll } from "@/player/sync";
+import { search } from "@/search";
 import { session } from "@/session";
 
 interface TSessionResponse {
@@ -53,6 +54,7 @@ export async function signOut(force: boolean) {
 export function reset() {
   playback.unload();
   queryClient.clear();
+  search.setText("");
 }
 
 export function checkNewPassword(password: string) {

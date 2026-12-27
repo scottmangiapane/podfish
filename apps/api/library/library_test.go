@@ -1,9 +1,11 @@
 package library
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -245,6 +247,50 @@ func TestCancelingWhileDownloading(t *testing.T) {
 	if saved := f.get("a"); saved.Path != "" {
 		t.Errorf("got %+v", saved)
 	}
+}
+
+func TestShuttingDownKeepsFinishedDownloads(t *testing.T) {
+	f := newFixture(t)
+	f.addEpisode("a", "One", day)
+	f.must(f.Request("a"))
+	if problem := f.Check(); problem != nil {
+		t.Fatal(problem)
+	}
+	job, err := f.next()
+	f.must(err)
+	ctx, cancel := context.WithCancel(context.Background())
+	f.client.Transport = finished{f.client.Transport, cancel}
+	f.save(ctx, job)
+	if ctx.Err() == nil {
+		t.Fatal("it should have been canceled")
+	}
+	f.wantFiles("Show/2026-12-26 One.mp3")
+	if saved := f.get("a"); saved.Path == "" || saved.NextAttemptAt != nil {
+		t.Errorf("got %+v", saved)
+	}
+}
+
+// finished calls a function once a response has been read to the end.
+type finished struct {
+	http.RoundTripper
+	call func()
+}
+
+func (f finished) RoundTrip(req *http.Request) (*http.Response, error) {
+	res, err := f.RoundTripper.RoundTrip(req)
+	if err != nil {
+		return nil, err
+	}
+	data, err := io.ReadAll(res.Body)
+	res.Body = io.NopCloser(io.MultiReader(bytes.NewReader(data), endReader(f.call)))
+	return res, err
+}
+
+type endReader func()
+
+func (r endReader) Read([]byte) (int, error) {
+	r()
+	return 0, io.EOF
 }
 
 func TestHarmfulTitlesStayInTheFolder(t *testing.T) {
