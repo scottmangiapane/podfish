@@ -11,12 +11,15 @@ import Button from "@/components/Button";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import CoverHeader from "@/components/CoverHeader";
 import EpisodeRow from "@/components/EpisodeRow";
+import Icon from "@/components/Icon";
 import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
 import PodcastDescription from "@/components/PodcastDescription";
 import PodcastMenu from "@/components/PodcastMenu";
 import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
+import { formatCount } from "@/format";
 import { usePageTitle } from "@/pageTitle";
 import { podcastName } from "@/podcasts";
 import { useCanSave } from "@/session";
@@ -28,7 +31,9 @@ export default function Podcast() {
   const padding = usePagePadding();
   const query = useSubscription(id);
   const podcast = query.data;
-  const episodes = useEpisodes(podcast);
+  const [reversedId, setReversedId] = useState<string | null>(null); // This screen is reused for other podcasts.
+  const isOldestFirst = reversedId === id;
+  const episodes = useEpisodes(podcast, isOldestFirst);
   const list = useRef<FlatList>(null);
   usePageTitle(podcast?.title || "Podcast");
 
@@ -46,7 +51,9 @@ export default function Podcast() {
       ListFooterComponent={episodes.isFetchingNextPage ? <ActivityIndicator color={colors.accent} /> : undefined}
       ListHeaderComponent={
         <PodcastHeader
+          isOldestFirst={isOldestFirst}
           onCollapse={() => list.current?.scrollToOffset({ animated: false, offset: 0 })}
+          onReverse={() => setReversedId(isOldestFirst ? null : id)}
           podcast={podcast}
         />
       }
@@ -60,7 +67,14 @@ export default function Podcast() {
   );
 }
 
-function PodcastHeader({ onCollapse, podcast }: { onCollapse: () => void; podcast: TPodcast }) {
+interface THeaderProps {
+  isOldestFirst: boolean;
+  onCollapse: () => void;
+  onReverse: () => void;
+  podcast: TPodcast;
+}
+
+function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeaderProps) {
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();
   const router = useRouter();
@@ -68,6 +82,7 @@ function PodcastHeader({ onCollapse, podcast }: { onCollapse: () => void; podcas
   const unsubscribe = useUnsubscribe();
   const [confirming, setConfirming] = useState(false);
   const title = podcastName(podcast);
+  const order = isOldestFirst ? "Oldest first" : "Newest first";
 
   function confirm() {
     setConfirming(false);
@@ -88,7 +103,20 @@ function PodcastHeader({ onCollapse, podcast }: { onCollapse: () => void; podcas
         <Button icon="check" label="Subscribed" loading={unsubscribe.isPending} onPress={() => setConfirming(true)} variant="secondary" />
         {canSave && <PodcastMenu podcast={podcast} />}
       </View>
-      <Text role="heading" size={20} weight="bold">Episodes</Text>
+      <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between" }}>
+        <Text role="heading" size={20} weight="bold">
+          {podcast.episode_count ? formatCount(podcast.episode_count, "episode") : "Episodes"}
+        </Text>
+        <Touchable
+          accessibilityLabel={`Sort episodes, ${order}`}
+          accessibilityRole="button"
+          onPress={onReverse}
+          style={{ alignItems: "center", flexDirection: "row", gap: 4, minHeight: 44 }}
+        >
+          <Icon color="dim" name="swap-vert" size={20} />
+          <Text color="dim" weight="semibold">{order}</Text>
+        </Touchable>
+      </View>
       {confirming && (
         <ConfirmSheet
           icon="remove-circle-outline"

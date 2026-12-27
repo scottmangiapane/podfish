@@ -25,11 +25,13 @@ func subscribed(db *gorm.DB, userID, table string) *gorm.DB {
 
 type subscriptionResponse struct {
 	models.Podcast
-	HideNew bool `json:"hide_new"` // from the list of new episodes
+	EpisodeCount int  `json:"episode_count"`
+	HideNew      bool `json:"hide_new"` // from the list of new episodes
 }
 
 func (ctl *Controller) subscriptions(c *gin.Context) *gorm.DB {
-	return subscribed(ctl.db, middleware.GetUserID(c), "podcasts").Select("podcasts.*, subscriptions.hide_new")
+	return subscribed(ctl.db, middleware.GetUserID(c), "podcasts").Select(`podcasts.*, subscriptions.hide_new,
+		(SELECT COUNT(*) FROM episodes WHERE episodes.podcast_id = podcasts.podcast_id) AS episode_count`)
 }
 
 // @Tags subscriptions

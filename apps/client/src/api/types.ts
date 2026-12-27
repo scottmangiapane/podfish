@@ -21,6 +21,7 @@ export interface TPodcast {
   image_url: string;
   last_sync_at: string | null;
   last_sync_error: string;
+  episode_count?: number; // Older servers don't send it.
   hide_new: boolean;
   save_mode: TSaveMode;
 }

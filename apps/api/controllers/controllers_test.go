@@ -294,7 +294,10 @@ func TestUsersOnlySeeTheirOwnPodcasts(t *testing.T) {
 func TestEpisodePaging(t *testing.T) {
 	a := newApp(t, nil)
 	token := a.signUp(models.LinkInvite, "scott")
-	a.request("POST", "/subscriptions", token, gin.H{"rss": feedServer(t, 11).URL}, 201)
+	_, podcast := a.request("POST", "/subscriptions", token, gin.H{"rss": feedServer(t, 11).URL}, 201)
+	if podcast["episode_count"] != 11.0 {
+		t.Errorf("got a count of %v, want 11", podcast["episode_count"])
+	}
 	for _, sort := range []string{"asc", "desc"} {
 		var all []models.Episode
 		cursor := ""

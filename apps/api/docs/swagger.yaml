@@ -305,6 +305,8 @@ definitions:
         type: string
       description:
         type: string
+      episode_count:
+        type: integer
       hide_new:
         description: from the list of new episodes
         type: boolean

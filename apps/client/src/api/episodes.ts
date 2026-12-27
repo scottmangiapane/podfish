@@ -10,12 +10,12 @@ import { progress } from "@/player/progress";
 
 const PAGE_SIZE = 50;
 
-export function useEpisodes(podcast: TPodcast | undefined) {
+export function useEpisodes(podcast: TPodcast | undefined, isOldestFirst: boolean) {
   return useInfiniteQuery({
-    ...pagesOf({ podcast_id: podcast?.podcast_id ?? "" }),
+    ...pagesOf({ podcast_id: podcast?.podcast_id ?? "", sort: isOldestFirst ? "asc" : "desc" }),
     enabled: podcast !== undefined,
     // Including the sync time reloads the list once new episodes have arrived.
-    queryKey: ["episodes", podcast?.podcast_id, podcast?.last_sync_at],
+    queryKey: ["episodes", podcast?.podcast_id, podcast?.last_sync_at, isOldestFirst],
     refetchInterval: (query) => query.state.data?.pages.some((page) => page.some(isWaiting)) ? SAVE_CHECK_MS : false,
   });
 }
@@ -30,7 +30,7 @@ export function useEpisodeSearch(search: string) {
   });
 }
 
-function pagesOf(filter: { podcast_id: string } | { search: string }) {
+function pagesOf(filter: { podcast_id: string; sort: "asc" | "desc" } | { search: string }) {
   return {
     getNextPageParam: (page: TEpisode[]) => page.length === PAGE_SIZE ? page[page.length - 1].episode_id : undefined,
     initialPageParam: "",
