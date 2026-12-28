@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { Link, usePathname, useRouter } from "expo-router";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
@@ -47,6 +48,23 @@ export default function Sidebar() {
         width: insets.left + 256,
       }}
     >
+      <Link asChild dismissTo href="/">
+        <Touchable
+          accessibilityLabel="Podfish home"
+          style={{
+            alignItems: "center",
+            alignSelf: "flex-start",
+            flexDirection: "row",
+            gap: 12,
+            marginBottom: 8,
+            minHeight: 44,
+            paddingHorizontal: 8,
+          }}
+        >
+          <Image aria-hidden contentFit="contain" source={require("@/../assets/logo.svg")} style={{ height: 32, width: 36 }} />
+          <Text size={20} weight="bold">Podfish</Text>
+        </Touchable>
+      </Link>
       <View
         style={{
           alignItems: "center",
