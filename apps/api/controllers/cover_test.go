@@ -2,9 +2,12 @@ package controllers
 
 import (
 	"image"
+	"image/color"
+	"image/draw"
 	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"podfish/api/models"
@@ -18,7 +21,9 @@ func TestCovers(t *testing.T) {
 			w.WriteHeader(500)
 			return
 		}
-		png.Encode(w, image.NewRGBA(image.Rect(0, 0, 10, 10)))
+		cover := image.NewRGBA(image.Rect(0, 0, 10, 10))
+		draw.Draw(cover, cover.Bounds(), image.NewUniform(color.RGBA{R: 200, A: 255}), image.Point{}, draw.Src)
+		png.Encode(w, cover)
 	}))
 	defer images.Close()
 	a := newApp(t, nil)
@@ -44,6 +49,11 @@ func TestCovers(t *testing.T) {
 	}
 	a.request("GET", podcastCover, token, nil, 304, "If-None-Match", etag)
 
+	a.request("GET", episodeCover+"/color", other, nil, 404)
+	if _, body := a.request("GET", episodeCover+"/color", token, nil, 200); !strings.HasPrefix(body["color"].(string), "#c") {
+		t.Errorf("got %v, want a red", body["color"])
+	}
+
 	res, _ = a.request("GET", episodeCover, token, nil, 200)
 	if res.Header().Get("ETag") != etag {
 		t.Fatal("an episode without a cover should use the podcast's")
@@ -53,4 +63,5 @@ func TestCovers(t *testing.T) {
 	if res.Header().Get("Cache-Control") != "no-store" {
 		t.Fatal("failures shouldn't be cached")
 	}
+	a.request("GET", episodeCover+"/color", token, nil, 502)
 }

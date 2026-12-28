@@ -20,7 +20,7 @@ export default function PodcastIntro({ author, coverPath, description, imageUrl,
     <>
       <BackButton />
       <CoverHeader path={coverPath} title={title} url={imageUrl}>
-        <Text numberOfLines={4} role="heading" size={isWide ? 32 : 24} weight="bold">{title}</Text>
+        <Text numberOfLines={4} role="heading" size={isWide ? 40 : 24} weight="bold">{title}</Text>
         {author !== "" && <Text color="accent" numberOfLines={2} weight="semibold">{author}</Text>}
       </CoverHeader>
       <PodcastDescription html={description} onCollapse={onCollapse} />

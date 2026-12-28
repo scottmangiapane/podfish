@@ -1,5 +1,12 @@
 basePath: /api/v1
 definitions:
+  controllers.coverColor:
+    properties:
+      color:
+        description: Empty if it's close to black and white
+        example: '#1a2b3c'
+        type: string
+    type: object
   controllers.discoverResponse:
     properties:
       is_enabled:
@@ -681,6 +688,23 @@ paths:
             type: file
       summary: Get our copy of an episode's cover, or its podcast's if it doesn't
         have one
+      tags:
+      - episodes
+  /episodes/{id}/cover/color:
+    get:
+      parameters:
+      - description: Episode ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.coverColor'
+      summary: Get the main color of an episode's cover, or of its podcast's if it
+        doesn't have one
       tags:
       - episodes
   /episodes/in-progress:

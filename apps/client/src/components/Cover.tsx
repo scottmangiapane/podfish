@@ -10,13 +10,14 @@ import { RADIUS, useColors } from "@/theme";
 interface TProps {
   large?: boolean;
   path: string;
+  raised?: boolean; // Adds a larger shadow.
   radius?: keyof typeof RADIUS;
   size: number;
   title: string;
   url: string;
 }
 
-export default function Cover({ large = false, path, radius = "medium", size, title, url }: TProps) {
+export default function Cover({ large = false, path, raised = false, radius = "medium", size, title, url }: TProps) {
   const colors = useColors();
   session.use((state) => state); // The sources below depend on it.
   const [failed, setFailed] = useState<{ large: boolean; url: string } | null>(null);
@@ -32,6 +33,7 @@ export default function Cover({ large = false, path, radius = "medium", size, ti
         aspectRatio: 1,
         backgroundColor: colors.card,
         borderRadius: RADIUS[radius],
+        boxShadow: raised ? `${colors.coverEdge}, 0 10px 28px rgba(0, 0, 0, 0.25)` : colors.coverEdge,
         justifyContent: "center",
         overflow: "hidden",
         width: size,
@@ -52,16 +54,6 @@ export default function Cover({ large = false, path, radius = "medium", size, ti
       ) : (
         <Text aria-hidden color="dim" size={20} weight="bold">{title.charAt(0).toUpperCase()}</Text>
       )}
-      <View // Keeps covers from blending in to the page. It's on top so that it follows the cover's own colors.
-        style={{
-          borderColor: colors.coverBorder,
-          borderRadius: RADIUS[radius],
-          borderWidth: 1,
-          inset: 0,
-          pointerEvents: "none",
-          position: "absolute",
-        }}
-      />
     </View>
   );
 }

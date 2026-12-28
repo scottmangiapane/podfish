@@ -6,7 +6,7 @@ import Icon, { type TIconName } from "@/components/Icon";
 import Message from "@/components/Message";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
-import { RADIUS, useColors, useIsWide, type TColors } from "@/theme";
+import { RADIUS, TintedContext, useColors, useIsWide, type TColors } from "@/theme";
 
 interface TProps {
   children: ReactNode;
@@ -14,7 +14,11 @@ interface TProps {
   title: string;
 }
 
-export default function Sheet({ children, onClose, title }: TProps) {
+export default function Sheet(props: TProps) {
+  return <TintedContext value={false}><Contents {...props} /></TintedContext>; // It can be opened from the player.
+}
+
+function Contents({ children, onClose, title }: TProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const isWide = useIsWide();

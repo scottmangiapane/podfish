@@ -10,7 +10,7 @@ export const FONTS = {
 
 interface TProps extends TextProps {
   color?: keyof TColors;
-  size?: 12 | 14 | 16 | 20 | 24 | 28 | 32;
+  size?: 12 | 14 | 16 | 20 | 24 | 28 | 32 | 40;
   weight?: keyof typeof FONTS;
 }
 

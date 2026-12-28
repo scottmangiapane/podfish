@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 
+import { loadCoverColor } from "@/coverColors";
 import type { TTrack } from "@/player/Player";
 import { serverSource } from "@/serverSource";
 
@@ -11,11 +12,13 @@ export function coverSource(path: string, url: string, size: "large" | "small") 
   };
 }
 
-/** Puts an episode's covers in the image cache, so they're there without a connection. */
-export async function saveCovers({ artworkUrl, id }: TTrack) {
+/** Keeps an episode's covers and their color, so they're there without a connection. */
+export async function saveCovers(track: TTrack) {
+  const { artworkUrl, id } = track;
   if (!artworkUrl) return;
   const path = `/episodes/${id}/cover`;
   await Promise.allSettled([
+    loadCoverColor(track),
     Image.loadAsync(coverSource(path, artworkUrl, "small")),
     Image.loadAsync(coverSource(path, artworkUrl, "large")),
   ]);

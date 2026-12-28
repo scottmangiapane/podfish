@@ -15,8 +15,8 @@ interface TProps {
 export default function CoverHeader({ children, path, title, url }: TProps) {
   const isWide = useIsWide();
   return (
-    <View style={{ alignItems: "center", flexDirection: "row", gap: isWide ? 24 : 16 }}>
-      <Cover path={path} size={isWide ? 160 : 112} title={title} url={url} />
+    <View style={{ alignItems: "center", flexDirection: "row", gap: isWide ? 28 : 16 }}>
+      <Cover path={path} raised size={isWide ? 200 : 112} title={title} url={url} />
       <View style={{ flex: 1, gap: 4 }}>{children}</View>
     </View>
   );

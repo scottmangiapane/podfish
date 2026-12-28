@@ -1,4 +1,5 @@
 import { requireOptionalNativeModule } from "expo";
+import { createContext, useContext } from "react";
 import { Platform, useColorScheme, useWindowDimensions } from "react-native";
 
 import { read, write } from "@/storage";
@@ -18,7 +19,7 @@ const light = {
   accent: "#0b6e69",
   background: "#ffffff",
   card: "#edf2f1",
-  coverBorder: "rgba(0, 0, 0, 0.15)",
+  coverEdge: "0 1px 3px rgba(0, 0, 0, 0.2), 0 3px 10px rgba(0, 0, 0, 0.12)", // Keeps covers from blending in to the page.
   danger: "#b3261e",
   dim: "#56615f",
   line: "#dde4e2",
@@ -32,7 +33,7 @@ const dark: TColors = {
   accent: "#4fd1c5",
   background: "#12141b",
   card: "#232733",
-  coverBorder: "rgba(255, 255, 255, 0.15)",
+  coverEdge: "0 0 0 1px rgba(255, 255, 255, 0.08)", // Shadows wouldn't show up.
   danger: "#ff9d94",
   dim: "#a6abba",
   line: "#2d3240",
@@ -41,6 +42,23 @@ const dark: TColors = {
   sidebar: "#191c25",
   text: "#f3f4f8",
 };
+
+/** For on top of a cover's color, where solid grays would look out of place. */
+export const lightTinted: TColors = {
+  ...light,
+  card: "rgba(18, 24, 23, 0.07)",
+  line: "rgba(18, 24, 23, 0.18)",
+};
+
+export const darkTinted: TColors = {
+  ...dark,
+  card: "rgba(255, 255, 255, 0.14)",
+  dim: "#d3d6df",
+  line: "rgba(255, 255, 255, 0.22)",
+};
+
+/** Whether what's inside is on top of a cover's color. */
+export const TintedContext = createContext(false);
 
 interface TNativeAppearance {
   setAppearance(appearance: TAppearance): void;
@@ -69,7 +87,10 @@ export function useIsDark() {
 }
 
 export function useColors() {
-  return useIsDark() ? dark : light;
+  const isDark = useIsDark();
+  const isTinted = useContext(TintedContext);
+  if (isTinted) return isDark ? darkTinted : lightTinted;
+  return isDark ? dark : light;
 }
 
 /** Wide windows get more space around things. */

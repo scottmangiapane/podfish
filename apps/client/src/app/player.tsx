@@ -3,6 +3,7 @@ import { useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Cover from "@/components/Cover";
+import CoverTint from "@/components/CoverTint";
 import IconButton from "@/components/IconButton";
 import PlayControls from "@/components/PlayControls";
 import PlayerMenu from "@/components/PlayerMenu";
@@ -41,7 +42,7 @@ export default function Player() {
   if (!track || isHidden) return null;
 
   const cover = coverSize >= MIN_COVER && (
-    <Cover large path={`/episodes/${track.id}/cover`} radius="large" size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
+    <Cover large path={`/episodes/${track.id}/cover`} radius="large" raised size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
   );
   const controls = (
     <>
@@ -56,47 +57,49 @@ export default function Player() {
   return (
     <SwipeDown onSwipe={() => leavePlayer()}>
       <View style={{ backgroundColor: colors.background, flex: 1 }}>
-        <View
-          style={{
-            alignSelf: "center",
-            flex: 1,
-            maxWidth: isSideways ? undefined : 520,
-            paddingBottom: insets.bottom + (isSideways ? 12 : 20),
-            paddingLeft: insets.left + 24,
-            paddingRight: insets.right + 24,
-            paddingTop: insets.top + 8,
-            width: "100%",
-          }}
-        >
-          <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: -12 }}>
-            <IconButton
-              icon="keyboard-arrow-down"
-              iconSize={32}
-              label="Close player"
-              onPress={() => leavePlayer()}
-            />
-            {!isSideways && <Text color="dim" size={14} weight="semibold">Now playing</Text>}
-            <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
-              {isSideways && <><VolumeControl opensDown /><SpeedButton /></>}
-              <PlayerMenu />
-            </View>
-          </View>
-          {isSideways ? (
-            <View style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 32 }}>
-              {cover}
-              <View style={{ flex: 1 }}>{controls}</View>
-            </View>
-          ) : (
-            <>
-              <View style={{ alignItems: "center", flex: 1, justifyContent: "center" }}>{cover}</View>
-              {controls}
-              <View style={{ alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "center" }}>
-                <VolumeControl />
-                <SpeedButton />
+        <CoverTint track={track}>
+          <View
+            style={{
+              alignSelf: "center",
+              flex: 1,
+              maxWidth: isSideways ? undefined : 520,
+              paddingBottom: insets.bottom + (isSideways ? 12 : 20),
+              paddingLeft: insets.left + 24,
+              paddingRight: insets.right + 24,
+              paddingTop: insets.top + 8,
+              width: "100%",
+            }}
+          >
+            <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: -12 }}>
+              <IconButton
+                icon="keyboard-arrow-down"
+                iconSize={32}
+                label="Close player"
+                onPress={() => leavePlayer()}
+              />
+              {!isSideways && <Text color="dim" size={14} weight="semibold">Now playing</Text>}
+              <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
+                {isSideways && <><VolumeControl opensDown /><SpeedButton /></>}
+                <PlayerMenu />
               </View>
-            </>
-          )}
-        </View>
+            </View>
+            {isSideways ? (
+              <View style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 32 }}>
+                {cover}
+                <View style={{ flex: 1 }}>{controls}</View>
+              </View>
+            ) : (
+              <>
+                <View style={{ alignItems: "center", flex: 1, justifyContent: "center" }}>{cover}</View>
+                {controls}
+                <View style={{ alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "center" }}>
+                  <VolumeControl />
+                  <SpeedButton />
+                </View>
+              </>
+            )}
+          </View>
+        </CoverTint>
       </View>
     </SwipeDown>
   );

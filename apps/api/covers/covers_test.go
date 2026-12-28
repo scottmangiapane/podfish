@@ -128,6 +128,30 @@ func TestAverage(t *testing.T) {
 	}
 }
 
+func TestMainColor(t *testing.T) {
+	black, white := color.RGBA{A: 255}, color.RGBA{255, 255, 255, 255}
+	red, blue := color.RGBA{200, 0, 10, 255}, color.RGBA{0, 0, 200, 255}
+	for name, test := range map[string]struct {
+		stripes []color.RGBA
+		want    string
+	}{
+		"gray":                          {[]color.RGBA{black, white, {128, 128, 128, 255}}, ""},
+		"mostly black":                  {[]color.RGBA{black, black, black, blue}, "#0000c8"},
+		"the most common color":         {[]color.RGBA{red, blue, red, white}, "#c8000a"},
+		"both sides of the color wheel": {[]color.RGBA{{200, 0, 10, 255}, {200, 10, 0, 255}, blue}, "#c80505"},
+	} {
+		img := image.NewRGBA(image.Rect(0, 0, 10*len(test.stripes), 40))
+		for x := range img.Bounds().Dx() {
+			for y := range 40 {
+				img.SetRGBA(x, y, test.stripes[x/10])
+			}
+		}
+		if got := mainColor(img); got != test.want {
+			t.Errorf("%s: got %q, want %q", name, got, test.want)
+		}
+	}
+}
+
 func TestDeleteUnused(t *testing.T) {
 	store := newStore(t)
 	for name, age := range map[string]time.Duration{"old.jpg": keepUnused + time.Hour, "recent.jpg": keepUnused - time.Hour} {

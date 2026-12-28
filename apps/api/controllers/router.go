@@ -81,6 +81,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, dir *directory.Directory, service
 	authorized.GET("/episodes/:id", ctl.GetEpisode)
 	authorized.GET("/episodes/:id/audio", ctl.GetEpisodeAudio)
 	authorized.GET("/episodes/:id/cover", ctl.GetEpisodeCover)
+	authorized.GET("/episodes/:id/cover/color", ctl.GetEpisodeCoverColor)
 	authorized.GET("/episodes/in-progress", ctl.GetInProgressEpisodes)
 	authorized.GET("/episodes/new", ctl.GetNewEpisodes)
 
