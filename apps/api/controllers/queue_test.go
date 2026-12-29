@@ -156,3 +156,24 @@ func TestNewAndInProgressEpisodes(t *testing.T) {
 	a.request("PUT", path, token, gin.H{"hide_new": false}, 200)
 	a.expectIDs(a.list(token, "/episodes/new"), ids[3])
 }
+
+func TestNextEpisodes(t *testing.T) {
+	a := newApp(t, nil)
+	token := a.signUp(models.LinkSetup, "scott")
+	ids := a.episodeIDs(token, 6) // newest first
+	next := func(id string) []string { return a.list(token, "/episodes/"+id+"/next") }
+
+	a.expectIDs(next(ids[3]), ids[2], ids[1], ids[0], ids[4], ids[5])
+	a.expectIDs(next(ids[0]), ids[1], ids[2], ids[3], ids[4], ids[5])
+
+	// Finished ones are skipped, but not those that were only started.
+	a.sync(token, 0, gin.H{"episode_id": ids[2], "position": 0, "played": true, "age_ms": 0}, listened(ids[1], 100, 0))
+	a.expectIDs(next(ids[3]), ids[1], ids[0], ids[4], ids[5])
+
+	// Removed ones may not play anymore.
+	a.db.Exec("UPDATE episodes SET in_feed = FALSE WHERE episode_id = ?", ids[4])
+	a.expectIDs(next(ids[3]), ids[1], ids[0], ids[5])
+
+	other := a.signUp(models.LinkInvite, "other")
+	a.request("GET", "/episodes/"+ids[0]+"/next", other, nil, 404)
+}

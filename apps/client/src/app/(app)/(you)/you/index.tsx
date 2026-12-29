@@ -6,9 +6,11 @@ import Button from "@/components/Button";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
-import { SettingsLink, SettingsSection } from "@/components/Settings";
+import { SettingsLink, SettingsRow, SettingsSection } from "@/components/Settings";
 import Text from "@/components/Text";
+import Toggle from "@/components/Toggle";
 import Touchable from "@/components/Touchable";
+import { autoplay } from "@/player/autoplay";
 import { downloads } from "@/player/downloads";
 import { session } from "@/session";
 import { RADIUS, setAppearance, useAppearance, useColors, type TAppearance } from "@/theme";
@@ -24,6 +26,7 @@ const APPEARANCES: { label: string; value: TAppearance }[] = [
 
 export default function You() {
   const appearance = useAppearance();
+  const autoplays = autoplay.use(({ enabled }) => enabled);
   const colors = useColors();
   const user = session.use((state) => state.user);
   const mutation = useMutation({ mutationFn: signOut });
@@ -56,11 +59,12 @@ export default function You() {
           })}
         </View>
       </SettingsSection>
-      {downloads.isSupported && (
-        <SettingsSection title="Listening">
-          <SettingsLink href="/you/downloads" label="Downloads" />
-        </SettingsSection>
-      )}
+      <SettingsSection title="Listening">
+        <SettingsRow detail="When Up Next is empty, keep playing the same podcast" label="Autoplay">
+          <Toggle label="Autoplay" onChange={autoplay.setEnabled} value={autoplays} />
+        </SettingsRow>
+        {downloads.isSupported && <SettingsLink href="/you/downloads" label="Downloads" />}
+      </SettingsSection>
       <SettingsSection title="Account">
         <SettingsLink href="/you/account" label="Change password" />
         <SettingsLink href="/you/devices" label="Signed-in devices" />

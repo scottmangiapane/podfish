@@ -16,6 +16,7 @@ import (
 
 const (
 	maxListedEpisodes = 500
+	maxNextEpisodes   = 10
 	newEpisodeAge     = 14 * 24 * time.Hour
 )
 
@@ -40,13 +41,15 @@ type episodeDetails struct {
 	InFeed      bool   `json:"in_feed"`
 }
 
+const listedColumns = `episodes.*, podcasts.title AS podcast_title, podcasts.image_url AS podcast_image_url, CASE
+	WHEN saved_episodes.path <> '' THEN 'saved'
+	WHEN saved_episodes.next_attempt_at IS NOT NULL THEN 'waiting'
+	WHEN saved_episodes.error <> '' THEN 'failed'
+	ELSE '' END AS save_state`
+
 func listEpisodes(db *gorm.DB, userID string) *gorm.DB {
 	return subscribed(db, userID, "episodes").
-		Select(`episodes.*, podcasts.title AS podcast_title, podcasts.image_url AS podcast_image_url, CASE
-			WHEN saved_episodes.path <> '' THEN 'saved'
-			WHEN saved_episodes.next_attempt_at IS NOT NULL THEN 'waiting'
-			WHEN saved_episodes.error <> '' THEN 'failed'
-			ELSE '' END AS save_state`).
+		Select(listedColumns).
 		Joins("JOIN podcasts ON podcasts.podcast_id = episodes.podcast_id").
 		Joins("LEFT JOIN saved_episodes ON saved_episodes.episode_id = episodes.episode_id")
 }
@@ -169,6 +172,39 @@ func (ctl *Controller) GetEpisode(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, details)
+}
+
+// @Tags episodes
+// @Summary What to play after an episode
+// @Description Unfinished episodes of the same podcast. Newer ones come first, starting with the oldest of them.
+// @Description After those are older ones, starting with the most recent.
+// @Router /episodes/{id}/next [get]
+// @Param id path string true "Episode ID"
+// @Success 200 {object} []controllers.listedEpisode
+func (ctl *Controller) GetNextEpisodes(c *gin.Context) {
+	episode, ok := ctl.findEpisode(c, c.Param("id"))
+	if !ok {
+		return
+	}
+	userID := middleware.GetUserID(c)
+	episodes := []listedEpisode{}
+	err := ctl.db.
+		Table("(?) AS listed", listEpisodes(ctl.db, userID).
+			Select(listedColumns+", (episodes.published_at, episodes.episode_id) > (?, ?) AS is_newer", episode.PublishedAt, episode.EpisodeID).
+			Joins("LEFT JOIN progress ON progress.episode_id = episodes.episode_id AND progress.user_id = ?", userID).
+			Where("episodes.podcast_id = ? AND episodes.episode_id <> ?", episode.PodcastID, episode.EpisodeID).
+			Where("progress.episode_id IS NULL OR NOT progress.played").
+			Where("episodes.in_feed OR saved_episodes.path <> ''")). // Others may not play anymore.
+		Order(`is_newer DESC,
+			CASE WHEN is_newer THEN published_at END, CASE WHEN is_newer THEN episode_id END,
+			published_at DESC, episode_id DESC`).
+		Limit(maxNextEpisodes).
+		Find(&episodes).Error
+	if err != nil {
+		middleware.AbortInternal(c, "get next episodes", err)
+		return
+	}
+	c.JSON(http.StatusOK, episodes)
 }
 
 func (ctl *Controller) findEpisode(c *gin.Context, id string) (*models.Episode, bool) {

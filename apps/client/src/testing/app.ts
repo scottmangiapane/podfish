@@ -34,6 +34,7 @@ export function resetDevice() {
 export function openApp(username = "tester") {
   localStorage.setItem("session.user", JSON.stringify({ user_id: username, username }));
   jest.resetModules();
+  const { autoplay } = require("@/player/autoplay") as typeof import("@/player/autoplay");
   const { createAudioPlayer } = require("expo-audio") as typeof import("expo-audio");
   const { downloader } = require("@/player/downloader") as typeof import("@/player/downloader");
   const { downloads } = require("@/player/downloads") as typeof import("@/player/downloads");
@@ -68,6 +69,7 @@ export function openApp(username = "tester") {
     queue,
     report,
     session,
+    setAutoplay: autoplay.setEnabled,
 
     /** Plays an episode and lets it load. */
     play(track: TTrack) {

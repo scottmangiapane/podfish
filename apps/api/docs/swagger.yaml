@@ -707,6 +707,27 @@ paths:
         doesn't have one
       tags:
       - episodes
+  /episodes/{id}/next:
+    get:
+      description: |-
+        Unfinished episodes of the same podcast. Newer ones come first, starting with the oldest of them.
+        After those are older ones, starting with the most recent.
+      parameters:
+      - description: Episode ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.listedEpisode'
+            type: array
+      summary: What to play after an episode
+      tags:
+      - episodes
   /episodes/in-progress:
     get:
       responses:

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Platform, Switch, View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { parseServerURL, signIn } from "@/api/auth";
 import { useNeedsSetup } from "@/api/users";
@@ -9,13 +9,12 @@ import Button from "@/components/Button";
 import Field from "@/components/Field";
 import Message from "@/components/Message";
 import Text from "@/components/Text";
+import Toggle from "@/components/Toggle";
 import { session } from "@/session";
-import { useColors } from "@/theme";
 
 const isWeb = Platform.OS === "web";
 
 export default function SignIn() {
-  const colors = useColors();
   const [server, setServer] = useState(session.get().serverURL);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -56,14 +55,7 @@ export default function SignIn() {
       {isWeb && (
         <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between", minHeight: 44 }}>
           <Text>Stay signed in</Text>
-          <Switch
-            accessibilityLabel="Stay signed in"
-            onValueChange={setRememberMe}
-            thumbColor="#ffffff"
-            trackColor={{ false: colors.border, true: colors.accent }}
-            value={rememberMe}
-            {...{ activeThumbColor: "#ffffff" }} // thumbColor only covers "off" on web.
-          />
+          <Toggle label="Stay signed in" onChange={setRememberMe} value={rememberMe} />
         </View>
       )}
       <Message error={mutation.error} />

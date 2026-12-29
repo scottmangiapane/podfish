@@ -1,3 +1,4 @@
+import { autoplay } from "@/player/autoplay";
 import { createExpoAudioPlayer } from "@/player/expoAudioPlayer";
 import type { TTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
@@ -34,6 +35,7 @@ const player = createExpoAudioPlayer();
 const savedTrack = read<TTrack | null>("playback.track", null);
 let loaded = false;
 let failed = false;
+let paused = false; // By someone, instead of while it loads.
 let lastSave = 0;
 let lastSync = 0;
 let startedAt = 0;
@@ -63,7 +65,12 @@ player.subscribe((status) => {
   }
   if (status.finished) return finish();
   const stopped = playing && !status.playing;
-  if (status.playing && !playing) markStarted();
+  if (stopped && !status.loading) paused = true;
+  if (status.playing && !playing) {
+    markStarted();
+    if (paused) autoplay.touch(); // This also notices the lock screen and headphones.
+    paused = false;
+  }
   store.set({
     position: status.position,
     duration: status.duration || duration,
@@ -96,24 +103,18 @@ export const playback = {
   use: store.use,
 
   playTrack(track: TTrack) {
+    autoplay.touch();
     const current = store.get();
     if (loaded && !failed && current.track?.id === track.id) return player.play();
     if (loaded) savePosition(current.position);
-    queue.remove(track.id);
-    setTrack(track);
-    store.set({ loading: true });
-    loaded = true;
-    failed = false;
-    markStarted();
-    player.load(track, store.get().position, current.rate);
-    player.play();
-    sync();
+    start(track);
   },
 
   toggle() {
     const { playing, track } = store.get();
     if (!track) return;
     if (!loaded || failed) return playback.playTrack(track); // Restored after a restart, or lost the connection.
+    autoplay.touch();
     if (playing) return player.pause();
     player.play();
     sync();
@@ -125,6 +126,7 @@ export const playback = {
 
   seekTo(seconds: number) {
     if (!store.get().track) return;
+    autoplay.touch();
     const position = Math.min(Math.max(seconds, 0), store.get().duration || Infinity);
     store.set({ position });
     if (loaded) player.seekTo(position);
@@ -171,19 +173,32 @@ export const playback = {
   },
 };
 
-/** Moves on to the next episode in the queue. If it shouldn't start playing, it's ready for later. */
+function start(track: TTrack) {
+  queue.remove(track.id);
+  setTrack(track);
+  store.set({ loading: true });
+  loaded = true;
+  failed = false;
+  paused = false;
+  markStarted();
+  player.load(track, store.get().position, store.get().rate);
+  player.play();
+  sync();
+}
+
+/** Moves on to the next episode. If it shouldn't start playing, it's ready for later. */
 function finish(keepPlaying = true) {
   const { sleepAt, track } = store.get();
   if (track) progress.save(track.id, 0, true);
-  const next = queue.next();
+  const queued = queue.next();
+  const next = queued ?? (track && keepPlaying ? autoplay.next(track.id) : undefined);
   const isBedtime = sleepAt === "end-of-episode" || (sleepAt !== null && Date.now() >= sleepAt);
-  if (next && keepPlaying && !isBedtime) {
+  if (next && keepPlaying && !isBedtime && (queued || !autoplay.isIdle())) {
     // Not stopped first, because Android won't let a stopped app start again in the background.
-    loaded = false;
-    return playback.playTrack(next);
+    return start(next);
   }
   stop();
-  if (next) queue.remove(next.id);
+  if (queued) queue.remove(queued.id);
   setTrack(next ?? null);
   store.set({ sleepAt: null });
   sync();
@@ -210,6 +225,8 @@ function markStarted() {
 function sync() {
   lastSync = Date.now();
   void progress.sync();
+  const { track } = store.get();
+  if (loaded && track) void autoplay.prepare(track.id);
 }
 
 function savePosition(position: number) {
