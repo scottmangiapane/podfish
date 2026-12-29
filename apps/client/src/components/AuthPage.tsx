@@ -32,7 +32,7 @@ export default function AuthPage({ children, subtitle, title }: TProps) {
       >
         <View style={{ gap: 20, maxWidth: 400, width: "100%" }}>
           <View style={{ alignItems: "center", flexDirection: "row", gap: 12 }}>
-            <Image source={require("@/../assets/favicon.png")} style={{ height: 48, width: 48 }} />
+            <Image source={require("@/../assets/logo.svg")} style={{ height: 48, width: 48 }} />
             <Text size={20} weight="bold">Podfish</Text>
           </View>
           <View style={{ gap: 4 }}>
