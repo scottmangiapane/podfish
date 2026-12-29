@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { useRef, useState } from "react";
+import { RefreshControl, ScrollView, View, type ScrollViewInstance } from "react-native";
 
 import { useEpisodesInProgress } from "@/api/episodes";
 import ConfirmSheet from "@/components/ConfirmSheet";
@@ -15,6 +15,7 @@ import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
+import { useScrollToTop } from "@/scrollToTop";
 import { usePagePadding } from "@/theme";
 
 export default function UpNext() {
@@ -25,6 +26,8 @@ export default function UpNext() {
   const query = useEpisodesInProgress();
   const [confirming, setConfirming] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
+  useScrollToTop(scroll);
 
   const secondsLeft = tracks.reduce((sum, { duration, id }) => sum + Math.max(0, duration - (saved[id]?.position ?? 0)), 0);
   const queuedIds = new Set(tracks.map(({ id }) => id));
@@ -53,6 +56,7 @@ export default function UpNext() {
       <OfflineBar />
       <ScrollView
         contentContainerStyle={{ padding, paddingTop: 8 }}
+        ref={scroll}
         refreshControl={<RefreshControl onRefresh={() => void Promise.all([query.refetch(), queue.sync()])} refreshing={query.isRefetching} />}
         scrollEnabled={!dragging}
       >

@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { useRef } from "react";
 import { FlatList, View } from "react-native";
 
 import { useAddHref } from "@/api/discover";
@@ -11,6 +12,7 @@ import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/PodcastTile";
 import Text from "@/components/Text";
 import { podcastName } from "@/podcasts";
+import { useScrollToTop } from "@/scrollToTop";
 import { search } from "@/search";
 import { useNavigation, usePagePadding } from "@/theme";
 import { useCoverGrid } from "@/useCoverGrid";
@@ -22,6 +24,8 @@ export default function Podcasts() {
   const router = useRouter();
   const query = useSubscriptions();
   const podcasts = query.data;
+  const list = useRef<FlatList>(null);
+  useScrollToTop(list);
   const { columns, gap, measure, tileWidth } = useCoverGrid();
 
   function openSearch() {
@@ -58,6 +62,7 @@ export default function Podcasts() {
           }
           numColumns={columns}
           onRefresh={() => void query.refetch()}
+          ref={list}
           refreshing={query.isRefetching}
           renderItem={({ item }) => (
             <PodcastTile

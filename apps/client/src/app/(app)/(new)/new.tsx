@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SectionList, View } from "react-native";
 
 import { useNewEpisodes } from "@/api/episodes";
@@ -17,6 +17,7 @@ import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
 import { podcastName } from "@/podcasts";
+import { useScrollToTop } from "@/scrollToTop";
 import { usePagePadding } from "@/theme";
 
 export default function New() {
@@ -25,6 +26,8 @@ export default function New() {
   const currentId = playback.use((state) => state.track?.id);
   const query = useNewEpisodes();
   const [choosing, setChoosing] = useState(false);
+  const list = useRef<SectionList>(null);
+  useScrollToTop(list);
 
   // Something you've just started stays put, instead of moving the list under your finger.
   const unstarted = query.data?.filter(({ episode_id: id }) =>
@@ -44,6 +47,7 @@ export default function New() {
           keyExtractor={([episode]) => episode.episode_id}
           ListEmptyComponent={<Text color="dim">{"You're all caught up. Episodes from the last two weeks show up here."}</Text>}
           onRefresh={() => void query.refetch()}
+          ref={list}
           refreshing={query.isRefetching}
           renderItem={({ item }) => item.length === 1 ? <TrackRow track={toTrack(item[0])} /> : <GroupRow episodes={item} />}
           renderSectionFooter={() => <View style={{ height: 16 }} />}

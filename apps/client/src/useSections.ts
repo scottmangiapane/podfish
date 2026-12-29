@@ -2,6 +2,7 @@ import { useNavigationContainerRef, useRouter, useSegments, type LinkProps } fro
 import { useState } from "react";
 
 import { SECTIONS, type TSection } from "@/navigation";
+import { scrollToTop } from "@/scrollToTop";
 
 type TPressEvent = Parameters<NonNullable<LinkProps["onPress"]>>[0];
 
@@ -13,15 +14,15 @@ export function useSections() {
   const [current, setCurrent] = useState(newest ?? SECTIONS[0]);
   if (newest && newest !== current) setCurrent(newest); // The full-screen player isn't in a section, so this stays.
 
-  /** The section they're in goes to its main page. The others open where they left off. */
+  /** The section they're in goes to its main page, or to the top if it's already there. The others open where they left off. */
   function linkTo(section: TSection) {
     return {
       href: section.href,
       onPress: (event: TPressEvent) => {
         if (opensElsewhere(event)) return;
         event.preventDefault();
-        if (section === current) router.dismissTo(section.href);
-        else navigation.dispatch({ type: "JUMP_TO", payload: { name: section.group } });
+        if (section !== current) navigation.dispatch({ type: "JUMP_TO", payload: { name: section.group } });
+        else if (!scrollToTop()) router.dismissTo(section.href);
       },
     };
   }

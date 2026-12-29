@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
-import { KeyboardAvoidingView, ScrollView, View } from "react-native";
+import { useRef, type ReactNode } from "react";
+import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import BackButton from "@/components/BackButton";
 import Text from "@/components/Text";
 import { usePageTitle } from "@/pageTitle";
+import { useScrollToTop } from "@/scrollToTop";
 import { useIsWide, usePagePadding } from "@/theme";
 
 interface THeaderProps {
@@ -46,12 +47,15 @@ interface TPageProps extends THeaderProps {
 /** A scrolling page for forms and settings. */
 export default function Page({ children, ...header }: TPageProps) {
   const padding = usePagePadding();
+  const scroll = useRef<ScrollViewInstance>(null);
+  useScrollToTop(header.hasBack ? null : scroll);
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <PageHeader {...header} />
       <ScrollView
         contentContainerStyle={{ gap: 20, maxWidth: 640, padding, paddingTop: 8 }}
         keyboardShouldPersistTaps="handled"
+        ref={scroll}
       >
         {children}
       </ScrollView>
