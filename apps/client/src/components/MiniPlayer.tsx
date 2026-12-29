@@ -28,7 +28,6 @@ export default function MiniPlayer() {
           marginBottom: navigation === "tabs" ? 0 : 8, // Tabs already keep it away from the edge.
           marginHorizontal: 12,
           marginTop: 8,
-          overflow: "hidden",
         }}
       >
         <View style={{ alignItems: "center", flexDirection: "row", padding: 8 }}>
@@ -57,7 +56,10 @@ export default function MiniPlayer() {
             onPress={playback.toggle}
           />
         </View>
-        <ProgressBar progress={duration > 0 ? position / duration : 0} />
+        {/* Away from the edges, where it would look like a thick border. */}
+        <View style={{ marginBottom: 4, marginHorizontal: 8 }}>
+          <ProgressBar progress={duration > 0 ? position / duration : 0} />
+        </View>
       </View>
     </SwipeUp>
   );
