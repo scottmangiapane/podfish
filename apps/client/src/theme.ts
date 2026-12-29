@@ -11,10 +11,6 @@ export type TColors = typeof light;
 const WIDE_LAYOUT = 840;
 const SIDEWAYS_PHONE = 560; // Upright phones are narrower, even when the keyboard makes them short.
 
-// What keeps covers and the player from blending in to the page. Shadows wouldn't show up in the dark theme.
-const DARK_EDGE = "0 0 0 1px rgba(255, 255, 255, 0.08)";
-const LIGHT_EDGE = "0 1px 3px rgba(0, 0, 0, 0.2), 0 3px 10px rgba(0, 0, 0, 0.12)";
-
 // Gaps, padding, and sizes are multiples of 4.
 export const RADIUS = { small: 8, medium: 12, large: 20 };
 
@@ -25,9 +21,7 @@ const light = {
   card: "#edf2f1",
   danger: "#b3261e",
   dim: "#56615f",
-  edge: LIGHT_EDGE,
-  edgeAbove: "0 -2px 16px rgba(0, 0, 0, 0.12)", // For what's at the bottom of the screen.
-  edgeRaised: `${LIGHT_EDGE}, 0 10px 28px rgba(0, 0, 0, 0.25)`,
+  edge: "0 0 0 1px rgba(0, 0, 0, 0.1)", // Keeps covers and the mini player from blending in to the page.
   line: "#dde4e2",
   onAccent: "#ffffff",
   player: "#ffffff", // The play bar and mini player.
@@ -42,9 +36,7 @@ const dark: TColors = {
   card: "#232733",
   danger: "#ff9d94",
   dim: "#a6abba",
-  edge: DARK_EDGE,
-  edgeAbove: DARK_EDGE,
-  edgeRaised: DARK_EDGE,
+  edge: "0 0 0 1px rgba(255, 255, 255, 0.08)",
   line: "#2d3240",
   onAccent: "#06201e",
   player: "#232733",

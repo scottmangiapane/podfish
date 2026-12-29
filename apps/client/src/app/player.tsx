@@ -42,7 +42,7 @@ export default function Player() {
   if (!track || isHidden) return null;
 
   const cover = coverSize >= MIN_COVER && (
-    <Cover large path={`/episodes/${track.id}/cover`} radius="large" raised size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
+    <Cover large path={`/episodes/${track.id}/cover`} radius="large" size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
   );
   const controls = (
     <>

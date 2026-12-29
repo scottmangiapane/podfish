@@ -21,7 +21,8 @@ export default function PlayBar() {
       style={{
         alignItems: "center",
         backgroundColor: colors.player,
-        boxShadow: colors.edgeAbove,
+        borderColor: colors.line,
+        borderTopWidth: 1,
         flexDirection: "row",
         gap: 16,
         paddingHorizontal: 20,

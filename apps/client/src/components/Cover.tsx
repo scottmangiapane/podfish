@@ -10,14 +10,13 @@ import { RADIUS, useColors } from "@/theme";
 interface TProps {
   large?: boolean;
   path: string;
-  raised?: boolean; // Has a larger shadow in the light theme.
   radius?: keyof typeof RADIUS;
   size: number;
   title: string;
   url: string;
 }
 
-export default function Cover({ large = false, path, raised = false, radius = "medium", size, title, url }: TProps) {
+export default function Cover({ large = false, path, radius = "medium", size, title, url }: TProps) {
   const colors = useColors();
   session.use((state) => state); // The sources below depend on it.
   const [failed, setFailed] = useState<{ large: boolean; url: string } | null>(null);
@@ -33,7 +32,7 @@ export default function Cover({ large = false, path, raised = false, radius = "m
         aspectRatio: 1,
         backgroundColor: colors.card,
         borderRadius: RADIUS[radius],
-        boxShadow: raised ? colors.edgeRaised : colors.edge,
+        boxShadow: colors.edge,
         justifyContent: "center",
         overflow: "hidden",
         width: size,
