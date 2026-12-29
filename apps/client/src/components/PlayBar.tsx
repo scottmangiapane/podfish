@@ -20,9 +20,8 @@ export default function PlayBar() {
     <View
       style={{
         alignItems: "center",
-        backgroundColor: colors.card,
-        borderColor: colors.line,
-        borderTopWidth: 1,
+        backgroundColor: colors.player,
+        boxShadow: colors.edgeAbove,
         flexDirection: "row",
         gap: 16,
         paddingHorizontal: 20,

@@ -22,8 +22,9 @@ export default function MiniPlayer() {
     <SwipeUp onSwipe={() => router.navigate("/player")}>
       <View
         style={{
-          backgroundColor: colors.card,
+          backgroundColor: colors.player,
           borderRadius: RADIUS.medium,
+          boxShadow: colors.edge,
           marginBottom: navigation === "tabs" ? 0 : 8, // Tabs already keep it away from the edge.
           marginHorizontal: 12,
           marginTop: 8,

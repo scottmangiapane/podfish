@@ -10,7 +10,7 @@ import { RADIUS, useColors } from "@/theme";
 interface TProps {
   large?: boolean;
   path: string;
-  raised?: boolean; // Adds a larger shadow.
+  raised?: boolean; // Has a larger shadow in the light theme.
   radius?: keyof typeof RADIUS;
   size: number;
   title: string;
@@ -33,7 +33,7 @@ export default function Cover({ large = false, path, raised = false, radius = "m
         aspectRatio: 1,
         backgroundColor: colors.card,
         borderRadius: RADIUS[radius],
-        boxShadow: raised ? `${colors.coverEdge}, 0 10px 28px rgba(0, 0, 0, 0.25)` : colors.coverEdge,
+        boxShadow: raised ? colors.edgeRaised : colors.edge,
         justifyContent: "center",
         overflow: "hidden",
         width: size,
