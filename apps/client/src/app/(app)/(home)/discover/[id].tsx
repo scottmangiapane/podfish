@@ -88,7 +88,7 @@ function LatestEpisodes({ preview }: { preview: TPodcastPreview }) {
         <View key={index} style={{ borderColor: colors.line, borderTopWidth: 1, gap: 4, paddingVertical: 12 }}>
           <Text numberOfLines={2} weight="semibold">{title}</Text>
           <Text color="dim" size={14}>
-            {[published_at && formatDate(published_at), duration > 0 && formatDuration(duration)].filter(Boolean).join(" · ")}
+            {[published_at && formatDate(published_at), duration > 0 && formatDuration(duration)].filter(Boolean).join(", ")}
           </Text>
         </View>
       ))}

@@ -95,7 +95,7 @@ function Results({ words }: { words: string }) {
             mark={subscribed && <Icon color="accent" name="check" size={16} />}
             onPress={() => router.push(hrefFor(item, subscribed))}
             podcastTitle={item.title}
-            subtitle={[subscribed && "Subscribed", item.author].filter(Boolean).join(" · ")}
+            subtitle={[subscribed && "Subscribed", item.author].filter(Boolean).join(", ")}
             title={item.title}
           >
             <View style={{ alignItems: "center", width: 44 }}><Icon color="dim" name="chevron-right" /></View>
@@ -124,7 +124,7 @@ function Trending() {
           keyboardDismissMode="on-drag"
           keyExtractor={(podcast) => String(podcast.id)}
           ListEmptyComponent={
-            query.data ? <Text color="dim">Nothing is trending here right now</Text> : <LoadStatus hasOfflineBar query={query} />
+            query.data ? <Text color="dim">Nothing is trending here right now.</Text> : <LoadStatus hasOfflineBar query={query} />
           }
           ListFooterComponent={<OtherWays />}
           ListHeaderComponent={

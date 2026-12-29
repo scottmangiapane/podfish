@@ -25,7 +25,7 @@ export default function Field({ hint, label, ...props }: TProps) {
         {...props}
         style={{
           backgroundColor: colors.background,
-          borderColor: focused ? colors.accent : colors.dim,
+          borderColor: focused ? colors.accent : colors.border,
           borderRadius: RADIUS.medium,
           borderWidth: 1,
           color: colors.text,

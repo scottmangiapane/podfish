@@ -30,6 +30,7 @@ export default function SaveItems({ onClose, onDelete, track }: TProps) {
       )}
       {isAdmin && state !== "" && (
         <SheetItem
+          color={state === "saved" ? "danger" : undefined}
           icon={state === "saved" ? "delete-outline" : "close"}
           label={state === "saved" ? "Delete from server" : "Don't save on server"}
           onPress={() => state === "saved" ? onDelete() : cancel.mutate(track.id, { onSuccess: onClose })}

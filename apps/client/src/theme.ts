@@ -18,6 +18,7 @@ export const RADIUS = { small: 8, medium: 12, large: 20 };
 const light = {
   accent: "#0b6e69",
   background: "#ffffff",
+  border: "#85908d", // For text fields. Light enough not to stand out, but still easy to see.
   card: "#edf2f1",
   danger: "#b3261e",
   dim: "#56615f",
@@ -33,6 +34,7 @@ const light = {
 const dark: TColors = {
   accent: "#4fd1c5",
   background: "#12141b",
+  border: "#697083",
   card: "#232733",
   danger: "#ff9d94",
   dim: "#a6abba",

@@ -60,7 +60,7 @@ export default function SignIn() {
             accessibilityLabel="Stay signed in"
             onValueChange={setRememberMe}
             thumbColor="#ffffff"
-            trackColor={{ false: colors.line, true: colors.accent }}
+            trackColor={{ false: colors.border, true: colors.accent }}
             value={rememberMe}
             {...{ activeThumbColor: "#ffffff" }} // thumbColor only covers "off" on web.
           />

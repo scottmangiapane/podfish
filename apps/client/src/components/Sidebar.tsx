@@ -69,7 +69,7 @@ export default function Sidebar() {
         style={{
           alignItems: "center",
           backgroundColor: colors.background,
-          borderColor: searchFocused ? colors.accent : colors.line,
+          borderColor: searchFocused ? colors.accent : colors.border,
           borderRadius: RADIUS.small,
           borderWidth: 1,
           flexDirection: "row",

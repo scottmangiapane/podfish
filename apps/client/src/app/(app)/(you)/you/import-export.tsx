@@ -31,7 +31,7 @@ export default function ImportExport() {
           private feeds, so be careful who you share it with.
         </Text>
         {!podcasts ? <LoadStatus query={query} /> : podcasts.length === 0 ? (
-          <Text>You don&apos;t have any podcasts to export yet.</Text>
+          <Text color="dim">You don&apos;t have any podcasts to export yet.</Text>
         ) : (
           <Button icon="download" label="Export podcasts" loading={exporting.isPending} onPress={() => exporting.mutate()} variant="secondary" />
         )}

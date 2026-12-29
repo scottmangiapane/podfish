@@ -28,7 +28,7 @@ export default function PlayerMenu() {
     <>
       <IconButton icon="more-horiz" label="More options" onPress={() => setOpen("menu")} />
       {open === "menu" && track && (
-        <Sheet onClose={() => setOpen(null)} title="Options">
+        <Sheet onClose={() => setOpen(null)} title={track.title}>
           <SheetItem
             icon="bedtime"
             label={stopTime ? `Sleep timer, stops ${stopTime}` : "Sleep timer"}
@@ -44,7 +44,7 @@ export default function PlayerMenu() {
             <SheetItem key={minutes} label={`${minutes} minutes`} onPress={() => setSleepTimer(minutes)} />
           ))}
           <SheetItem label="End of episode" onPress={() => setSleepTimer("end-of-episode")} selected={sleepAt === "end-of-episode"} />
-          {sleepAt !== null && <SheetItem color="danger" label="Turn off" onPress={() => setSleepTimer(null)} />}
+          {sleepAt !== null && <SheetItem label="Turn off" onPress={() => setSleepTimer(null)} />}
         </Sheet>
       )}
     </>

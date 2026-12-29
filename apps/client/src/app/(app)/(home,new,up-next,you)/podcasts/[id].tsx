@@ -44,7 +44,7 @@ export default function Podcast() {
       keyExtractor={(episode) => episode.episode_id}
       ListEmptyComponent={
         !episodes.data ? <LoadStatus query={episodes} />
-          : <Text color="dim">{podcast.last_sync_at ? "No episodes yet" : "Episodes will show up here soon"}</Text>
+          : <Text color="dim">{podcast.last_sync_at ? "No episodes yet" : "Episodes will show up here soon."}</Text>
       }
       ListFooterComponent={episodes.isFetchingNextPage ? <ActivityIndicator color={colors.accent} /> : undefined}
       ListHeaderComponent={

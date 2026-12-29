@@ -43,14 +43,14 @@ export default function You() {
                 role="radio"
                 style={{
                   alignItems: "center",
-                  backgroundColor: selected ? colors.accent : undefined,
+                  backgroundColor: selected ? colors.selected : undefined,
                   borderRadius: RADIUS.small,
                   flex: 1,
                   justifyContent: "center",
                   minHeight: 44,
                 }}
               >
-                <Text color={selected ? "onAccent" : "text"} weight="semibold">{label}</Text>
+                <Text color={selected ? "accent" : "text"} weight="semibold">{label}</Text>
               </Touchable>
             );
           })}
