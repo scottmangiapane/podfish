@@ -17,7 +17,7 @@ import (
 const (
 	batchSize       = 200
 	leaseDuration   = 5 * time.Minute
-	maxRetryBackoff = 24 * time.Hour
+	maxRetryBackoff = 6 * time.Hour
 )
 
 type Service struct {

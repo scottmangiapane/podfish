@@ -19,7 +19,7 @@ import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { formatCount } from "@/format";
 import { usePageTitle } from "@/pageTitle";
-import { podcastName } from "@/podcasts";
+import { isOutdated, podcastName } from "@/podcasts";
 import { useCanSave } from "@/session";
 import { useColors, useIsWide, usePagePadding } from "@/theme";
 
@@ -97,7 +97,7 @@ function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeade
         onCollapse={onCollapse}
         title={title}
       />
-      {podcast.last_sync_error !== "" && <Message error={new Error(`Couldn't check for new episodes: ${podcast.last_sync_error}`)} />}
+      {isOutdated(podcast) && <Message error={new Error(`Couldn't check for new episodes: ${podcast.last_sync_error}`)} />}
       <Message error={unsubscribe.error} />
       <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
         <Button icon="check" label="Subscribed" loading={unsubscribe.isPending} onPress={() => setConfirming(true)} variant="secondary" />
