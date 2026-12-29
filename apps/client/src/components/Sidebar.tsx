@@ -61,7 +61,7 @@ export default function Sidebar() {
             paddingHorizontal: 8,
           }}
         >
-          <Image aria-hidden contentFit="contain" source={require("@/../assets/logo.svg")} style={{ height: 32, width: 36 }} />
+          <Image aria-hidden source={require("@/../assets/logo.svg")} style={{ height: 36, width: 36 }} />
           <Text size={20} weight="bold">Podfish</Text>
         </Touchable>
       </Link>
