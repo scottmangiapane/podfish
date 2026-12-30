@@ -16,6 +16,7 @@ import { useScrollToTop } from "@/scrollToTop";
 import { search } from "@/search";
 import { useNavigation, usePagePadding } from "@/theme";
 import { useCoverGrid } from "@/useCoverGrid";
+import { usePullToRefresh } from "@/usePullToRefresh";
 
 export default function Podcasts() {
   const addHref = useAddHref();
@@ -23,6 +24,7 @@ export default function Podcasts() {
   const padding = usePagePadding();
   const router = useRouter();
   const query = useSubscriptions();
+  const pullToRefresh = usePullToRefresh(query.refetch);
   const podcasts = query.data;
   const list = useRef<FlatList>(null);
   useScrollToTop(list);
@@ -61,9 +63,7 @@ export default function Podcasts() {
             </View>
           }
           numColumns={columns}
-          onRefresh={() => void query.refetch()}
           ref={list}
-          refreshing={query.isRefetching}
           renderItem={({ item }) => (
             <PodcastTile
               coverPath={`/subscriptions/${item.podcast_id}/cover`}
@@ -73,6 +73,7 @@ export default function Podcasts() {
               width={tileWidth}
             />
           )}
+          {...pullToRefresh}
         />
       )}
     </View>

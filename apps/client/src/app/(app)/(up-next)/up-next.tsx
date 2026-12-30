@@ -17,6 +17,7 @@ import { progress } from "@/player/progress";
 import { queue } from "@/player/queue";
 import { useScrollToTop } from "@/scrollToTop";
 import { usePagePadding } from "@/theme";
+import { usePullToRefresh } from "@/usePullToRefresh";
 
 export default function UpNext() {
   const padding = usePagePadding();
@@ -24,6 +25,7 @@ export default function UpNext() {
   const saved = progress.use((state) => state.episodes);
   const currentId = playback.use((state) => state.track?.id);
   const query = useEpisodesInProgress();
+  const pullToRefresh = usePullToRefresh(() => Promise.all([query.refetch(), queue.sync()]));
   const [confirming, setConfirming] = useState(false);
   const [dragging, setDragging] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -57,7 +59,7 @@ export default function UpNext() {
       <ScrollView
         contentContainerStyle={{ padding, paddingTop: 8 }}
         ref={scroll}
-        refreshControl={<RefreshControl onRefresh={() => void Promise.all([query.refetch(), queue.sync()])} refreshing={query.isRefetching} />}
+        refreshControl={<RefreshControl {...pullToRefresh} />}
         scrollEnabled={!dragging}
       >
         <Text color="dim" role="heading" weight="semibold">

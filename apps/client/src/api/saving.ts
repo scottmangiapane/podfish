@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useIsFocused } from "expo-router";
 
 import { queryClient } from "@/api/queryClient";
 import { request } from "@/api/request";
@@ -11,8 +12,9 @@ export function useSaving() {
   return useQuery({
     queryKey: ["saving"],
     queryFn: () => request<TSaving>("/saving"),
-    refetchInterval: (query) => query.state.data?.podcasts.some(({ waiting }) => waiting > 0) ? SAVE_CHECK_MS : false,
+    refetchInterval: SAVE_CHECK_MS, // The server can start saving something at any time.
     staleTime: 0,
+    subscribed: useIsFocused(), // Tabs stay open in the background, so this reloads it when going back to one.
   });
 }
 

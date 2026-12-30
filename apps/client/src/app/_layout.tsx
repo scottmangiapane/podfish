@@ -13,7 +13,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { reset } from "@/api/auth";
 import { queryClient } from "@/api/queryClient";
-import { useSpacebar } from "@/player/spacebar";
+import { startShortcuts } from "@/player/shortcuts";
 import { session } from "@/session";
 import { useColors, useIsDark } from "@/theme";
 
@@ -29,7 +29,7 @@ export default function RootLayout() {
     ...MaterialIcons.font,
   });
 
-  useSpacebar();
+  useEffect(startShortcuts, []);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background);

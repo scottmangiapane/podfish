@@ -20,6 +20,7 @@ import Text from "@/components/Text";
 import { findSubscribed, isLink } from "@/discover";
 import { usePagePadding } from "@/theme";
 import { useCoverGrid } from "@/useCoverGrid";
+import { usePullToRefresh } from "@/usePullToRefresh";
 import { useSettled } from "@/useSettled";
 
 const TYPING_MS = 500; // Longer than for our own search, since the directory limits how often we can ask.
@@ -112,6 +113,7 @@ function Trending() {
   const { columns, gap, measure, tileWidth } = useCoverGrid();
   const [category, setCategory] = useState("");
   const query = useTrending(category);
+  const pullToRefresh = usePullToRefresh(query.refetch);
   const { data: subscriptions } = useSubscriptions();
   return (
     <View onLayout={measure} style={{ flex: 1 }}>
@@ -134,8 +136,6 @@ function Trending() {
             </View>
           }
           numColumns={columns}
-          onRefresh={() => void query.refetch()}
-          refreshing={query.isRefetching}
           renderItem={({ item }) => (
             <PodcastTile
               coverPath={coverPath(item)}
@@ -145,6 +145,7 @@ function Trending() {
               width={tileWidth}
             />
           )}
+          {...pullToRefresh}
         />
       )}
     </View>

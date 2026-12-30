@@ -19,12 +19,14 @@ import { progress } from "@/player/progress";
 import { podcastName } from "@/podcasts";
 import { useScrollToTop } from "@/scrollToTop";
 import { usePagePadding } from "@/theme";
+import { usePullToRefresh } from "@/usePullToRefresh";
 
 export default function New() {
   const padding = usePagePadding();
   const saved = progress.use((state) => state.episodes);
   const currentId = playback.use((state) => state.track?.id);
   const query = useNewEpisodes();
+  const pullToRefresh = usePullToRefresh(query.refetch);
   const [choosing, setChoosing] = useState(false);
   const list = useRef<SectionList>(null);
   useScrollToTop(list);
@@ -46,14 +48,13 @@ export default function New() {
           contentContainerStyle={{ padding, paddingTop: 8 }}
           keyExtractor={([episode]) => episode.episode_id}
           ListEmptyComponent={<Text color="dim">{"You're all caught up. Episodes from the last two weeks show up here."}</Text>}
-          onRefresh={() => void query.refetch()}
           ref={list}
-          refreshing={query.isRefetching}
           renderItem={({ item }) => item.length === 1 ? <TrackRow track={toTrack(item[0])} /> : <GroupRow episodes={item} />}
           renderSectionFooter={() => <View style={{ height: 16 }} />}
           renderSectionHeader={({ section }) => <Text color="dim" role="heading" weight="semibold">{section.title}</Text>}
           sections={groupByDay(unstarted)}
           stickySectionHeadersEnabled={false}
+          {...pullToRefresh}
         />
       )}
       {choosing && <PodcastChooser onClose={() => setChoosing(false)} />}
