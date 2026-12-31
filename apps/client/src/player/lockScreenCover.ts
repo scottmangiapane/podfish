@@ -2,7 +2,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
 import { Platform } from "react-native";
 
-import { coverSource } from "@/coverSource";
+import { coverSource } from "@/covers/coverSource";
 import type { TTrack } from "@/player/Player";
 
 /** The lock screen can't send our token, so native apps give it a file instead. */

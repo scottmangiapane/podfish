@@ -6,7 +6,8 @@ import Icon, { type TIconName } from "@/components/Icon";
 import Message from "@/components/Message";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
-import { RADIUS, TintedContext, useColors, useIsWide, type TColors } from "@/theme";
+import { useIsWide } from "@/layout";
+import { RADIUS, TintedContext, useColors, type TColors } from "@/theme";
 
 interface TProps {
   children: ReactNode;

@@ -9,14 +9,14 @@ import IconButton from "@/components/IconButton";
 import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
-import PodcastTile from "@/components/PodcastTile";
+import PodcastTile from "@/components/podcasts/PodcastTile";
 import Text from "@/components/Text";
-import { podcastName } from "@/podcasts";
-import { useScrollToTop } from "@/scrollToTop";
+import { useCoverGrid } from "@/hooks/useCoverGrid";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { useNavigation, usePagePadding } from "@/layout";
+import { podcastName } from "@/podcasts/podcasts";
 import { search } from "@/search";
-import { useNavigation, usePagePadding } from "@/theme";
-import { useCoverGrid } from "@/useCoverGrid";
-import { usePullToRefresh } from "@/usePullToRefresh";
 
 export default function Podcasts() {
   const addHref = useAddHref();

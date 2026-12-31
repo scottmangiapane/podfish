@@ -3,9 +3,9 @@ import { View } from "react-native";
 
 import Button from "@/components/Button";
 import ConfirmSheet from "@/components/ConfirmSheet";
+import TrackRow from "@/components/episodes/TrackRow";
 import Page from "@/components/Page";
 import Text from "@/components/Text";
-import TrackRow from "@/components/TrackRow";
 import { formatBytes, formatCount } from "@/format";
 import { downloads, type TDownload } from "@/player/downloads";
 

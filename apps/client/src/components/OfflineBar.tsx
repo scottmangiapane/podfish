@@ -5,8 +5,9 @@ import Icon from "@/components/Icon";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { connection } from "@/connection";
+import { usePagePadding } from "@/layout";
 import { downloads } from "@/player/downloads";
-import { RADIUS, useColors, usePagePadding } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 export default function OfflineBar() {
   const colors = useColors();

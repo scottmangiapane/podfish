@@ -106,7 +106,7 @@ func printSetupLink(cfg config.Config, db *gorm.DB) error {
 	if err := db.Model(&models.User{}).Count(&count).Error; err != nil || count > 0 {
 		return err
 	}
-	url, err := security.CreateLink(db, cfg.PublicURL, models.LinkSetup, nil, 24*time.Hour)
+	url, err := security.CreateLink(db, cfg.PublicURL, models.LinkSetup, nil)
 	if err != nil {
 		return err
 	}
@@ -123,7 +123,7 @@ func printResetLink(cfg config.Config, db *gorm.DB, username string) error {
 	if err != nil {
 		return err
 	}
-	url, err := security.CreateLink(db, cfg.PublicURL, models.LinkReset, &user.UserID, controllers.AdminResetLifetime)
+	url, err := security.CreateLink(db, cfg.PublicURL, models.LinkReset, &user.UserID)
 	if err != nil {
 		return err
 	}

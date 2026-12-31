@@ -2,8 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { checkNewPassword } from "@/api/auth";
-import { request } from "@/api/request";
+import { changePassword } from "@/api/auth";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
 import Message from "@/components/Message";
@@ -14,11 +13,7 @@ export default function Account() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const mutation = useMutation({
-    mutationFn: async () => {
-      if (!current) throw new Error("Enter your current password");
-      checkNewPassword(next);
-      await request("/users/me/password", { body: { current_password: current, new_password: next }, method: "PUT" });
-    },
+    mutationFn: () => changePassword(current, next),
     onSuccess: () => {
       setCurrent("");
       setNext("");

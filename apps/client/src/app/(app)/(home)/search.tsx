@@ -7,20 +7,22 @@ import { useEpisodeSearch } from "@/api/episodes";
 import { useSubscriptions } from "@/api/podcasts";
 import type { TPodcast } from "@/api/types";
 import Button from "@/components/Button";
+import TrackRow from "@/components/episodes/TrackRow";
 import Field from "@/components/Field";
 import Icon from "@/components/Icon";
+import ListHeading from "@/components/ListHeading";
 import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
-import PodcastRow from "@/components/PodcastRow";
+import PodcastRow from "@/components/podcasts/PodcastRow";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
-import TrackRow from "@/components/TrackRow";
+import { useSettled } from "@/hooks/useSettled";
+import { useNavigation, usePagePadding } from "@/layout";
 import { toTrack } from "@/player/Player";
-import { filterPodcasts, podcastName } from "@/podcasts";
+import { filterPodcasts, podcastName } from "@/podcasts/podcasts";
 import { search } from "@/search";
-import { useColors, useNavigation, usePagePadding } from "@/theme";
-import { useSettled } from "@/useSettled";
+import { useColors } from "@/theme";
 
 const MAX_PODCASTS = 5; // Until all of them are asked for, so that episodes aren't too far down.
 const MIN_LENGTH = 2; // A single letter would find nearly every episode.
@@ -67,7 +69,7 @@ export default function Search() {
             {podcasts.length > 0 && <Podcasts key={words} podcasts={podcasts} />}
             {canDiscover && words !== "" && <SearchAll words={words} />}
             {canSearchEpisodes && (podcasts.length > 0 || Boolean(found?.length)) && (
-              <Text color="dim" role="heading" weight="semibold">Episodes</Text>
+              <ListHeading>Episodes</ListHeading>
             )}
           </>
         }
@@ -98,7 +100,7 @@ function Podcasts({ podcasts }: { podcasts: TPodcast[] }) {
   const isShortened = !showAll && podcasts.length > MAX_PODCASTS;
   return (
     <View style={{ paddingBottom: 16 }}>
-      <Text color="dim" role="heading" weight="semibold">Podcasts</Text>
+      <ListHeading>Podcasts</ListHeading>
       {podcasts.slice(0, isShortened ? MAX_PODCASTS : undefined).map((podcast) => {
         const title = podcastName(podcast);
         return (

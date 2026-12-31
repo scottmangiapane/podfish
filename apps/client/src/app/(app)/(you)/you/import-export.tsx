@@ -3,13 +3,13 @@ import { View } from "react-native";
 
 import { useSubscriptions } from "@/api/podcasts";
 import Button from "@/components/Button";
-import ImportPodcasts from "@/components/ImportPodcasts";
 import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
+import ImportPodcasts from "@/components/podcasts/ImportPodcasts";
 import Text from "@/components/Text";
 import { exportFile } from "@/exportFile";
-import { toOPML } from "@/opml";
+import { toOPML } from "@/podcasts/opml";
 
 export default function ImportExport() {
   const query = useSubscriptions();

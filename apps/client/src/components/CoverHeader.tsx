@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import Cover from "@/components/Cover";
-import { useIsWide } from "@/theme";
+import { useIsWide } from "@/layout";
 
 interface TProps {
   children: ReactNode;

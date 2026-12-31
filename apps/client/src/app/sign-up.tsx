@@ -2,14 +2,14 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
-import { checkNewPassword, signUp } from "@/api/auth";
+import { signUp } from "@/api/auth";
 import AuthPage from "@/components/AuthPage";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
 import Message from "@/components/Message";
 import Text from "@/components/Text";
 import TextLink from "@/components/TextLink";
-import { useLinkToken } from "@/linkToken";
+import { useLinkToken } from "@/hooks/useLinkToken";
 
 export default function SignUp() {
   const token = useLinkToken();
@@ -19,7 +19,6 @@ export default function SignUp() {
   const mutation = useMutation({
     mutationFn: async () => {
       if (!username.trim()) throw new Error("Choose a username");
-      checkNewPassword(password);
       await signUp(token, username, password);
     },
     onSuccess: () => router.replace("/"),

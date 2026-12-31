@@ -52,7 +52,12 @@ const listedColumns = `episodes.*, podcasts.title AS podcast_title, podcasts.ima
 	ELSE '' END AS save_state`
 
 func listEpisodes(db *gorm.DB, userID string) *gorm.DB {
-	return subscribed(db, userID, "episodes").
+	return selectListed(subscribed(db, userID, "episodes"))
+}
+
+// selectListed fills in a listedEpisode for each episode of a query.
+func selectListed(episodes *gorm.DB) *gorm.DB {
+	return episodes.
 		Select(listedColumns).
 		Joins("JOIN podcasts ON podcasts.podcast_id = episodes.podcast_id").
 		Joins("LEFT JOIN saved_episodes ON saved_episodes.episode_id = episodes.episode_id")

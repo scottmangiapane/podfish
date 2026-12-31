@@ -13,13 +13,18 @@ import (
 
 var ErrInvalidLink = errors.New("link is invalid or has expired")
 
-var linkPages = map[string]string{
-	models.LinkInvite: "sign-up",
-	models.LinkReset:  "reset-password",
-	models.LinkSetup:  "sign-up",
+// The app also says how long invites and password resets last.
+var linkKinds = map[string]struct {
+	lifetime time.Duration
+	page     string
+}{
+	models.LinkInvite: {7 * 24 * time.Hour, "sign-up"},
+	models.LinkReset:  {24 * time.Hour, "reset-password"},
+	models.LinkSetup:  {24 * time.Hour, "sign-up"},
 }
 
-func CreateLink(db *gorm.DB, publicURL, kind string, userID *string, lifetime time.Duration) (string, error) {
+// CreateLink returns the URL to send to someone. Only password resets have a user.
+func CreateLink(db *gorm.DB, publicURL, kind string, userID *string) (string, error) {
 	token := NewToken()
 	now := database.Now()
 	link := models.Link{
@@ -27,13 +32,13 @@ func CreateLink(db *gorm.DB, publicURL, kind string, userID *string, lifetime ti
 		Kind:      kind,
 		UserID:    userID,
 		CreatedAt: now,
-		ExpiresAt: now.Add(lifetime),
+		ExpiresAt: now.Add(linkKinds[kind].lifetime),
 	}
 	if err := db.Create(&link).Error; err != nil {
 		return "", err
 	}
 	// Browsers don't send the part after "#", which keeps the token out of logs.
-	return fmt.Sprintf("%s/%s#token=%s", publicURL, linkPages[kind], token), nil
+	return fmt.Sprintf("%s/%s#token=%s", publicURL, linkKinds[kind].page, token), nil
 }
 
 // UseLink must run in the same transaction as whatever the link allows.

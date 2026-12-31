@@ -87,13 +87,8 @@ func (ctl *Controller) PostSubscription(c *gin.Context) {
 		return
 	}
 	podcast, err := ctl.feeds.Add(c.Request.Context(), req.RSS)
-	var feedErr *feeds.Error
-	if errors.As(err, &feedErr) {
-		middleware.Abort(c, http.StatusUnprocessableEntity, feedErr.Error())
-		return
-	}
 	if err != nil {
-		middleware.AbortInternal(c, "add podcast", err)
+		abortFeed(c, "add podcast", err)
 		return
 	}
 	if _, err := ctl.subscribe(c, podcast.PodcastID); err != nil {
@@ -119,7 +114,7 @@ type importResponse struct {
 func (ctl *Controller) PostSubscriptionsImport(c *gin.Context) {
 	imported, err := feeds.ParseOPML(c.Request.Body)
 	if err != nil {
-		middleware.Abort(c, http.StatusUnprocessableEntity, err.Error())
+		abortFeed(c, "import podcasts", err)
 		return
 	}
 	if len(imported) > maxImportedFeeds {
@@ -218,4 +213,28 @@ func (ctl *Controller) unsubscribe(userID, podcastID string) (found bool, err er
 		return bumpQueueVersion(tx, userID)
 	})
 	return found, err
+}
+
+// @Tags subscriptions
+// @Summary Subscribe again to a podcast that the user has listened to
+// @Router /subscriptions/{id} [post]
+// @Param id path string true "Podcast ID"
+// @Success 201 {object} controllers.subscriptionResponse
+func (ctl *Controller) PostResubscription(c *gin.Context) {
+	podcastID := c.Param("id")
+	var count int64
+	err := listenedTo(ctl.db, middleware.GetUserID(c)).Where("episodes.podcast_id = ?", podcastID).Count(&count).Error
+	if err != nil {
+		middleware.AbortInternal(c, "resubscribe", err)
+		return
+	}
+	if count == 0 {
+		middleware.Abort(c, http.StatusNotFound, "Podcast not found")
+		return
+	}
+	if _, err := ctl.subscribe(c, podcastID); err != nil {
+		middleware.AbortInternal(c, "resubscribe", err)
+		return
+	}
+	ctl.sendSubscription(c, http.StatusCreated, podcastID)
 }

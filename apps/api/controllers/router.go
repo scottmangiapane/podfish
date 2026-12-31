@@ -1,3 +1,4 @@
+// Package controllers has the handler of each endpoint.
 package controllers
 
 import (
@@ -110,6 +111,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, dir *directory.Directory, service
 	authorized.POST("/subscriptions/:id", ctl.PostResubscription)
 	authorized.PUT("/subscriptions/:id", ctl.PutSubscription)
 	authorized.DELETE("/subscriptions/:id", ctl.DeleteSubscription)
+	// Outside of the group, since these are larger than its limit.
 	r.POST("/api/v1/subscriptions/import", middleware.LimitBody(maxOPMLSize), requireAuth, ctl.PostSubscriptionsImport)
 
 	// Users

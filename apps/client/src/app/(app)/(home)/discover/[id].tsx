@@ -1,27 +1,27 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { usePodcastPreview } from "@/api/discover";
-import { useAddPodcast, useSubscriptions } from "@/api/podcasts";
+import { useSubscriptions } from "@/api/podcasts";
 import type { TFoundPodcast, TPodcastPreview } from "@/api/types";
 import Button from "@/components/Button";
 import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
-import PodcastIntro from "@/components/PodcastIntro";
+import PodcastIntro from "@/components/podcasts/PodcastIntro";
 import Text from "@/components/Text";
-import { findSubscribed } from "@/discover";
 import { formatCount, formatDate, formatDuration } from "@/format";
-import { usePageTitle } from "@/pageTitle";
-import { useColors, useIsWide, usePagePadding } from "@/theme";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { useSubscribe } from "@/hooks/useSubscribe";
+import { usePagePadding, usePageTop } from "@/layout";
+import { findSubscribed } from "@/podcasts/discover";
+import { useColors } from "@/theme";
 
 /** A podcast they may not be subscribed to. */
 export default function PodcastPreview() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const insets = useSafeAreaInsets();
-  const isWide = useIsWide();
+  const pageTop = usePageTop();
   const padding = usePagePadding();
   const query = usePodcastPreview(id);
   const { data, podcast } = query;
@@ -31,7 +31,7 @@ export default function PodcastPreview() {
   if (!podcast) return <Page hasBack title="Podcast"><LoadStatus query={query} /></Page>;
   return (
     <ScrollView
-      contentContainerStyle={{ gap: 20, paddingBottom: 24, paddingHorizontal: padding, paddingTop: insets.top + (isWide ? 24 : 12) }}
+      contentContainerStyle={{ gap: 20, paddingBottom: 24, paddingHorizontal: padding, paddingTop: pageTop }}
       ref={scroll}
       style={{ flex: 1 }}
     >
@@ -51,27 +51,23 @@ export default function PodcastPreview() {
 
 function SubscribeButton({ podcast }: { podcast: TFoundPodcast }) {
   const router = useRouter();
-  const add = useAddPodcast();
+  const { error, isPending, subscribe } = useSubscribe();
   const { data: subscriptions } = useSubscriptions();
   const subscribed = findSubscribed(subscriptions, podcast.rss);
 
-  function open(id: string) {
-    router.replace({ pathname: "/podcasts/[id]", params: { id } });
-  }
-
   return (
     <View style={{ alignItems: "flex-start", gap: 12 }}>
-      {subscribed && !add.isPending ? (
-        <Button icon="check" label="Subscribed" onPress={() => open(subscribed.podcast_id)} variant="secondary" />
-      ) : (
+      {subscribed && !isPending ? (
         <Button
-          icon="add"
-          label="Subscribe"
-          loading={add.isPending}
-          onPress={() => add.mutate(podcast.rss, { onSuccess: ({ podcast_id }) => open(podcast_id) })}
+          icon="check"
+          label="Subscribed"
+          onPress={() => router.replace({ pathname: "/podcasts/[id]", params: { id: subscribed.podcast_id } })}
+          variant="secondary"
         />
+      ) : (
+        <Button icon="add" label="Subscribe" loading={isPending} onPress={() => subscribe(podcast.rss)} />
       )}
-      <Message error={add.error} />
+      <Message error={error} />
     </View>
   );
 }

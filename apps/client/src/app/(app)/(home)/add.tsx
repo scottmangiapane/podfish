@@ -1,31 +1,27 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
 import { useCanDiscover } from "@/api/discover";
-import { useAddPodcast } from "@/api/podcasts";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
-import ImportPodcasts from "@/components/ImportPodcasts";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
+import ImportPodcasts from "@/components/podcasts/ImportPodcasts";
 import Text from "@/components/Text";
 import TextLink from "@/components/TextLink";
+import { useSubscribe } from "@/hooks/useSubscribe";
 import { session } from "@/session";
 
 const SETUP_URL = "https://github.com/scottmangiapane/podfish#find-podcasts";
 
 export default function AddPodcast() {
-  const router = useRouter();
   const canDiscover = useCanDiscover();
   const isAdmin = session.use(({ user }) => user?.is_admin ?? false);
   const [rss, setRSS] = useState("");
-  const add = useAddPodcast();
+  const { error, isPending, subscribe } = useSubscribe();
 
   function submit() {
-    add.mutate(rss.trim(), {
-      onSuccess: (podcast) => router.replace({ pathname: "/podcasts/[id]", params: { id: podcast.podcast_id } }),
-    });
+    subscribe(rss.trim());
   }
 
   return (
@@ -39,9 +35,9 @@ export default function AddPodcast() {
         placeholder="https://example.com/feed.xml"
         value={rss}
       />
-      <Message error={add.error} />
+      <Message error={error} />
       <View style={{ alignItems: "flex-start" }}>
-        <Button label="Add podcast" loading={add.isPending} onPress={submit} />
+        <Button label="Add podcast" loading={isPending} onPress={submit} />
       </View>
       {isAdmin && canDiscover === false && (
         <View style={{ alignItems: "flex-start" }}>

@@ -19,7 +19,7 @@ Then find the link for creating the admin account:
 
     docker compose logs api
 
-After that, the app is at http://localhost:8080. To add more people, go to your account page and choose "People and invites".
+After that, the app is at http://localhost:8080. To add more people, open the "You" page and choose "People and invites".
 
 Settings, such as the port, are optional. To change them, copy `.env.example` to `.env`, then run `docker compose up -d`.
 
@@ -120,6 +120,25 @@ Run the API with `WEB_ORIGIN=http://localhost:8081`, so that it accepts requests
 
     cd apps/api && WEB_ORIGIN=http://localhost:8081 go run .
     cd apps/client && npm install && npm run web
+
+Where things are in `apps/api`:
+
+- `controllers`: the endpoints, listed in `router.go`. Each file is about one thing, such as `queue.go`.
+- `models` and `database/migrations`: the tables. To change one, add a migration with the next number. Never edit an old one, since servers only run each of them once.
+- `feeds`: reading podcasts and their episodes. `worker` checks them for new ones.
+- `library`: episodes that are saved on the server.
+- `covers`: our smaller copies of cover images.
+- `directory`: finding podcasts with Podcast Index.
+- `httpclient`: every request to somewhere else goes through this, so that nobody can use the server to reach your own network.
+
+Where things are in `apps/client`:
+
+- `src/app`: the pages. The folders match their addresses, and the ones in parentheses are tabs.
+- `src/components`: what the pages are made of. Parts that are used all over are at the top, and the rest are grouped by what they show.
+- `src/api`: requests to the server, along with their types.
+- `src/player`: playback, the queue, progress, and downloads. These work without a page being open.
+- `src/hooks`, `src/covers`, `src/podcasts`: helpers for pages, cover images, and lists of podcasts and episodes.
+- `modules`: our own Android code, for what Expo doesn't cover.
 
 Before committing:
 

@@ -1,15 +1,12 @@
 import { requireOptionalNativeModule } from "expo";
 import { createContext, useContext } from "react";
-import { Platform, useColorScheme, useWindowDimensions } from "react-native";
+import { useColorScheme } from "react-native";
 
 import { read, write } from "@/storage";
 import { createStore } from "@/store";
 
 export type TAppearance = "system" | "light" | "dark";
 export type TColors = typeof light;
-
-const WIDE_LAYOUT = 840;
-const SIDEWAYS_PHONE = 560; // Upright phones are narrower, even when the keyboard makes them short.
 
 // Gaps, padding, and sizes are multiples of 4.
 export const RADIUS = { small: 8, medium: 12, large: 20 };
@@ -95,27 +92,4 @@ export function useColors() {
   const isTinted = useContext(TintedContext);
   if (isTinted) return isDark ? darkTinted : lightTinted;
   return isDark ? dark : light;
-}
-
-/** Wide windows get more space around things. */
-export function useIsWide() {
-  return useWindowDimensions().width >= WIDE_LAYOUT;
-}
-
-/** The space between a page and its edges. */
-export function usePagePadding() {
-  return useIsWide() ? 36 : 20;
-}
-
-/** Computers and tablets get a sidebar. Phones get tabs, which move to the side when they're turned sideways. */
-export function useNavigation() {
-  const { height, width } = useWindowDimensions();
-  if (height < 500 && width >= SIDEWAYS_PHONE) return "side-tabs";
-  return width >= WIDE_LAYOUT ? "sidebar" : "tabs";
-}
-
-/** Computers get a play bar with every control, instead of a mini player that opens the full-screen player. */
-export function useHasPlayBar() {
-  const navigation = useNavigation();
-  return Platform.OS === "web" && navigation === "sidebar";
 }

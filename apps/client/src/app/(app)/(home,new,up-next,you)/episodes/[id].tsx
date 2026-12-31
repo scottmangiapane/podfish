@@ -1,30 +1,29 @@
 import { Link, useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useEpisode } from "@/api/episodes";
 import type { TEpisodeDetails } from "@/api/types";
 import BackButton from "@/components/BackButton";
 import Button from "@/components/Button";
 import CoverHeader from "@/components/CoverHeader";
-import DownloadMark from "@/components/DownloadMark";
-import EpisodeMenu from "@/components/EpisodeMenu";
+import DownloadMark from "@/components/episodes/DownloadMark";
+import EpisodeMenu from "@/components/episodes/EpisodeMenu";
+import SaveMark from "@/components/episodes/SaveMark";
 import FormattedText from "@/components/FormattedText";
 import LoadStatus from "@/components/LoadStatus";
-import SaveMark from "@/components/SaveMark";
 import Text, { FONTS } from "@/components/Text";
-import { formatDate, formatDuration } from "@/format";
+import { formatDate } from "@/format";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { plainText } from "@/html";
-import { usePageTitle } from "@/pageTitle";
+import { useIsWide, usePagePadding, usePageTop } from "@/layout";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
-import { progress, realDuration } from "@/player/progress";
-import { useColors, useIsWide, usePagePadding } from "@/theme";
+import { describeTime, progress } from "@/player/progress";
+import { useColors } from "@/theme";
 
 export default function Episode() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const insets = useSafeAreaInsets();
-  const isWide = useIsWide();
+  const pageTop = usePageTop();
   const padding = usePagePadding();
   const query = useEpisode(id);
   const episode = query.data;
@@ -36,7 +35,7 @@ export default function Episode() {
         gap: 20,
         maxWidth: 792,
         padding,
-        paddingTop: insets.top + (isWide ? 24 : 12),
+        paddingTop: pageTop,
       }}
       key={id}
     >
@@ -53,12 +52,7 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
   const isCurrent = playback.use((state) => state.track?.id === track.id);
   const isPlaying = playback.use((state) => isCurrent && state.playing);
   const saved = progress.use((state) => state.episodes[track.id]);
-  const duration = realDuration(track.duration, saved);
-  const left = duration - (saved?.position ?? 0);
-  const time = saved?.played ? "Played"
-    : left <= 0 ? ""
-    : saved?.position ? `${formatDuration(left)} left`
-    : formatDuration(duration);
+  const time = describeTime(track.duration, saved);
   return (
     <>
       <CoverHeader path={`/episodes/${track.id}/cover`} title={track.podcastTitle} url={track.artworkUrl}>

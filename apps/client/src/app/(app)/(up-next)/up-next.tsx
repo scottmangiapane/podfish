@@ -4,22 +4,23 @@ import { RefreshControl, ScrollView, View, type ScrollViewInstance } from "react
 
 import { useEpisodesInProgress } from "@/api/episodes";
 import ConfirmSheet from "@/components/ConfirmSheet";
+import QueueList from "@/components/episodes/QueueList";
+import TrackRow from "@/components/episodes/TrackRow";
 import IconButton from "@/components/IconButton";
+import ListHeading from "@/components/ListHeading";
 import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
-import QueueList from "@/components/QueueList";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
-import TrackRow from "@/components/TrackRow";
 import { formatDuration } from "@/format";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { usePagePadding } from "@/layout";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress, realDuration } from "@/player/progress";
 import { queue } from "@/player/queue";
-import { useScrollToTop } from "@/scrollToTop";
-import { usePagePadding } from "@/theme";
-import { usePullToRefresh } from "@/usePullToRefresh";
 
 export default function UpNext() {
   const router = useRouter();
@@ -68,15 +69,13 @@ export default function UpNext() {
         refreshControl={<RefreshControl {...pullToRefresh} />}
         scrollEnabled={!dragging}
       >
-        <Text color="dim" role="heading" weight="semibold">
-          {secondsLeft > 0 ? `Queue, ${formatDuration(secondsLeft)}` : "Queue"}
-        </Text>
+        <ListHeading>{secondsLeft > 0 ? `Queue, ${formatDuration(secondsLeft)}` : "Queue"}</ListHeading>
         {tracks.length > 0 ? <QueueList onDragging={setDragging} tracks={tracks} /> : (
           <Text color="dim" style={{ paddingVertical: 12 }}>
             {'Nothing queued. Choose "Play next" or "Play last" in an episode\'s options to add it here.'}
           </Text>
         )}
-        <Text color="dim" role="heading" style={{ marginTop: 16 }} weight="semibold">Continue listening</Text>
+        <ListHeading style={{ marginTop: 16 }}>Continue listening</ListHeading>
         {!unfinished && <View style={{ paddingVertical: 12 }}><LoadStatus hasOfflineBar query={query} /></View>}
         {unfinished?.length === 0 && (
           <Text color="dim" style={{ paddingVertical: 12 }}>{"Episodes you haven't finished will show up here."}</Text>

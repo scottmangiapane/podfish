@@ -1,11 +1,11 @@
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import IconButton from "@/components/IconButton";
+import { useGoBack } from "@/hooks/useGoBack";
 
 /** Does the same as the system's back gesture. */
 export default function BackButton() {
-  const router = useRouter();
+  const goBack = useGoBack();
   return (
     <View
       style={{
@@ -15,7 +15,7 @@ export default function BackButton() {
         minHeight: 48, // The same as page headers, so that it doesn't move between pages.
       }}
     >
-      <IconButton icon="arrow-back" label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace("/")} />
+      <IconButton icon="arrow-back" label="Back" onPress={goBack} />
     </View>
   );
 }

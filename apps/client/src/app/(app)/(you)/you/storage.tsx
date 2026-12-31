@@ -8,7 +8,7 @@ import IconButton from "@/components/IconButton";
 import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
-import { SaveModeItems } from "@/components/PodcastMenu";
+import { SaveModeItems } from "@/components/podcasts/PodcastMenu";
 import { SettingsRow, SettingsSection } from "@/components/Settings";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";

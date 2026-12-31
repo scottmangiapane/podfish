@@ -3,7 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import Text from "@/components/Text";
-import { coverSource } from "@/coverSource";
+import { coverSource } from "@/covers/coverSource";
 import { session } from "@/session";
 import { RADIUS, useColors } from "@/theme";
 

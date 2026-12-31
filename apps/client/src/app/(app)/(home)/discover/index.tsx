@@ -3,25 +3,26 @@ import { useState } from "react";
 import { FlatList, View } from "react-native";
 
 import { useCanDiscover, useDiscoverSearch, usePopular } from "@/api/discover";
-import { useAddPodcast, useSubscriptions } from "@/api/podcasts";
+import { useSubscriptions } from "@/api/podcasts";
 import type { TFoundPodcast, TPodcast } from "@/api/types";
 import Button from "@/components/Button";
-import CategoryRow from "@/components/CategoryRow";
 import CoverRow from "@/components/CoverRow";
 import Field from "@/components/Field";
 import Icon from "@/components/Icon";
-import ImportPodcasts from "@/components/ImportPodcasts";
 import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
-import PodcastTile from "@/components/PodcastTile";
+import CategoryRow from "@/components/podcasts/CategoryRow";
+import ImportPodcasts from "@/components/podcasts/ImportPodcasts";
+import PodcastTile from "@/components/podcasts/PodcastTile";
 import Text from "@/components/Text";
-import { findSubscribed, isLink } from "@/discover";
-import { usePagePadding } from "@/theme";
-import { useCoverGrid } from "@/useCoverGrid";
-import { usePullToRefresh } from "@/usePullToRefresh";
-import { useSettled } from "@/useSettled";
+import { useCoverGrid } from "@/hooks/useCoverGrid";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { useSettled } from "@/hooks/useSettled";
+import { useSubscribe } from "@/hooks/useSubscribe";
+import { usePagePadding } from "@/layout";
+import { findSubscribed, isLink } from "@/podcasts/discover";
 
 const TYPING_MS = 500; // Longer than for our own search, since the directory limits how often we can ask.
 
@@ -53,20 +54,12 @@ export default function Discover() {
 
 function AddLink({ rss }: { rss: string }) {
   const padding = usePagePadding();
-  const router = useRouter();
-  const add = useAddPodcast();
-
-  function submit() {
-    add.mutate(rss, {
-      onSuccess: (podcast) => router.replace({ pathname: "/podcasts/[id]", params: { id: podcast.podcast_id } }),
-    });
-  }
-
+  const { error, isPending, subscribe } = useSubscribe();
   return (
     <View style={{ alignItems: "flex-start", gap: 16, paddingHorizontal: padding }}>
       <Text color="dim">That looks like an RSS link.</Text>
-      <Button icon="add" label="Add this podcast" loading={add.isPending} onPress={submit} />
-      <Message error={add.error} />
+      <Button icon="add" label="Add this podcast" loading={isPending} onPress={() => subscribe(rss)} />
+      <Message error={error} />
     </View>
   );
 }

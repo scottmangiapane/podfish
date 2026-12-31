@@ -1,12 +1,11 @@
 import { useRef, type ReactNode } from "react";
 import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import BackButton from "@/components/BackButton";
 import Text from "@/components/Text";
-import { usePageTitle } from "@/pageTitle";
-import { useScrollToTop } from "@/scrollToTop";
-import { useIsWide, usePagePadding } from "@/theme";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { useIsWide, usePagePadding, usePageTop } from "@/layout";
 
 interface THeaderProps {
   actions?: ReactNode;
@@ -15,10 +14,9 @@ interface THeaderProps {
 }
 
 export function PageHeader({ actions, hasBack, title }: THeaderProps) {
-  const insets = useSafeAreaInsets();
   const isWide = useIsWide();
   const padding = usePagePadding();
-  const paddingTop = insets.top + (isWide ? 24 : 12);
+  const paddingTop = usePageTop();
   usePageTitle(title);
   return (
     <View

@@ -11,7 +11,6 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"podfish/api/directory"
-	"podfish/api/feeds"
 	"podfish/api/middleware"
 )
 
@@ -109,13 +108,8 @@ func (ctl *Controller) GetDiscoverPodcast(c *gin.Context) {
 		return
 	}
 	preview, err := ctl.feeds.Preview(c.Request.Context(), podcast.RSS)
-	var feedErr *feeds.Error
-	if errors.As(err, &feedErr) {
-		middleware.Abort(c, http.StatusUnprocessableEntity, feedErr.Error())
-		return
-	}
 	if err != nil {
-		middleware.AbortInternal(c, "preview podcast", err)
+		abortFeed(c, "preview podcast", err)
 		return
 	}
 

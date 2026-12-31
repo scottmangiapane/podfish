@@ -2,7 +2,7 @@ import { AppState } from "react-native";
 
 import { request } from "@/api/request";
 import type { TEpisodeDetails } from "@/api/types";
-import { saveCovers } from "@/coverSource";
+import { saveCovers } from "@/covers/coverSource";
 import { downloader, type TDownloadState, type TNativeDownload } from "@/player/downloader";
 import { oneAtATime } from "@/player/oneAtATime";
 import type { TTrack } from "@/player/Player";

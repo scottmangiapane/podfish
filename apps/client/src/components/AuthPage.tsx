@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Text from "@/components/Text";
-import { usePageTitle } from "@/pageTitle";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useColors } from "@/theme";
 
 interface TProps {

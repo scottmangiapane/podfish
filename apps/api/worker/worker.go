@@ -1,3 +1,4 @@
+// Package worker checks feeds for new episodes and cleans up in the background.
 package worker
 
 import (

@@ -64,6 +64,7 @@ export function useUnsubscribe() {
     mutationFn: (id: string) => request(`/subscriptions/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       void queue.sync(); // The server also takes its episodes out of the queue.
+      void queryClient.invalidateQueries({ queryKey: ["episodes", "search"] });
       return refreshSubscriptions();
     },
   });

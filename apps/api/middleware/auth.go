@@ -1,3 +1,4 @@
+// Package middleware has the checks that requests go through before they're handled.
 package middleware
 
 import (

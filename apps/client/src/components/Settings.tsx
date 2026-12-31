@@ -3,6 +3,7 @@ import { Children, type ReactNode } from "react";
 import { View } from "react-native";
 
 import Icon from "@/components/Icon";
+import ListHeading from "@/components/ListHeading";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { RADIUS, useColors } from "@/theme";
@@ -16,7 +17,7 @@ export function SettingsSection({ children, title }: TSectionProps) {
   const colors = useColors();
   return (
     <View style={{ gap: 8 }}>
-      <Text color="dim" role="heading" weight="semibold">{title}</Text>
+      <ListHeading>{title}</ListHeading>
       <View style={{ backgroundColor: colors.card, borderRadius: RADIUS.medium }}>
         {Children.toArray(children).map((child, index) => (
           <View key={index} style={{ borderColor: colors.line, borderTopWidth: index > 0 ? 1 : 0 }}>{child}</View>

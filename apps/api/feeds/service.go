@@ -1,3 +1,4 @@
+// Package feeds reads podcasts' RSS feeds and saves their episodes.
 package feeds
 
 import (

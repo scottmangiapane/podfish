@@ -14,7 +14,7 @@ const MAX_AGE_DAYS = 120; // Without a new episode.
 const MIN_PODCASTS = 20; // Fewer means that something went wrong.
 const PER_CATEGORY = 40;
 
-// Apple's numbers for them. The names have to match the ones in apps/client/src/discover.ts.
+// Apple's numbers for them. The names have to match the ones in apps/client/src/podcasts/discover.ts.
 const CATEGORIES = {
   "All": null,
   "Arts": 1301,

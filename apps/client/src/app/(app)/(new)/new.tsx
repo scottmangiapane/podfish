@@ -1,34 +1,28 @@
 import { useRef, useState } from "react";
-import { SectionList, View } from "react-native";
+import { View, type SectionList } from "react-native";
 
 import { useNewEpisodes } from "@/api/episodes";
 import { useHideNew, useSubscriptions } from "@/api/podcasts";
 import type { TEpisode } from "@/api/types";
+import DayList from "@/components/episodes/DayList";
+import TrackRow from "@/components/episodes/TrackRow";
 import IconButton from "@/components/IconButton";
-import LoadStatus from "@/components/LoadStatus";
-import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
-import PodcastRow from "@/components/PodcastRow";
+import PodcastRow from "@/components/podcasts/PodcastRow";
 import Sheet, { SheetError, SheetItem } from "@/components/Sheet";
-import Text from "@/components/Text";
-import TrackRow from "@/components/TrackRow";
-import { groupByDay } from "@/newEpisodes";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress } from "@/player/progress";
-import { podcastName } from "@/podcasts";
-import { useScrollToTop } from "@/scrollToTop";
-import { usePagePadding } from "@/theme";
-import { usePullToRefresh } from "@/usePullToRefresh";
+import { groupByDay } from "@/podcasts/newEpisodes";
+import { podcastName } from "@/podcasts/podcasts";
 
 export default function New() {
-  const padding = usePagePadding();
   const saved = progress.use((state) => state.episodes);
   const currentId = playback.use((state) => state.track?.id);
   const query = useNewEpisodes();
-  const pullToRefresh = usePullToRefresh(query.refetch);
   const [choosing, setChoosing] = useState(false);
-  const list = useRef<SectionList>(null);
+  const list = useRef<SectionList<TEpisode[], { title: string }>>(null);
   useScrollToTop(list);
 
   // Something you've just started stays put, instead of moving the list under your finger.
@@ -41,22 +35,14 @@ export default function New() {
         actions={<IconButton icon="filter-list" label="Choose which podcasts show up here" onPress={() => setChoosing(true)} />}
         title="New episodes"
       />
-      <OfflineBar />
-      {!unstarted && <View style={{ padding }}><LoadStatus hasOfflineBar query={query} /></View>}
-      {unstarted && (
-        <SectionList
-          contentContainerStyle={{ padding, paddingTop: 8 }}
-          keyExtractor={([episode]) => episode.episode_id}
-          ListEmptyComponent={<Text color="dim">{"You're all caught up. Episodes from the last two weeks show up here."}</Text>}
-          ref={list}
-          renderItem={({ item }) => item.length === 1 ? <TrackRow track={toTrack(item[0])} /> : <GroupRow episodes={item} />}
-          renderSectionFooter={() => <View style={{ height: 16 }} />}
-          renderSectionHeader={({ section }) => <Text color="dim" role="heading" weight="semibold">{section.title}</Text>}
-          sections={groupByDay(unstarted)}
-          stickySectionHeadersEnabled={false}
-          {...pullToRefresh}
-        />
-      )}
+      <DayList
+        days={unstarted && groupByDay(unstarted)}
+        emptyText="You're all caught up. Episodes from the last two weeks show up here."
+        getKey={([episode]) => episode.episode_id}
+        query={query}
+        ref={list}
+        renderItem={(episodes) => episodes.length === 1 ? <TrackRow track={toTrack(episodes[0])} /> : <GroupRow episodes={episodes} />}
+      />
       {choosing && <PodcastChooser onClose={() => setChoosing(false)} />}
     </View>
   );

@@ -1,3 +1,4 @@
+// Package config reads the settings from the environment.
 package config
 
 import (

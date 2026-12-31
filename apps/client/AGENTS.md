@@ -14,14 +14,10 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
-## Expo Services
+## This project
 
-- Use Expo Build (`eas build`, formerly EAS Build) to build and sign the app in the cloud without local Xcode or Android Studio.
-- Use Expo Submit (`eas submit`, formerly EAS Submit) to submit builds to the app stores.
-- Use Expo Update (`eas update`, formerly EAS Update) to ship over-the-air updates.
-
-Run EAS CLI as `bunx eas-cli <command>` in Bun projects or `npx eas-cli@latest <command>` otherwise. Use that form wherever the docs show `eas <command>`.
-Docs: https://docs.expo.dev/eas/index.md
+- [README.md](../../README.md) says where things are, how to run and test them, and how releases are built. Builds don't use Expo's services (EAS).
+- Shared types start with `T`, and comments say why instead of what.
 
 ## Rules
 

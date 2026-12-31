@@ -29,6 +29,7 @@ export async function signIn(username: string, password: string, rememberMe: boo
 }
 
 export async function signUp(token: string, username: string, password: string) {
+  checkNewPassword(password);
   const res = await request<TSessionResponse>("/auth/sign-up", {
     body: { token, username, password, ...sessionOptions(true) },
     method: "POST",
@@ -50,6 +51,26 @@ export async function signOut(force: boolean) {
   session.clear();
 }
 
+/** Gets the latest about the user, such as whether they've become trusted. */
+export async function refreshUser() {
+  const user = await request<TUser>("/users/me");
+  // They may have signed out in the meantime, or someone else may have signed in.
+  if (user.user_id === session.get().user?.user_id) session.setUser(user);
+}
+
+export async function changePassword(current: string, next: string) {
+  if (!current) throw new Error("Enter your current password");
+  checkNewPassword(next);
+  await request("/users/me/password", { body: { current_password: current, new_password: next }, method: "PUT" });
+}
+
+/** The token is from a reset link. */
+export async function resetPassword(token: string, password: string) {
+  checkNewPassword(password);
+  await request("/auth/reset-password", { body: { password, token }, method: "POST" });
+  session.clear(); // The server signs out every device.
+}
+
 /** Clears everything that belongs to the previous user. */
 export function reset() {
   playback.unload();
@@ -57,7 +78,7 @@ export function reset() {
   search.setText("");
 }
 
-export function checkNewPassword(password: string) {
+function checkNewPassword(password: string) {
   if (password.length < 8) throw new Error("Your password needs at least 8 characters");
 }
 

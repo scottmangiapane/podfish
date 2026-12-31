@@ -1,27 +1,19 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { checkNewPassword } from "@/api/auth";
-import { request } from "@/api/request";
+import { resetPassword } from "@/api/auth";
 import AuthPage from "@/components/AuthPage";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
 import Message from "@/components/Message";
 import Text from "@/components/Text";
 import TextLink from "@/components/TextLink";
-import { useLinkToken } from "@/linkToken";
-import { session } from "@/session";
+import { useLinkToken } from "@/hooks/useLinkToken";
 
 export default function ResetPassword() {
   const token = useLinkToken();
   const [password, setPassword] = useState("");
-  const mutation = useMutation({
-    mutationFn: async () => {
-      checkNewPassword(password);
-      await request("/auth/reset-password", { body: { password, token }, method: "POST" });
-    },
-    onSuccess: session.clear, // The server signs out every device.
-  });
+  const mutation = useMutation({ mutationFn: () => resetPassword(token, password) });
 
   if (!token || mutation.isSuccess) {
     return (

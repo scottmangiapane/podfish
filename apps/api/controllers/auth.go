@@ -17,27 +17,10 @@ import (
 	"podfish/api/security"
 )
 
-const (
-	longSession  = 90 * 24 * time.Hour
-	shortSession = 12 * time.Hour
-)
-
 var (
 	errAlreadySetUp = errors.New("already set up")
 	usernamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{2,31}$`)
 )
-
-type sessionRequest struct {
-	DeviceName string `json:"device_name" binding:"max=100"`
-	RememberMe bool   `json:"remember_me"`
-	// Native apps set this to get a token back instead of a cookie.
-	UseToken bool `json:"use_token"`
-}
-
-type sessionResponse struct {
-	Token string      `json:"token,omitempty"`
-	User  models.User `json:"user"`
-}
 
 type signInRequest struct {
 	Username string `json:"username" binding:"required"`
@@ -195,37 +178,6 @@ func setPassword(tx *gorm.DB, userID, hash, keepSessionID string) error {
 		return err
 	}
 	return tx.Delete(&models.Link{}, "user_id = ?", userID).Error
-}
-
-func (ctl *Controller) startSession(c *gin.Context, code int, user models.User, req sessionRequest) {
-	lifetime := shortSession
-	if req.RememberMe || req.UseToken {
-		lifetime = longSession
-	}
-	token := security.NewToken()
-	now := database.Now()
-	session := models.Session{
-		SessionID:       uuid.NewString(),
-		UserID:          user.UserID,
-		TokenHash:       security.HashToken(token),
-		DeviceName:      req.DeviceName,
-		LifetimeSeconds: int64(lifetime.Seconds()),
-		CreatedAt:       now,
-		LastUsedAt:      now,
-		ExpiresAt:       now.Add(lifetime),
-	}
-	if err := ctl.db.Omit("User").Create(&session).Error; err != nil {
-		middleware.AbortInternal(c, "start session", err)
-		return
-	}
-
-	res := sessionResponse{User: user}
-	if req.UseToken {
-		res.Token = token
-	} else {
-		middleware.SetSessionCookie(c, token, lifetime, ctl.cfg.UsesTLS())
-	}
-	c.JSON(code, res)
 }
 
 func normalizeUsername(input string) string { return strings.ToLower(strings.TrimSpace(input)) }

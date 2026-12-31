@@ -1,3 +1,4 @@
+import { describeTime } from "@/player/progress";
 import { openApp, resetDevice, server, type TApp } from "@/testing/app";
 
 let app: TApp;
@@ -69,4 +70,12 @@ test("people sharing a device have their own progress", async () => {
   expect(app.progress.get("a").position).toBe(0);
   app = openApp();
   expect(app.progress.get("a").position).toBe(30);
+});
+
+test("describes how much is left, using the real length once it's known", () => {
+  expect(describeTime(600, undefined)).toBe("10 min");
+  expect(describeTime(600, { played: false, position: 300 })).toBe("5 min left");
+  expect(describeTime(600, { duration: 900, played: false, position: 300 })).toBe("10 min left");
+  expect(describeTime(600, { played: true, position: 0 })).toBe("Played");
+  expect(describeTime(0, undefined)).toBe("");
 });

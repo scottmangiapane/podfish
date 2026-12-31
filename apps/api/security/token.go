@@ -1,3 +1,4 @@
+// Package security handles passwords, tokens, and one-time links.
 package security
 
 import (

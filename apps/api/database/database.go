@@ -1,3 +1,4 @@
+// Package database opens the SQLite database and keeps its tables up to date.
 package database
 
 import (

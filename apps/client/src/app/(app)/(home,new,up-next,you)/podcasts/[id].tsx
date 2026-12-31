@@ -1,27 +1,28 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { ActivityIndicator, FlatList, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useEpisodes } from "@/api/episodes";
 import { useSubscription, useUnsubscribe } from "@/api/podcasts";
 import type { TPodcast } from "@/api/types";
 import Button from "@/components/Button";
 import ConfirmSheet from "@/components/ConfirmSheet";
-import EpisodeRow from "@/components/EpisodeRow";
+import EpisodeRow from "@/components/episodes/EpisodeRow";
 import Icon from "@/components/Icon";
 import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
-import PodcastIntro from "@/components/PodcastIntro";
-import PodcastMenu from "@/components/PodcastMenu";
+import PodcastIntro from "@/components/podcasts/PodcastIntro";
+import PodcastMenu from "@/components/podcasts/PodcastMenu";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { formatCount } from "@/format";
-import { usePageTitle } from "@/pageTitle";
-import { isOutdated, podcastName } from "@/podcasts";
+import { useGoBack } from "@/hooks/useGoBack";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePagePadding, usePageTop } from "@/layout";
+import { isOutdated, podcastName } from "@/podcasts/podcasts";
 import { useCanSave } from "@/session";
-import { useColors, useIsWide, usePagePadding } from "@/theme";
+import { useColors } from "@/theme";
 
 export default function Podcast() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -73,9 +74,8 @@ interface THeaderProps {
 }
 
 function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeaderProps) {
-  const insets = useSafeAreaInsets();
-  const isWide = useIsWide();
-  const router = useRouter();
+  const pageTop = usePageTop();
+  const goBack = useGoBack();
   const canSave = useCanSave();
   const unsubscribe = useUnsubscribe();
   const [confirming, setConfirming] = useState(false);
@@ -84,11 +84,11 @@ function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeade
 
   function confirm() {
     setConfirming(false);
-    unsubscribe.mutate(podcast.podcast_id, { onSuccess: () => router.canGoBack() ? router.back() : router.replace("/") });
+    unsubscribe.mutate(podcast.podcast_id, { onSuccess: goBack });
   }
 
   return (
-    <View style={{ gap: 20, paddingBottom: 20, paddingTop: insets.top + (isWide ? 24 : 12) }}>
+    <View style={{ gap: 20, paddingBottom: 20, paddingTop: pageTop }}>
       <PodcastIntro
         author={podcast.author}
         coverPath={`/subscriptions/${podcast.podcast_id}/cover`}

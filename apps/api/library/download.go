@@ -8,11 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"path"
-	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"podfish/api/models"
 )
@@ -133,92 +129,4 @@ func (r *watchedReader) Read(p []byte) (int, error) {
 		r.err = err
 	}
 	return n, err
-}
-
-// reserveName picks a readable name that isn't in use, and creates an empty file
-// there so that nothing else takes it.
-func reserveName(root *os.Root, job *job, extension string) (string, error) {
-	folder := cleanName(job.PodcastTitle)
-	if err := root.MkdirAll(folder, 0o755); err != nil {
-		return "", err
-	}
-	base := path.Join(folder, cleanName(job.Title))
-	if job.PublishedAt.Year() > 1970 { // Otherwise, it's unknown.
-		base = path.Join(folder, job.PublishedAt.Format(time.DateOnly)+" "+cleanName(job.Title))
-	}
-	for i := 1; ; i++ {
-		name := base + extension
-		if i > 1 {
-			name = fmt.Sprintf("%s (%d)%s", base, i, extension)
-		}
-		if name == job.Path {
-			return name, nil // Replaces the old copy.
-		}
-		file, err := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
-		if errors.Is(err, os.ErrExist) {
-			continue
-		}
-		if err != nil {
-			return "", err
-		}
-		return name, file.Close()
-	}
-}
-
-// cleanName makes a title from a feed safe to use as a file name, including on
-// network drives that are shared with Windows.
-func cleanName(title string) string {
-	name := strings.Map(func(r rune) rune {
-		switch {
-		case strings.ContainsRune(`/\:|`, r):
-			return '-'
-		case strings.ContainsRune(`*?"<>`, r):
-			return -1
-		case r == utf8.RuneError, unicode.IsSpace(r):
-			return ' '
-		case unicode.IsControl(r), unicode.Is(unicode.Cf, r):
-			return -1
-		}
-		return r
-	}, title)
-	name = strings.Join(strings.Fields(name), " ")
-	for len(name) > maxNameBytes {
-		_, size := utf8.DecodeLastRuneInString(name)
-		name = name[:len(name)-size]
-	}
-	// Names that start with a dot are hidden or refer to other folders.
-	if name = strings.Trim(name, ". "); name == "" {
-		return "Untitled"
-	}
-	return name
-}
-
-// detectAudio goes by the contents, since servers often get the type wrong. It
-// returns nothing for error pages and anything else that isn't audio.
-func detectAudio(start []byte, claimed string) (contentType, extension string) {
-	has := func(offset int, text string) bool {
-		return len(start) >= offset+len(text) && string(start[offset:offset+len(text)]) == text
-	}
-	switch {
-	case has(0, "ID3"):
-		return "audio/mpeg", ".mp3"
-	case has(4, "ftyp"):
-		return "audio/mp4", ".m4a"
-	case has(0, "OggS"):
-		return "audio/ogg", ".ogg"
-	case has(0, "fLaC"):
-		return "audio/flac", ".flac"
-	case has(0, "RIFF") && has(8, "WAVE"):
-		return "audio/wav", ".wav"
-	case len(start) > 1 && start[0] == 0xFF && start[1]&0xF6 == 0xF0:
-		return "audio/aac", ".aac"
-	case len(start) > 1 && start[0] == 0xFF && start[1]&0xE0 == 0xE0:
-		return "audio/mpeg", ".mp3"
-	}
-	// Some MP3 files start with something else, which players skip.
-	isMP3 := strings.HasPrefix(claimed, "audio/mpeg") || strings.HasPrefix(claimed, "audio/mp3")
-	if isMP3 && http.DetectContentType(start) == "application/octet-stream" {
-		return "audio/mpeg", ".mp3"
-	}
-	return "", ""
 }

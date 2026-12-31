@@ -3,15 +3,14 @@ import { useEffect } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { request } from "@/api/request";
-import type { TUser } from "@/api/types";
-import MiniPlayer from "@/components/MiniPlayer";
-import PlayBar from "@/components/PlayBar";
-import Sidebar from "@/components/Sidebar";
-import TabBar from "@/components/TabBar";
+import { refreshUser } from "@/api/auth";
+import Sidebar from "@/components/navigation/Sidebar";
+import TabBar from "@/components/navigation/TabBar";
+import MiniPlayer from "@/components/player/MiniPlayer";
+import PlayBar from "@/components/player/PlayBar";
+import { useHasPlayBar, useNavigation } from "@/layout";
 import { startSyncing } from "@/player/sync";
-import { session } from "@/session";
-import { useColors, useHasPlayBar, useNavigation } from "@/theme";
+import { useColors } from "@/theme";
 
 export const unstable_settings = { anchor: "(home)" };
 
@@ -23,7 +22,7 @@ export default function AppLayout() {
 
   useEffect(() => {
     // Opening without a connection is fine. Expired sessions are handled by request.
-    request<TUser>("/users/me").then(session.setUser).catch(() => {});
+    refreshUser().catch(() => {});
   }, []);
 
   useEffect(() => startSyncing(), []);

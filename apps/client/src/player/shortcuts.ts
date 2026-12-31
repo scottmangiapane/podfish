@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 
-import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS } from "@/player/Player";
 import { playback } from "@/player/playback";
+import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS } from "@/player/Player";
 
 const HOLD_MS = 250; // Keyboards repeat much faster, which would rush through the episode.
 

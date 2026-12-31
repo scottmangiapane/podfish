@@ -19,7 +19,7 @@ class HeadphonesModule : Module() {
       appContext.mainQueue.launch {
         audio.player.addListener(object : Player.Listener {
           override fun onEvents(player: Player, events: Player.Events) {
-            // expo-audio makes a new session for each episode. Queued, in case it's in the middle of that.
+            // expo-audio makes a new session whenever it goes on the lock screen. Queued, in case it's in the middle of that.
             appContext.mainQueue.launch { update(audio) }
           }
         })

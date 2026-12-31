@@ -1,4 +1,5 @@
 import { request } from "@/api/request";
+import { formatDuration } from "@/format";
 import { oneAtATime } from "@/player/oneAtATime";
 import { session } from "@/session";
 import { read, remove, write } from "@/storage";
@@ -148,6 +149,15 @@ function isSame(a: TProgress | undefined, b: TProgress) {
 /** The feed's duration is only for episodes that haven't been played yet. */
 export function realDuration(feedDuration: number, saved: TProgress | undefined) {
   return saved?.duration || feedDuration;
+}
+
+/** Such as "Played", "12 min left", or "48 min". It's empty if nothing is known. */
+export function describeTime(feedDuration: number, saved: TProgress | undefined) {
+  if (saved?.played) return "Played";
+  const duration = realDuration(feedDuration, saved);
+  const position = saved?.position ?? 0;
+  if (duration <= position) return "";
+  return position > 0 ? `${formatDuration(duration - position)} left` : formatDuration(duration);
 }
 
 function age(time: number) {

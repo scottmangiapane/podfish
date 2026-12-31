@@ -125,3 +125,21 @@ func TestSavedAudio(t *testing.T) {
 		t.Errorf("got %v", overview)
 	}
 }
+
+func TestDeletingOneSavedEpisode(t *testing.T) {
+	a := newApp(t, nil)
+	go a.library.Run(t.Context())
+	admin := a.signUp(models.LinkSetup, "admin")
+	podcastID, episodeID := a.follow(admin, audioFeed(t).URL)
+	path := "/saving/episodes/" + episodeID
+	a.request("POST", path, admin, nil, 204)
+	a.waitForSave(admin, episodeID)
+
+	a.request("DELETE", path, admin, nil, 204)
+	a.request("GET", "/episodes/"+episodeID+"/audio", admin, nil, 404)
+	a.request("POST", "/saving/podcasts/"+podcastID+"/retry", admin, nil, 204) // It didn't fail, so it stays deleted.
+	if _, episode := a.request("GET", "/episodes/"+episodeID, admin, nil, 200); episode["save_state"] != "" {
+		t.Errorf("got %v, want it deleted", episode["save_state"])
+	}
+	a.request("DELETE", "/saving/episodes/nothing", admin, nil, 404)
+}
