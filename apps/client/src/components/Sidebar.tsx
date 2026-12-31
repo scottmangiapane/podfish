@@ -10,7 +10,6 @@ import Text, { FONTS } from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { SECTIONS, type TSection } from "@/navigation";
 import { search } from "@/search";
-import { session } from "@/session";
 import { RADIUS, useColors } from "@/theme";
 import { useSections } from "@/useSections";
 
@@ -20,7 +19,6 @@ export default function Sidebar() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const path = usePathname();
-  const username = session.use((state) => state.user?.username);
   const router = useRouter();
   const text = search.use((state) => state.text);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -108,18 +106,14 @@ export default function Sidebar() {
       {SECTIONS.filter((section) => section !== ACCOUNT).map((section) => <SidebarLink key={section.href} section={section} />)}
       <View style={{ flex: 1 }} />
       <View style={{ borderColor: colors.line, borderTopWidth: 1, paddingTop: 8 }}>
-        <SidebarLink label={username} section={ACCOUNT} />
+        <SidebarLink section={ACCOUNT} />
       </View>
     </View>
   );
 }
 
-interface TLinkProps {
-  label?: string;
-  section: TSection;
-}
-
-function SidebarLink({ section, label = section.label }: TLinkProps) {
+function SidebarLink({ section }: { section: TSection }) {
+  const { label } = section;
   const colors = useColors();
   const { current, linkTo } = useSections();
   const selected = section === current;

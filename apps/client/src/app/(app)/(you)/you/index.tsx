@@ -32,7 +32,7 @@ export default function You() {
   const mutation = useMutation({ mutationFn: signOut });
 
   return (
-    <Page title={user?.username ?? "You"}>
+    <Page title="You">
       <SettingsSection title="Appearance">
         <View role="radiogroup" style={{ flexDirection: "row", gap: 4, padding: 4 }}>
           {APPEARANCES.map(({ label, value }) => {
