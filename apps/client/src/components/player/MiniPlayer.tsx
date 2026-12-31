@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import Cover from "@/components/Cover";
 import IconButton from "@/components/IconButton";
+import PlayerSubtitle from "@/components/player/PlayerSubtitle";
 import { SwipeUp } from "@/components/player/Swipe";
 import ProgressBar from "@/components/ProgressBar";
 import Text from "@/components/Text";
@@ -37,9 +38,9 @@ export default function MiniPlayer() {
               <Cover path={`/episodes/${track.id}/cover`} radius="small" size={48} title={track.podcastTitle} url={track.artworkUrl} />
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} weight="semibold">{track.title}</Text>
-                <Text color="dim" numberOfLines={1} size={14}>
+                <PlayerSubtitle color="dim" numberOfLines={1} size={14}>
                   {duration > position ? `${formatDuration(duration - position)} left` : track.podcastTitle}
-                </Text>
+                </PlayerSubtitle>
               </View>
             </Touchable>
           </Link>

@@ -7,8 +7,8 @@ import AuthPage from "@/components/AuthPage";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
 import Message from "@/components/Message";
+import SignInLink from "@/components/SignInLink";
 import Text from "@/components/Text";
-import TextLink from "@/components/TextLink";
 import { useLinkToken } from "@/hooks/useLinkToken";
 
 export default function SignUp() {
@@ -28,7 +28,7 @@ export default function SignUp() {
     return (
       <AuthPage title="Create your account">
         <Text>You need an invite link to create an account. Ask your admin for one, then open it in a browser.</Text>
-        <TextLink href="/" label="Go to sign in" />
+        <SignInLink />
       </AuthPage>
     );
   }

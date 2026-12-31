@@ -1,4 +1,4 @@
-import { QueryObserver } from "@tanstack/react-query";
+import { onlineManager, QueryObserver } from "@tanstack/react-query";
 import { AppState } from "react-native";
 
 import { queryClient } from "@/api/queryClient";
@@ -72,5 +72,17 @@ test("failed pages load again once there's a connection", async () => {
   await new Promise(setImmediate);
   expect(page.getCurrentResult().data).toBe("loaded");
   close();
+  queryClient.clear();
+});
+
+test("pages say so when the browser is offline, instead of loading forever", async () => {
+  onlineManager.setOnline(false);
+  const page = new QueryObserver(queryClient, { queryFn: () => request("/page"), queryKey: ["page"], retry: false });
+  const close = page.subscribe(() => {});
+  await new Promise(setImmediate);
+  expect(page.getCurrentResult().status).toBe("error");
+  expect(isConnected()).toBe(false);
+  close();
+  onlineManager.setOnline(true);
   queryClient.clear();
 });

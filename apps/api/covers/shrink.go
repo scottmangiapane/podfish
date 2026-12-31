@@ -7,12 +7,13 @@ import (
 	_ "image/gif"
 	"image/jpeg"
 	_ "image/png"
+	"io"
 
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 )
 
-func shrink(data []byte, size Size) (_ []byte, err error) {
+func shrink(file io.ReadSeeker, size Size) (_ []byte, err error) {
 	// A bug in a decoder shouldn't let a broken image take the server down.
 	defer func() {
 		if recover() != nil {
@@ -21,14 +22,20 @@ func shrink(data []byte, size Size) (_ []byte, err error) {
 	}()
 
 	// A tiny file can claim to be enormous, so check before decoding it.
-	config, _, err := image.DecodeConfig(bytes.NewReader(data))
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return nil, err
+	}
+	config, _, err := image.DecodeConfig(file)
 	if err != nil {
 		return nil, err
 	}
 	if config.Width <= 0 || config.Height <= 0 || config.Width > maxPixels/config.Height {
 		return nil, errors.New("image dimensions are too large")
 	}
-	src, _, err := image.Decode(bytes.NewReader(data))
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return nil, err
+	}
+	src, _, err := image.Decode(file)
 	if err != nil {
 		return nil, err
 	}

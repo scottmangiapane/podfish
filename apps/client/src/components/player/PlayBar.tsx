@@ -4,6 +4,7 @@ import { View } from "react-native";
 import Cover from "@/components/Cover";
 import PlayControls from "@/components/player/PlayControls";
 import PlayerMenu from "@/components/player/PlayerMenu";
+import PlayerSubtitle from "@/components/player/PlayerSubtitle";
 import Scrubber from "@/components/player/Scrubber";
 import SpeedButton from "@/components/player/SpeedButton";
 import VolumeControl from "@/components/player/VolumeControl";
@@ -36,7 +37,7 @@ export default function PlayBar() {
             <Cover path={`/episodes/${track.id}/cover`} radius="small" size={56} title={track.podcastTitle} url={track.artworkUrl} />
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} weight="semibold">{track.title}</Text>
-              <Text color="dim" numberOfLines={1} size={14}>{track.podcastTitle}</Text>
+              <PlayerSubtitle color="dim" numberOfLines={1} size={14}>{track.podcastTitle}</PlayerSubtitle>
             </View>
           </Touchable>
         </Link>

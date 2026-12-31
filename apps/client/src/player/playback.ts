@@ -21,6 +21,7 @@ interface TPlayback {
   duration: number;
   playing: boolean;
   loading: boolean;
+  failed: boolean; // Such as when the connection drops. Pressing play tries again.
   rate: number;
   sleepAt: TSleepAt | null;
   volume: number;
@@ -36,7 +37,6 @@ const player = createExpoAudioPlayer();
 
 const savedTrack = read<TTrack | null>("playback.track", null);
 let loaded = false;
-let failed = false;
 let paused = false; // By someone, instead of while it loads.
 let duration = 0; // From the audio itself, once it has loaded.
 let heardMs = 0;
@@ -50,6 +50,7 @@ const store = createStore<TPlayback>({
   duration: durationOf(savedTrack),
   playing: false,
   loading: false,
+  failed: false,
   rate: read("playback.rate", 1),
   sleepAt: null,
   volume: read("playback.volume", 1),
@@ -59,9 +60,9 @@ player.setVolume(store.get().volume);
 
 player.subscribe((status) => {
   if (!loaded) return;
-  if (status.failed) failed = true;
-  else if (status.playing) failed = false; // The lock screen's play button can recover by itself.
   const { playing, sleepAt } = store.get();
+  // The lock screen's play button can recover by itself.
+  const failed = status.failed || (store.get().failed && !status.playing);
   duration = status.duration || duration;
   if (playing) heardMs += Date.now() - heardAt;
   if (playing || status.playing) heardAt = Date.now();
@@ -81,6 +82,7 @@ player.subscribe((status) => {
     duration: duration || store.get().duration,
     playing: status.playing,
     loading: status.loading,
+    failed,
   });
   if (stopped || (status.playing && Date.now() - lastSave > SAVE_INTERVAL_MS)) savePosition(status.position);
   if (stopped || (status.playing && Date.now() - lastSync > SYNC_INTERVAL_MS)) sync();
@@ -110,14 +112,14 @@ export const playback = {
   playTrack(track: TTrack) {
     autoplay.touch();
     const current = store.get();
-    if (loaded && !failed && current.track?.id === track.id) return player.play();
+    if (loaded && !current.failed && current.track?.id === track.id) return player.play();
     if (current.track?.id !== track.id) leave();
     else if (loaded) savePosition(current.position);
     start(track);
   },
 
   toggle() {
-    const { playing, track } = store.get();
+    const { failed, playing, track } = store.get();
     if (!track) return;
     if (!loaded || failed) return playback.playTrack(track); // Restored after a restart, or lost the connection.
     autoplay.touch();
@@ -182,9 +184,8 @@ export const playback = {
 function start(track: TTrack) {
   queue.remove(track.id);
   setTrack(track);
-  store.set({ loading: true });
+  store.set({ failed: false, loading: true });
   loaded = true;
-  failed = false;
   paused = false;
   markStarted();
   player.load(track, store.get().position, store.get().rate);
@@ -241,7 +242,7 @@ function durationOf(track: TTrack | null) {
 function stop() {
   loaded = false;
   player.unload();
-  store.set({ playing: false, loading: false });
+  store.set({ playing: false, loading: false, failed: false });
 }
 
 // Waiting a little before saving gives a newer position from another device time to arrive.

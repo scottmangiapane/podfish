@@ -6,8 +6,8 @@ import AuthPage from "@/components/AuthPage";
 import Button from "@/components/Button";
 import Field from "@/components/Field";
 import Message from "@/components/Message";
+import SignInLink from "@/components/SignInLink";
 import Text from "@/components/Text";
-import TextLink from "@/components/TextLink";
 import { useLinkToken } from "@/hooks/useLinkToken";
 
 export default function ResetPassword() {
@@ -21,7 +21,7 @@ export default function ResetPassword() {
         <Text>
           {token ? "You can now sign in with your new password." : "Open the reset link you were sent in a browser."}
         </Text>
-        <TextLink href="/" label="Go to sign in" />
+        <SignInLink />
       </AuthPage>
     );
   }

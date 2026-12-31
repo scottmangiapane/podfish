@@ -6,7 +6,11 @@ import { connection } from "@/connection";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
+    // Otherwise, requests wait for the browser to go online instead of failing. See connection.ts for how we decide.
+    mutations: { networkMode: "always" },
     queries: {
+      networkMode: "always",
+      refetchOnReconnect: true,
       retry: (count, error) => count < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
       staleTime: 60_000,
     },

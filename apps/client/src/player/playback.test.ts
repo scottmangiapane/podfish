@@ -377,3 +377,17 @@ describe("saved copies", () => {
     expect(app.audio.replace).toHaveBeenCalledTimes(sources);
   });
 });
+
+test("says when an episode can't be played, until it's tried again", () => {
+  app.playback.playTrack(a);
+  const error = { message: "Not found" } as never;
+  app.report({ error, isLoaded: false }); // It tries our server next.
+  expect(app.playback.get().failed).toBe(false);
+  app.report({ error, isLoaded: false });
+  expect(app.playback.get()).toMatchObject({ failed: true, loading: false, playing: false });
+  app.playback.toggle();
+  expect(app.playback.get()).toMatchObject({ failed: false, loading: true });
+  app.report({});
+  app.report({ playing: true });
+  expect(app.playback.get()).toMatchObject({ failed: false, playing: true });
+});

@@ -16,7 +16,6 @@ export default function ImportExport() {
   const podcasts = query.data;
   const exporting = useMutation({
     mutationFn: () => exportFile("podcasts.opml", "text/x-opml", toOPML(podcasts ?? [])),
-    networkMode: "always",
   });
   return (
     <Page hasBack title="Import and export">

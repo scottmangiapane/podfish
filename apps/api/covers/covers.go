@@ -8,7 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sync"
@@ -20,8 +22,8 @@ import (
 const (
 	concurrency = 4
 	jpegQuality = 80
-	maxFileSize = 15 * 1024 * 1024
-	maxPixels   = 4096 * 4096 // Decoding takes up to 8 bytes for each.
+	maxFileSize = 100 * 1024 * 1024 // Some podcasts really have covers this big.
+	maxPixels   = 5120 * 5120       // Decoding takes up to 8 bytes for each.
 
 	keepUnused  = 30 * 24 * time.Hour
 	retryAfter  = time.Hour
@@ -74,6 +76,7 @@ func (s *Store) Get(ctx context.Context, url string, size Size) (string, error) 
 		}
 		data, err := s.create(url, size)
 		if err != nil {
+			log.Printf("Unable to copy a cover from %s: %v", host(url), err)
 			// An empty file stands for a failure, so that it isn't retried right away.
 			return nil, errors.Join(ErrUnavailable, err, s.write(path, nil))
 		}
@@ -113,16 +116,32 @@ func (s *Store) create(url string, size Size) ([]byte, error) {
 	if res.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("image responded with HTTP %d", res.StatusCode)
 	}
-	data, err := io.ReadAll(io.LimitReader(res.Body, maxFileSize+1))
+	// Not kept in memory, since several can download at once.
+	file, err := os.CreateTemp(s.dir, "new-*")
+	if err != nil {
+		return nil, err
+	}
+	defer os.Remove(file.Name())
+	defer file.Close()
+	length, err := io.Copy(file, io.LimitReader(res.Body, maxFileSize+1))
 	if err != nil {
 		return nil, errors.New("unable to download image")
 	}
-	if len(data) > maxFileSize {
+	if length > maxFileSize {
 		return nil, errors.New("image file is too large")
 	}
 	s.shrinking.Lock()
 	defer s.shrinking.Unlock()
-	return shrink(data, size)
+	return shrink(file, size)
+}
+
+// host is all that's logged about a cover, since the rest of its URL may be private.
+func host(address string) string {
+	parsed, err := url.Parse(address)
+	if err != nil {
+		return "an invalid address"
+	}
+	return parsed.Hostname()
 }
 
 // write uses a temporary file so that nobody can read a half-written cover.

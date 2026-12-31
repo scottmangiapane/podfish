@@ -14,7 +14,6 @@ export default function ImportPodcasts() {
 
   const chooseFile = useMutation({
     mutationFn: readChosenFile,
-    networkMode: "always",
     onSuccess: (opml) => opml !== null && importFile.mutate(opml),
   });
 

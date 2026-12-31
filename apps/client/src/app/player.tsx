@@ -8,6 +8,7 @@ import IconButton from "@/components/IconButton";
 import CoverTint from "@/components/player/CoverTint";
 import PlayControls from "@/components/player/PlayControls";
 import PlayerMenu from "@/components/player/PlayerMenu";
+import PlayerSubtitle from "@/components/player/PlayerSubtitle";
 import Scrubber from "@/components/player/Scrubber";
 import SpeedButton from "@/components/player/SpeedButton";
 import { SwipeDown } from "@/components/player/Swipe";
@@ -51,9 +52,9 @@ export default function Player() {
   const controls = (
     <>
       <Text numberOfLines={isSideways ? 2 : 3} role="heading" size={isSideways ? 20 : 24} weight="bold">{track.title}</Text>
-      <Text color="accent" numberOfLines={1} style={{ marginBottom: isSideways ? 4 : 16, marginTop: 4 }} weight="semibold">
+      <PlayerSubtitle color="accent" numberOfLines={1} style={{ marginBottom: isSideways ? 4 : 16, marginTop: 4 }} weight="semibold">
         {track.podcastTitle}
-      </Text>
+      </PlayerSubtitle>
       <Scrubber />
       <View style={{ marginVertical: isSideways ? 4 : 16 }}><PlayControls large /></View>
     </>
