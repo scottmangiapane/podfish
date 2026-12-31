@@ -17,6 +17,11 @@ import (
 	"time"
 
 	"golang.org/x/sync/singleflight"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+
+	"podfish/api/database"
+	"podfish/api/models"
 )
 
 const (
@@ -42,18 +47,24 @@ var ErrUnavailable = errors.New("cover is unavailable")
 
 type Store struct {
 	client *http.Client
+	db     *gorm.DB
 	dir    string
 	group  singleflight.Group
 	// Shrinking can take a lot of memory, so it only happens one at a time.
 	shrinking sync.Mutex
 	slots     chan struct{}
+	versions  sync.Map // of covers that have changed, by URL
 }
 
-func NewStore(dir string, client *http.Client) (*Store, error) {
+func NewStore(db *gorm.DB, dir string, client *http.Client) (*Store, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, fmt.Errorf("failed to create cover directory: %w", err)
 	}
-	return &Store{client: client, dir: dir, slots: make(chan struct{}, concurrency)}, nil
+	store := &Store{client: client, db: db, dir: dir, slots: make(chan struct{}, concurrency)}
+	if err := store.loadVersions(); err != nil {
+		return nil, fmt.Errorf("failed to load cover versions: %w", err)
+	}
+	return store, nil
 }
 
 // Get returns the path of our copy of an image, making it first if needed.
@@ -61,9 +72,11 @@ func (s *Store) Get(ctx context.Context, url string, size Size) (string, error) 
 	if url == "" {
 		return "", ErrUnavailable
 	}
-	sum := sha256.Sum256([]byte(url))
-	path := filepath.Join(s.dir, fmt.Sprintf("%x-%d.jpg", sum, size))
+	path := s.path(url, size)
 	if done, err := check(path); done {
+		if err == nil {
+			s.recheckIfDue(url)
+		}
 		return path, err
 	}
 
@@ -90,6 +103,10 @@ func (s *Store) Get(ctx context.Context, url string, size Size) (string, error) 
 	}
 }
 
+func (s *Store) path(url string, size Size) string {
+	return filepath.Join(s.dir, fmt.Sprintf("%x-%d.jpg", sha256.Sum256([]byte(url)), size))
+}
+
 // check reports whether there's nothing left to do for a cover.
 func check(path string) (bool, error) {
 	info, err := os.Stat(path)
@@ -108,28 +125,75 @@ func check(path string) (bool, error) {
 }
 
 func (s *Store) create(url string, size Size) ([]byte, error) {
-	res, err := s.client.Get(url)
-	if err != nil {
-		return nil, errors.New("unable to reach image") // The original error has the URL, which may be private.
-	}
-	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("image responded with HTTP %d", res.StatusCode)
-	}
-	// Not kept in memory, since several can download at once.
-	file, err := os.CreateTemp(s.dir, "new-*")
+	file, cover, err := s.download(url, nil)
 	if err != nil {
 		return nil, err
 	}
-	defer os.Remove(file.Name())
-	defer file.Close()
+	defer discard(file)
+	data, err := s.shrink(file, size)
+	if err != nil {
+		return nil, err
+	}
+	// If we already have the other size, that one still has to be compared with the original.
+	return data, s.db.Clauses(clause.OnConflict{DoNothing: true}).Create(cover).Error
+}
+
+// download returns a temporary file, since keeping several images in memory at
+// once could take a lot of it. If there's a previous version, it returns
+// errNotModified unless there's a newer one.
+func (s *Store) download(url string, previous *models.Cover) (_ *os.File, _ *models.Cover, err error) {
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return nil, nil, errors.New("image address is invalid")
+	}
+	if previous != nil && previous.ETag != "" {
+		req.Header.Set("If-None-Match", previous.ETag)
+	}
+	if previous != nil && previous.LastModified != "" {
+		req.Header.Set("If-Modified-Since", previous.LastModified)
+	}
+	res, err := s.client.Do(req)
+	if err != nil {
+		return nil, nil, errors.New("unable to reach image") // The original error has the URL, which may be private.
+	}
+	defer res.Body.Close()
+	if previous != nil && res.StatusCode == http.StatusNotModified {
+		return nil, nil, errNotModified
+	}
+	if res.StatusCode != http.StatusOK {
+		return nil, nil, fmt.Errorf("image responded with HTTP %d", res.StatusCode)
+	}
+
+	file, err := os.CreateTemp(s.dir, "new-*")
+	if err != nil {
+		return nil, nil, err
+	}
+	defer func() {
+		if err != nil {
+			discard(file)
+		}
+	}()
 	length, err := io.Copy(file, io.LimitReader(res.Body, maxFileSize+1))
 	if err != nil {
-		return nil, errors.New("unable to download image")
+		return nil, nil, errors.New("unable to download image")
 	}
 	if length > maxFileSize {
-		return nil, errors.New("image file is too large")
+		return nil, nil, errors.New("image file is too large")
 	}
+	return file, &models.Cover{
+		URL:          url,
+		ETag:         res.Header.Get("ETag"),
+		LastModified: res.Header.Get("Last-Modified"),
+		CheckedAt:    database.Now(),
+	}, nil
+}
+
+func discard(file *os.File) {
+	file.Close()
+	os.Remove(file.Name())
+}
+
+func (s *Store) shrink(file io.ReadSeeker, size Size) ([]byte, error) {
 	s.shrinking.Lock()
 	defer s.shrinking.Unlock()
 	return shrink(file, size)
@@ -175,5 +239,6 @@ func (s *Store) DeleteUnused() error {
 			return err
 		}
 	}
-	return nil
+	// Those that have changed are kept, so that apps never go back to an old copy.
+	return s.db.Delete(&models.Cover{}, "version = 0 AND checked_at < ?", database.Now().Add(-keepUnused)).Error
 }

@@ -67,6 +67,7 @@ func (ctl *Controller) PostQueueSync(c *gin.Context) {
 		middleware.AbortInternal(c, "sync queue", err)
 		return
 	}
+	ctl.setCovers(res.Episodes)
 	c.JSON(http.StatusOK, res)
 }
 

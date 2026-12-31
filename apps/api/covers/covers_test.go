@@ -16,6 +16,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"podfish/api/internal/testdb"
 )
 
 func pngOf(t *testing.T, width, height int) []byte {
@@ -36,7 +38,7 @@ func claiming(data []byte, width, height uint32) []byte {
 }
 
 func newStore(t *testing.T) *Store {
-	store, err := NewStore(filepath.Join(t.TempDir(), "covers"), http.DefaultClient)
+	store, err := NewStore(testdb.Open(t), filepath.Join(t.TempDir(), "covers"), http.DefaultClient)
 	if err != nil {
 		t.Fatal(err)
 	}

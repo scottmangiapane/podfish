@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"maps"
 	"slices"
 	"sync"
 )
@@ -55,6 +56,24 @@ func (d *Directory) Popular(ctx context.Context, category string) ([]Podcast, er
 		return slices.Index(guids, a.GUID) - slices.Index(guids, b.GUID)
 	})
 	return usable(found), nil
+}
+
+// PopularCovers returns the URLs of the covers in every category. Unlike the rest,
+// we keep copies of those.
+func (d *Directory) PopularCovers(ctx context.Context) ([]string, error) {
+	guids := slices.Concat(slices.Collect(maps.Values(popular))...)
+	slices.Sort(guids)
+	var urls []string
+	for batch := range slices.Chunk(slices.Compact(guids), batchSize) {
+		found, err := d.byGUID(ctx, batch)
+		if err != nil {
+			return nil, err
+		}
+		for _, podcast := range usable(found) {
+			urls = append(urls, podcast.ImageURL)
+		}
+	}
+	return urls, nil
 }
 
 func (d *Directory) byGUID(ctx context.Context, guids []string) ([]feed, error) {

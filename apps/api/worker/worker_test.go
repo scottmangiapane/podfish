@@ -20,7 +20,7 @@ func TestSyncDue(t *testing.T) {
 	db := testdb.Open(t)
 	client := httpclient.New(netip.MustParsePrefix("127.0.0.0/8"))
 	service := feeds.NewService(db, time.Hour, client)
-	store, err := covers.NewStore(t.TempDir(), client)
+	store, err := covers.NewStore(db, t.TempDir(), client)
 	if err != nil {
 		t.Fatal(err)
 	}

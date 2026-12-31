@@ -63,7 +63,7 @@ func serve(cfg config.Config, db *gorm.DB) error {
 	}
 	client := httpclient.New(cfg.PrivateFeeds...)
 	service := feeds.NewService(db, cfg.FeedPollInterval, client)
-	store, err := covers.NewStore(filepath.Join(filepath.Dir(cfg.DatabasePath), "covers"), client)
+	store, err := covers.NewStore(db, filepath.Join(filepath.Dir(cfg.DatabasePath), "covers"), client)
 	if err != nil {
 		return err
 	}
@@ -85,6 +85,9 @@ func serve(cfg config.Config, db *gorm.DB) error {
 	defer wg.Wait()
 	wg.Go(func() { worker.Run(ctx, db, service, store) })
 	wg.Go(func() { lib.Run(ctx) })
+	if dir != nil {
+		wg.Go(func() { worker.PrepareDiscover(ctx, dir, store) })
+	}
 	wg.Go(func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

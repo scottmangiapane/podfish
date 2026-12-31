@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net/http"
 	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -115,7 +114,7 @@ func (ctl *Controller) sendCover(c *gin.Context, url string) {
 	defer file.Close()
 	c.Header("Cache-Control", "private, max-age=86400")
 	c.Header("Content-Type", "image/jpeg")
-	c.Header("ETag", `"`+filepath.Base(path)+`"`)
+	c.Header("ETag", ctl.covers.ETag(url, size))
 	http.ServeContent(c.Writer, c.Request, "", time.Time{}, file)
 }
 

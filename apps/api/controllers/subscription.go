@@ -46,6 +46,9 @@ func (ctl *Controller) GetSubscriptions(c *gin.Context) {
 		middleware.AbortInternal(c, "get subscriptions", err)
 		return
 	}
+	for i := range podcasts {
+		podcasts[i].ImageURL = ctl.covers.Address(podcasts[i].ImageURL)
+	}
 	c.JSON(http.StatusOK, podcasts)
 }
 
@@ -70,6 +73,7 @@ func (ctl *Controller) sendSubscription(c *gin.Context, status int, podcastID st
 		middleware.AbortInternal(c, "get subscription", err)
 		return
 	}
+	podcast.ImageURL = ctl.covers.Address(podcast.ImageURL)
 	c.JSON(status, podcast)
 }
 

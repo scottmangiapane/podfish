@@ -73,9 +73,15 @@ func (ctl *Controller) sendDiscovered(c *gin.Context, podcasts []directory.Podca
 	}
 	res := make([]discoveredPodcast, len(podcasts))
 	for i, podcast := range podcasts {
-		res[i] = discoveredPodcast{Podcast: podcast, CoverToken: ctl.directory.CoverToken(podcast.ImageURL)}
+		res[i] = ctl.discovered(podcast)
 	}
 	c.JSON(http.StatusOK, res)
+}
+
+func (ctl *Controller) discovered(podcast directory.Podcast) discoveredPodcast {
+	token := ctl.directory.CoverToken(podcast.ImageURL)
+	podcast.ImageURL = ctl.covers.Address(podcast.ImageURL)
+	return discoveredPodcast{Podcast: podcast, CoverToken: token}
 }
 
 type previewEpisode struct {
@@ -117,7 +123,7 @@ func (ctl *Controller) GetDiscoverPodcast(c *gin.Context) {
 	podcast.Author = cmp.Or(preview.Author, podcast.Author)
 	podcast.ImageURL = cmp.Or(preview.ImageURL, podcast.ImageURL)
 	res := previewResponse{
-		discoveredPodcast: discoveredPodcast{Podcast: podcast, CoverToken: ctl.directory.CoverToken(podcast.ImageURL)},
+		discoveredPodcast: ctl.discovered(podcast),
 		Description:       preview.Description,
 		EpisodeCount:      preview.EpisodeCount,
 		Episodes:          make([]previewEpisode, len(preview.Latest)),

@@ -41,7 +41,7 @@ func newApp(t *testing.T, change func(*config.Config)) *app {
 	}
 	db := testdb.Open(t)
 	client := httpclient.New(netip.MustParsePrefix("127.0.0.0/8"))
-	store, err := covers.NewStore(t.TempDir(), client)
+	store, err := covers.NewStore(db, t.TempDir(), client)
 	if err != nil {
 		t.Fatal(err)
 	}

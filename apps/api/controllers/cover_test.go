@@ -8,11 +8,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
-
-	"podfish/api/models"
+	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"podfish/api/models"
 )
 
 func TestCovers(t *testing.T) {
@@ -69,4 +71,40 @@ func TestCovers(t *testing.T) {
 		t.Fatal("failures shouldn't be cached")
 	}
 	a.request("GET", episodeCover+"/color", token, nil, 502)
+}
+
+func TestAppsHearAboutChangedCovers(t *testing.T) {
+	var shade atomic.Int32
+	images := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cover := image.NewGray(image.Rect(0, 0, 10, 10))
+		draw.Draw(cover, cover.Bounds(), image.NewUniform(color.Gray{Y: uint8(shade.Load())}), image.Point{}, draw.Src)
+		png.Encode(w, cover)
+	}))
+	defer images.Close()
+	a := newApp(t, nil)
+	token := a.signUp(models.LinkInvite, "scott")
+	_, podcast := a.request("POST", "/subscriptions", token, gin.H{"rss": feedServer(t, 1).URL}, 201)
+	path := "/subscriptions/" + podcast["podcast_id"].(string)
+	a.db.Model(&models.Podcast{}).Where("1 = 1").Update("image_url", images.URL)
+	before, _ := a.request("GET", path+"/cover", token, nil, 200)
+	etag := before.Header().Get("ETag")
+
+	shade.Store(200)
+	a.db.Model(&models.Cover{}).Where("1 = 1").Update("checked_at", time.Now().UTC().AddDate(0, 0, -8))
+	a.request("GET", path+"/cover", token, nil, 200)
+	for deadline := time.Now().Add(5 * time.Second); podcast["image_url"] != images.URL+"#1"; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("got %v, want a new address", podcast["image_url"])
+		}
+		_, podcast = a.request("GET", path, token, nil, 200)
+	}
+	for _, path := range []string{"/subscriptions", "/episodes"} {
+		if res, _ := a.request("GET", path, token, nil, 200); !strings.Contains(res.Body.String(), images.URL+"#1") {
+			t.Errorf("%s has the old address: %s", path, res.Body)
+		}
+	}
+	after, _ := a.request("GET", path+"/cover", token, nil, 200, "If-None-Match", etag)
+	if after.Body.String() == before.Body.String() {
+		t.Error("still got the old cover")
+	}
 }

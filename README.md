@@ -56,7 +56,7 @@ Podcasts can always be added by RSS link or imported from another app. To also s
     PODCAST_INDEX_KEY='your key'
     PODCAST_INDEX_SECRET='your secret'
 
-Keep the quotes, since the secret can have symbols in it. The key stays on your server. Podcast Index sees what's searched for, but not who searched.
+Keep the quotes, since the secret can have symbols in it. The key stays on your server. Podcast Index sees what's searched for, but not who searched. The first time the server starts with a key, it takes a few minutes to download the covers of popular podcasts, which use about 40 MB. It only checks for new ones after that.
 
 ## Save podcasts on the server
 

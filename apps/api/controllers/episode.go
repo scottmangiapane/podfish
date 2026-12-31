@@ -63,6 +63,18 @@ func selectListed(episodes *gorm.DB) *gorm.DB {
 		Joins("LEFT JOIN saved_episodes ON saved_episodes.episode_id = episodes.episode_id")
 }
 
+// setCovers lets apps know about covers that have changed without getting a new URL.
+func (ctl *Controller) setCovers(episodes []listedEpisode) {
+	for i := range episodes {
+		ctl.setCover(&episodes[i])
+	}
+}
+
+func (ctl *Controller) setCover(episode *listedEpisode) {
+	episode.ImageURL = ctl.covers.Address(episode.ImageURL)
+	episode.PodcastImageURL = ctl.covers.Address(episode.PodcastImageURL)
+}
+
 type episodesQuery struct {
 	Cursor    string `form:"cursor"`
 	Limit     int    `form:"limit,default=50" binding:"min=1,max=200"`
@@ -118,6 +130,7 @@ func (ctl *Controller) GetEpisodes(c *gin.Context) {
 		middleware.AbortInternal(c, "get episodes", err)
 		return
 	}
+	ctl.setCovers(episodes)
 	c.JSON(http.StatusOK, episodes)
 }
 
@@ -140,6 +153,7 @@ func (ctl *Controller) GetNewEpisodes(c *gin.Context) {
 		middleware.AbortInternal(c, "get new episodes", err)
 		return
 	}
+	ctl.setCovers(episodes)
 	c.JSON(http.StatusOK, episodes)
 }
 
@@ -160,6 +174,7 @@ func (ctl *Controller) GetInProgressEpisodes(c *gin.Context) {
 		middleware.AbortInternal(c, "get episodes in progress", err)
 		return
 	}
+	ctl.setCovers(episodes)
 	c.JSON(http.StatusOK, episodes)
 }
 
@@ -180,6 +195,7 @@ func (ctl *Controller) GetEpisode(c *gin.Context) {
 		middleware.AbortInternal(c, "get episode", err)
 		return
 	}
+	ctl.setCover(&details.listedEpisode)
 	c.JSON(http.StatusOK, details)
 }
 
@@ -213,6 +229,7 @@ func (ctl *Controller) GetNextEpisodes(c *gin.Context) {
 		middleware.AbortInternal(c, "get next episodes", err)
 		return
 	}
+	ctl.setCovers(episodes)
 	c.JSON(http.StatusOK, episodes)
 }
 

@@ -43,5 +43,6 @@ func (ctl *Controller) GetHistory(c *gin.Context) {
 			episodes[i].SaveState = ""
 		}
 	}
+	ctl.setCovers(episodes)
 	c.JSON(http.StatusOK, episodes)
 }

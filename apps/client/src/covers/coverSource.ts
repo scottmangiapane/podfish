@@ -4,7 +4,7 @@ import { loadCoverColor } from "@/covers/coverColors";
 import type { TTrack } from "@/player/Player";
 import { serverSource } from "@/serverSource";
 
-/** The path is of the copy on our server. The original's address only tells us when the cover changes. */
+/** The path is of the copy on our server. The original's address only tells us when the cover changes, even if it's just a new image at the same one. */
 export function coverSource(path: string, url: string, size: "large" | "small") {
   return {
     cacheKey: `${size}:${url}`,
