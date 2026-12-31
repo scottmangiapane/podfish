@@ -16,6 +16,7 @@ type progressChange struct {
 	EpisodeID string `json:"episode_id" binding:"required"`
 	Position  int    `json:"position" binding:"min=0,max=10000000"` // in seconds
 	Played    bool   `json:"played"`
+	Duration  int    `json:"duration" binding:"min=0,max=10000000"` // in seconds, or 0 to keep the last one
 	// How long ago this happened. Unlike a date, it's right even if the device's clock isn't.
 	AgeMS int64 `json:"age_ms" binding:"min=0,max=315360000000"`
 }
@@ -81,16 +82,17 @@ func saveProgress(tx *gorm.DB, userID string, changes []progressChange) (version
 	now := database.Now()
 	for _, change := range changes {
 		result := tx.Exec(`
-			INSERT INTO progress (user_id, episode_id, position, played, updated_at, version)
-			SELECT ?, episode_id, ?, ?, ?, ? FROM episodes WHERE episode_id = ?
+			INSERT INTO progress (user_id, episode_id, position, played, duration, updated_at, version)
+			SELECT ?, episode_id, ?, ?, ?, ?, ? FROM episodes WHERE episode_id = ?
 			ON CONFLICT (user_id, episode_id) DO UPDATE SET
 				position = excluded.position,
 				played = excluded.played,
+				duration = CASE WHEN excluded.duration > 0 THEN excluded.duration ELSE progress.duration END,
 				updated_at = excluded.updated_at,
 				version = excluded.version
 			WHERE excluded.updated_at >= progress.updated_at`,
-			userID, change.Position, change.Played, now.Add(-time.Duration(change.AgeMS)*time.Millisecond), version,
-			change.EpisodeID)
+			userID, change.Position, change.Played, change.Duration,
+			now.Add(-time.Duration(change.AgeMS)*time.Millisecond), version, change.EpisodeID)
 		if result.Error != nil {
 			return 0, nil, result.Error
 		}

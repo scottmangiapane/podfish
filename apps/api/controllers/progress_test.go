@@ -101,6 +101,22 @@ func TestLatestListeningWins(t *testing.T) {
 	a.expect(got, models.Progress{EpisodeID: id, Position: 200})
 }
 
+func TestProgressRemembersTheDuration(t *testing.T) {
+	a := newApp(t, nil)
+	token := a.signUp(models.LinkSetup, "scott")
+	id := a.episodeIDs(token, 1)[0]
+	change := listened(id, 100, 0)
+	change["duration"] = 3621
+	a.sync(token, 0, change)
+	version, got := a.sync(token, 0, listened(id, 200, 0)) // Without one, such as from an older app.
+	a.expect(got, models.Progress{EpisodeID: id, Position: 200, Duration: 3621})
+	change["duration"] = 3703
+	_, got = a.sync(token, version, change)
+	a.expect(got, models.Progress{EpisodeID: id, Position: 100, Duration: 3703})
+	change["duration"] = -1
+	a.request("POST", "/progress/sync", token, gin.H{"changes": []gin.H{change}}, 422)
+}
+
 func TestProgressIsPrivate(t *testing.T) {
 	a := newApp(t, nil)
 	scott := a.signUp(models.LinkSetup, "scott")

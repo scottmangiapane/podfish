@@ -47,6 +47,15 @@ test("picks up what another device changed", async () => {
   expect(listener).toHaveBeenCalledWith(["a"]);
 });
 
+test("keeps the last duration if the server doesn't send one", async () => {
+  app.progress.save("a", 30, false, 660);
+  server.replies["/progress/sync"] = () => ({ changes: [{ episode_id: "a", played: false, position: 50 }], version: 1 });
+  await app.progress.sync();
+  await app.progress.sync();
+  expect(server.requests[0].body.changes).toMatchObject([{ duration: 660, position: 30 }]);
+  expect(app.progress.get("a")).toEqual({ duration: 660, played: false, position: 50 });
+});
+
 test("sends a long list in parts", async () => {
   for (let i = 0; i < 250; i++) app.progress.save(`episode-${i}`, 10);
   server.replies["/progress/sync"] = () => ({ changes: [], version: 1 });

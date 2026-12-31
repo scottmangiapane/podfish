@@ -12,7 +12,7 @@ import Touchable from "@/components/Touchable";
 import { formatDate, formatDuration } from "@/format";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
-import { progress } from "@/player/progress";
+import { progress, realDuration } from "@/player/progress";
 import { useColors } from "@/theme";
 
 export default function EpisodeRow({ episode }: { episode: TEpisode }) {
@@ -23,10 +23,11 @@ export default function EpisodeRow({ episode }: { episode: TEpisode }) {
   const wasPlayed = progress.use((state) => state.episodes[episode.episode_id]?.played ?? false);
   const played = wasPlayed && !isPlaying;
   const savedPosition = progress.use((state) => state.episodes[episode.episode_id]?.position ?? 0);
+  const savedDuration = progress.use((state) => realDuration(episode.duration, state.episodes[episode.episode_id]));
   // Rounded so that the row only updates once a minute.
   const minutesLeft = playback.use((state) => {
     const position = isCurrent ? state.position : savedPosition;
-    const duration = (isCurrent && state.duration) || episode.duration;
+    const duration = (isCurrent && state.duration) || savedDuration;
     return position > 0 && duration > position ? Math.ceil((duration - position) / 60) : 0;
   });
 
@@ -56,8 +57,8 @@ export default function EpisodeRow({ episode }: { episode: TEpisode }) {
               </View>
             ) : minutesLeft > 0 ? (
               <Text color="accent" size={14} weight="semibold">{formatDuration(minutesLeft * 60)} left</Text>
-            ) : episode.duration > 0 && (
-              <Text color="dim" size={14}>{formatDuration(episode.duration)}</Text>
+            ) : savedDuration > 0 && (
+              <Text color="dim" size={14}>{formatDuration(savedDuration)}</Text>
             )}
           </View>
         </Touchable>

@@ -18,7 +18,7 @@ import { plainText } from "@/html";
 import { usePageTitle } from "@/pageTitle";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
-import { progress } from "@/player/progress";
+import { progress, realDuration } from "@/player/progress";
 import { useColors, useIsWide, usePagePadding } from "@/theme";
 
 export default function Episode() {
@@ -53,11 +53,12 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
   const isCurrent = playback.use((state) => state.track?.id === track.id);
   const isPlaying = playback.use((state) => isCurrent && state.playing);
   const saved = progress.use((state) => state.episodes[track.id]);
-  const left = track.duration - (saved?.position ?? 0);
+  const duration = realDuration(track.duration, saved);
+  const left = duration - (saved?.position ?? 0);
   const time = saved?.played ? "Played"
     : left <= 0 ? ""
     : saved?.position ? `${formatDuration(left)} left`
-    : formatDuration(track.duration);
+    : formatDuration(duration);
   return (
     <>
       <CoverHeader path={`/episodes/${track.id}/cover`} title={track.podcastTitle} url={track.artworkUrl}>

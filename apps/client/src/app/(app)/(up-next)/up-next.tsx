@@ -13,7 +13,7 @@ import TrackRow from "@/components/TrackRow";
 import { formatDuration } from "@/format";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
-import { progress } from "@/player/progress";
+import { progress, realDuration } from "@/player/progress";
 import { queue } from "@/player/queue";
 import { useScrollToTop } from "@/scrollToTop";
 import { usePagePadding } from "@/theme";
@@ -31,7 +31,7 @@ export default function UpNext() {
   const scroll = useRef<ScrollViewInstance>(null);
   useScrollToTop(scroll);
 
-  const secondsLeft = tracks.reduce((sum, { duration, id }) => sum + Math.max(0, duration - (saved[id]?.position ?? 0)), 0);
+  const secondsLeft = tracks.reduce((sum, { duration, id }) => sum + Math.max(0, realDuration(duration, saved[id]) - (saved[id]?.position ?? 0)), 0);
   const queuedIds = new Set(tracks.map(({ id }) => id));
   // This device may know about newer progress than the server did.
   const unfinished = query.data?.map(toTrack).filter(({ id }) =>

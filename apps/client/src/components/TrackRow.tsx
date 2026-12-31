@@ -6,7 +6,7 @@ import EpisodeSheet from "@/components/EpisodeSheet";
 import PlayEpisodeButton from "@/components/PlayEpisodeButton";
 import { formatDate, formatDuration } from "@/format";
 import type { TTrack } from "@/player/Player";
-import { progress } from "@/player/progress";
+import { progress, realDuration } from "@/player/progress";
 
 interface TProps {
   children?: ReactNode; // Instead of the play button.
@@ -17,9 +17,11 @@ interface TProps {
 
 export default function TrackRow({ children, date, showProgress = false, track }: TProps) {
   const [open, setOpen] = useState(false);
-  const position = progress.use((state) => state.episodes[track.id]?.position ?? 0);
-  const left = track.duration - position;
-  const time = left > 0 && (position > 0 ? `${formatDuration(left)} left` : formatDuration(track.duration));
+  const saved = progress.use((state) => state.episodes[track.id]);
+  const duration = realDuration(track.duration, saved);
+  const position = saved?.position ?? 0;
+  const left = duration - position;
+  const time = left > 0 && (position > 0 ? `${formatDuration(left)} left` : formatDuration(duration));
   return (
     <>
       <CoverRow
@@ -29,7 +31,7 @@ export default function TrackRow({ children, date, showProgress = false, track }
         mark={<DownloadMark episodeId={track.id} />}
         onPress={() => setOpen(true)}
         podcastTitle={track.podcastTitle}
-        progress={showProgress && track.duration > 0 ? position / track.duration : undefined}
+        progress={showProgress && duration > 0 ? position / duration : undefined}
         subtitle={[track.podcastTitle, date && formatDate(date), time].filter(Boolean).join(", ")}
         title={track.title}
       >

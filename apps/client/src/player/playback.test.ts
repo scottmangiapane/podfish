@@ -41,6 +41,30 @@ test("saves the position while playing", () => {
   expect(app.progress.get("a").position).toBe(9);
 });
 
+test("remembers how long the audio really is, instead of what the feed says", () => {
+  app.play(a);
+  app.report({ currentTime: 610, duration: 660.4, playing: true });
+  app.report({ currentTime: 610, duration: 660.4, playing: false });
+  expect(app.progress.get("a")).toEqual({ duration: 660, played: false, position: 610 });
+  app = openApp();
+  expect(app.playback.get()).toMatchObject({ duration: 660, position: 610 });
+  app.playback.skip(-10);
+  expect(app.progress.get("a")).toEqual({ duration: 660, played: false, position: 600 });
+});
+
+test("starts near the end if the audio is shorter than last time, instead of skipping the rest", () => {
+  app.progress.save("a", 590, false, 600);
+  app.playback.playTrack(a);
+  app.report({ duration: 580 });
+  app.audio.play.mockClear();
+  app.report({ currentTime: 580, didJustFinish: true, duration: 580 });
+  expect(app.audio.seekTo).toHaveBeenLastCalledWith(575);
+  expect(app.audio.play).toHaveBeenCalled();
+  expect(app.progress.get("a").played).toBe(false);
+  app.report({ currentTime: 580, didJustFinish: true, duration: 580 });
+  expect(app.progress.get("a").played).toBe(true);
+});
+
 test("skipping stays within the episode", () => {
   app.play(a);
   app.report({ currentTime: 5, duration: 600, playing: true });
@@ -123,7 +147,7 @@ describe("finishing an episode", () => {
     app.queue.playLast(b);
     app.play(a);
     app.report({ currentTime: 600, didJustFinish: true });
-    expect(app.progress.get("a")).toEqual({ played: true, position: 0 });
+    expect(app.progress.get("a")).toEqual({ duration: 600, played: true, position: 0 });
     expect(app.playback.get().track).toEqual(b);
     expect(app.lastSource()).toEqual({ uri: b.audioUrl });
     expect(app.queue.next()).toBeUndefined();

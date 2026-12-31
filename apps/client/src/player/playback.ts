@@ -1,7 +1,7 @@
 import { autoplay } from "@/player/autoplay";
 import { createExpoAudioPlayer } from "@/player/expoAudioPlayer";
 import type { TTrack } from "@/player/Player";
-import { progress } from "@/player/progress";
+import { progress, realDuration } from "@/player/progress";
 import { queue } from "@/player/queue";
 import { read, remove, write } from "@/storage";
 import { createStore } from "@/store";
@@ -36,13 +36,14 @@ const savedTrack = read<TTrack | null>("playback.track", null);
 let loaded = false;
 let failed = false;
 let paused = false; // By someone, instead of while it loads.
+let duration = 0; // From the audio itself, once it has loaded.
 let lastSave = 0;
 let lastSync = 0;
 let startedAt = 0;
 const store = createStore<TPlayback>({
   track: savedTrack,
   position: savedTrack ? progress.get(savedTrack.id).position : 0,
-  duration: savedTrack?.duration ?? 0,
+  duration: durationOf(savedTrack),
   playing: false,
   loading: false,
   rate: read("playback.rate", 1),
@@ -56,13 +57,8 @@ player.subscribe((status) => {
   if (!loaded) return;
   if (status.failed) failed = true;
   else if (status.playing) failed = false; // The lock screen's play button can recover by itself.
-  const { duration, playing, sleepAt, track } = store.get();
-  // Ads can make the audio longer than the feed says, so remember the real length.
-  if (track && status.duration && Math.abs(status.duration - track.duration) >= 1) {
-    const updated = { ...track, duration: status.duration };
-    write("playback.track", updated);
-    store.set({ track: updated });
-  }
+  const { playing, sleepAt } = store.get();
+  duration = status.duration || duration;
   if (status.finished) return finish();
   const stopped = playing && !status.playing;
   if (stopped && !status.loading) paused = true;
@@ -73,7 +69,7 @@ player.subscribe((status) => {
   }
   store.set({
     position: status.position,
-    duration: status.duration || duration,
+    duration: duration || store.get().duration,
     playing: status.playing,
     loading: status.loading,
   });
@@ -189,7 +185,7 @@ function start(track: TTrack) {
 /** Moves on to the next episode. If it shouldn't start playing, it's ready for later. */
 function finish(keepPlaying = true) {
   const { sleepAt, track } = store.get();
-  if (track) progress.save(track.id, 0, true);
+  if (track) progress.save(track.id, 0, true, duration);
   const queued = queue.next();
   const next = queued ?? (track && keepPlaying ? autoplay.next(track.id) : undefined);
   const isBedtime = sleepAt === "end-of-episode" || (sleepAt !== null && Date.now() >= sleepAt);
@@ -207,7 +203,12 @@ function finish(keepPlaying = true) {
 function setTrack(track: TTrack | null) {
   if (track) write("playback.track", track);
   else remove("playback.track");
-  store.set({ track, position: track ? progress.get(track.id).position : 0, duration: track?.duration ?? 0 });
+  duration = 0;
+  store.set({ track, position: track ? progress.get(track.id).position : 0, duration: durationOf(track) });
+}
+
+function durationOf(track: TTrack | null) {
+  return track ? realDuration(track.duration, progress.get(track.id)) : 0;
 }
 
 function stop() {
@@ -233,5 +234,5 @@ function savePosition(position: number) {
   const { track } = store.get();
   if (!track) return;
   lastSave = Date.now();
-  progress.save(track.id, position);
+  progress.save(track.id, position, false, duration);
 }

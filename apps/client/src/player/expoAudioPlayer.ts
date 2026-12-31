@@ -8,6 +8,8 @@ import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type TPlayer, type TPlayerStat
 import { audioSources } from "@/player/sources";
 import type { TSource } from "@/serverSource";
 
+const END_SECONDS = 5; // How much to play if the audio has become too short to go back to the same place.
+
 export function createExpoAudioPlayer(): TPlayer {
   const audio = createAudioPlayer(null, { updateInterval: 500 });
   const listeners = new Set<(status: TPlayerStatus) => void>();
@@ -17,6 +19,7 @@ export function createExpoAudioPlayer(): TPlayer {
   let otherSources: TSource[] = []; // Tried if the current one can't be opened.
   let position = 0;
   let rate = 1;
+  let startPosition = 0; // Where it was told to start, unless someone has moved it since.
   let volume = 1;
 
   setAudioModeAsync({
@@ -51,6 +54,13 @@ export function createExpoAudioPlayer(): TPlayer {
       return; // This status still has the position from before the seek.
     }
     const failed = Boolean(status.error);
+    const isAtEnd = status.duration > 0 && status.currentTime >= status.duration - 1;
+    if (!isPending && !failed && isAtEnd && startPosition >= status.duration) {
+      // This copy is shorter, probably because of its ads. Otherwise, it would skip to the next episode.
+      seekTo(Math.max(0, status.duration - END_SECONDS));
+      if (!isPaused) audio.play(); // Browsers pause at the end.
+      return;
+    }
     const nextSource = failed ? otherSources.shift() : undefined;
     if (nextSource) {
       isPending = true;
@@ -74,6 +84,7 @@ export function createExpoAudioPlayer(): TPlayer {
 
   function seekTo(seconds: number) {
     position = seconds;
+    startPosition = 0;
     if (!isPending) void audio.seekTo(seconds);
   }
 
@@ -93,6 +104,7 @@ export function createExpoAudioPlayer(): TPlayer {
     load(track, startAt, newRate) {
       current = track;
       position = startAt;
+      startPosition = startAt;
       isPending = true;
       rate = newRate;
       isPaused = true; // Until it's told to play.

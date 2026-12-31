@@ -8,6 +8,7 @@ import { createStore } from "@/store";
 // so listening offline is never lost. The server keeps whichever is latest.
 
 interface TProgress {
+  duration?: number; // How long the audio really was. Feeds are often wrong, and ads can change it each time.
   played: boolean;
   position: number; // in seconds
 }
@@ -22,7 +23,7 @@ interface TSynced {
 }
 
 interface TSyncResponse {
-  changes: (TProgress & { episode_id: string })[];
+  changes: (TProgress & { episode_id: string })[]; // Older servers leave out the duration.
   version: number;
 }
 
@@ -45,10 +46,12 @@ export const progress = {
     return store.get().episodes[episodeId] ?? { played: false, position: 0 };
   },
 
-  save(episodeId: string, position: number, played = false) {
+  /** Without a duration, it keeps the one from last time. */
+  save(episodeId: string, position: number, played = false, duration = 0) {
     if (!userId) return;
-    const next = { played, position: Math.max(0, Math.floor(position)) };
-    if (isSame(progress.get(episodeId), next)) return;
+    const current = progress.get(episodeId);
+    const next = { duration: Math.round(duration) || current.duration, played, position: Math.max(0, Math.floor(position)) };
+    if (isSame(current, next)) return;
     pending[episodeId] = { ...next, at: Date.now() };
     write(key("pending"), pending);
     store.set({ episodes: { ...store.get().episodes, [episodeId]: next } });
@@ -77,7 +80,7 @@ function load() {
   const synced = userId ? read<TSynced | null>(key("synced"), null) : null;
   pending = userId ? read(key("pending"), {}) : {};
   version = synced?.version ?? 0;
-  const unsent = Object.entries(pending).map(([id, { played, position }]) => [id, { played, position }]);
+  const unsent = Object.entries(pending).map(([id, { duration, played, position }]) => [id, { duration, played, position }]);
   store.set({ episodes: { ...synced?.episodes, ...Object.fromEntries(unsent) } });
 }
 
@@ -89,8 +92,8 @@ async function syncOnce() {
   try {
     res = await request<TSyncResponse>("/progress/sync", {
       body: {
-        changes: batch.map(([episode_id, { at, played, position }]) =>
-          ({ age_ms: Math.max(0, Date.now() - at), episode_id, played, position })),
+        changes: batch.map(([episode_id, { at, duration, played, position }]) =>
+          ({ age_ms: Math.max(0, Date.now() - at), duration, episode_id, played, position })),
         since: version,
       },
       method: "POST",
@@ -110,8 +113,8 @@ function apply(res: TSyncResponse, sent: [string, TPending][]) {
   }
   const episodes = { ...store.get().episodes };
   const changed: string[] = [];
-  for (const { episode_id, played, position } of res.changes) {
-    const next = { played, position };
+  for (const { duration, episode_id, played, position } of res.changes) {
+    const next = { duration: duration || episodes[episode_id]?.duration, played, position };
     if (pending[episode_id] || isSame(episodes[episode_id], next)) continue;
     episodes[episode_id] = next;
     changed.push(episode_id);
@@ -127,7 +130,12 @@ function apply(res: TSyncResponse, sent: [string, TPending][]) {
 }
 
 function isSame(a: TProgress | undefined, b: TProgress) {
-  return a?.played === b.played && a.position === b.position;
+  return a?.played === b.played && a.position === b.position && (a.duration || 0) === (b.duration || 0);
+}
+
+/** The feed's duration is only for episodes that haven't been played yet. */
+export function realDuration(feedDuration: number, saved: TProgress | undefined) {
+  return saved?.duration || feedDuration;
 }
 
 function key(name: string) {
