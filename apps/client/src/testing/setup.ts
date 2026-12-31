@@ -27,6 +27,7 @@ jest.mock("@/player/downloader", () => ({
     start: jest.fn(),
   },
 }));
+jest.mock("@/player/headphones", () => ({ headphones: null }));
 jest.mock("expo-audio", () => {
   const player = {
     addListener: jest.fn(),

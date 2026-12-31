@@ -1,0 +1,25 @@
+import groovy.json.JsonSlurper
+
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.scottmangiapane.podfish'
+version = '0' // Expo needs one, but it isn't used.
+
+android {
+  namespace "io.github.scottmangiapane.podfish.headphones"
+  defaultConfig {
+    versionCode 1
+  }
+}
+
+def expoAudio = new JsonSlurper().parse(file("$rootDir/../node_modules/expo-audio/package.json"))
+
+dependencies {
+  // The app already includes these, so they should be the same versions.
+  compileOnly "expo.modules.audio:expo.modules.audio:${expoAudio.version}"
+  compileOnly 'androidx.media3:media3-exoplayer:1.9.1'
+  compileOnly 'androidx.media3:media3-session:1.9.1'
+}

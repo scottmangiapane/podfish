@@ -2,6 +2,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from "expo-aud
 import { Platform } from "react-native";
 
 import { downloads } from "@/player/downloads";
+import { headphones } from "@/player/headphones";
 import { getLockScreenCover } from "@/player/lockScreenCover";
 import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type TPlayer, type TPlayerStatus, type TTrack } from "@/player/Player";
 import { audioSources } from "@/player/sources";
@@ -69,6 +70,24 @@ export function createExpoAudioPlayer(): TPlayer {
     if (!isPending || failed) listeners.forEach((listener) => listener(next));
   }
   audio.addListener("playbackStatusUpdate", onStatus);
+  headphones?.useForSkipping(audio);
+
+  function seekTo(seconds: number) {
+    position = seconds;
+    if (!isPending) void audio.seekTo(seconds);
+  }
+
+  function skip(seconds: number) {
+    const target = (isPending ? position : audio.currentTime) + seconds;
+    seekTo(Math.min(Math.max(target, 0), audio.duration || Infinity));
+  }
+
+  /** Headphones can only ask browsers for the next or previous track. */
+  function skipWithHeadphones() {
+    if (Platform.OS !== "web" || !navigator.mediaSession) return;
+    navigator.mediaSession.setActionHandler("nexttrack", () => skip(SKIP_FORWARD_SECONDS));
+    navigator.mediaSession.setActionHandler("previoustrack", () => skip(-SKIP_BACK_SECONDS));
+  }
 
   return {
     load(track, startAt, newRate) {
@@ -94,6 +113,7 @@ export function createExpoAudioPlayer(): TPlayer {
           seekForwardIntervalSeconds: SKIP_FORWARD_SECONDS,
         },
       );
+      skipWithHeadphones(); // The line above clears these.
       void getLockScreenCover(track).then((artworkUrl) => {
         if (artworkUrl && current === track) audio.updateLockScreenMetadata({ ...metadata, artworkUrl });
       });
@@ -115,10 +135,7 @@ export function createExpoAudioPlayer(): TPlayer {
       isPaused = true;
       audio.pause();
     },
-    seekTo(seconds) {
-      position = seconds;
-      if (!isPending) void audio.seekTo(seconds);
-    },
+    seekTo,
     setRate(newRate) {
       rate = newRate;
       if (!isPending) applyRate();

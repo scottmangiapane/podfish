@@ -19,7 +19,7 @@ export default function MiniPlayer() {
   const { duration, playing, position, track } = playback.use((state) => state);
   if (!track) return null;
   return (
-    <SwipeUp onSwipe={() => router.navigate("/player")}>
+    <SwipeUp onStart={() => router.navigate({ pathname: "/player", params: { swiping: "true" } })}>
       <View
         style={{
           backgroundColor: colors.player,

@@ -1,3 +1,4 @@
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,6 +29,8 @@ export default function Player() {
   const isHidden = useHasPlayBar(); // It has the same controls.
   const { height, width } = useWindowDimensions();
   const leavePlayer = useLeavePlayer();
+  const router = useRouter();
+  const { swiping } = useLocalSearchParams<{ swiping?: string }>(); // Whether the mini player is being swiped up.
   const track = playback.use((state) => state.track);
   usePageTitle(track?.title ?? "Now playing");
   const isSideways = width > height && width >= 560 && height < 600;
@@ -55,7 +58,7 @@ export default function Player() {
     </>
   );
   return (
-    <SwipeDown onSwipe={() => leavePlayer()}>
+    <SwipeDown isOpening={swiping !== undefined} onOpen={() => router.setParams({ swiping: undefined })} onSwipe={() => leavePlayer()}>
       <View style={{ backgroundColor: colors.background, flex: 1 }}>
         <CoverTint track={track}>
           <View

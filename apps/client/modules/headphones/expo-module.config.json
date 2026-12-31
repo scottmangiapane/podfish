@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["io.github.scottmangiapane.podfish.headphones.HeadphonesModule"]
+  }
+}
