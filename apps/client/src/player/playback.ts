@@ -30,6 +30,7 @@ interface TPlayback {
 const SAVE_INTERVAL_MS = 5000;
 const SYNC_INTERVAL_MS = 30_000;
 const JUST_STARTED_MS = 10_000;
+const CREDITS_SECONDS = 30;
 const MIN_HEARD_MS = 30_000; // Before it counts as listening, so pressing the wrong one doesn't.
 const player = createExpoAudioPlayer();
 
@@ -110,7 +111,8 @@ export const playback = {
     autoplay.touch();
     const current = store.get();
     if (loaded && !failed && current.track?.id === track.id) return player.play();
-    if (loaded) savePosition(current.position);
+    if (current.track?.id !== track.id) leave();
+    else if (loaded) savePosition(current.position);
     start(track);
   },
 
@@ -170,7 +172,7 @@ export const playback = {
   },
 
   unload() {
-    if (loaded) savePosition(store.get().position);
+    if (loaded) leave();
     stop();
     setTrack(null);
     store.set({ sleepAt: null });
@@ -206,6 +208,17 @@ function finish(keepPlaying = true) {
   setTrack(next ?? null);
   store.set({ sleepAt: null });
   sync();
+}
+
+/** Saves where someone was before they moved on. If only the credits were left, they're done with it. */
+function leave() {
+  const { position, track } = store.get();
+  if (!track) return;
+  const length = duration || progress.get(track.id).duration || 0; // The feed's isn't reliable enough for this.
+  const left = length - position;
+  // The last part is for short episodes.
+  if (length > 0 && position > 0 && left <= CREDITS_SECONDS && left <= length * 0.05) progress.save(track.id, 0, true, heard());
+  else if (loaded) savePosition(position);
 }
 
 function setTrack(track: TTrack | null) {

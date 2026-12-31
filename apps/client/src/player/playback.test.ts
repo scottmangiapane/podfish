@@ -153,6 +153,18 @@ describe("finishing an episode", () => {
     expect(app.queue.next()).toBeUndefined();
   });
 
+  test("keeps the same lock screen controls, so that Android lets it continue while the screen is off", () => {
+    app.queue.playLast(b);
+    app.play(a);
+    app.report({ currentTime: 600, didJustFinish: true });
+    expect(app.audio.setActiveForLockScreen).toHaveBeenCalledTimes(1);
+    expect(app.audio.clearLockScreenControls).not.toHaveBeenCalled();
+    expect(app.audio.updateLockScreenMetadata).toHaveBeenLastCalledWith({ artist: b.podcastTitle, title: b.title });
+    app.playback.unload();
+    app.play(a);
+    expect(app.audio.setActiveForLockScreen).toHaveBeenCalledTimes(2);
+  });
+
   test("closes the player when the queue is empty", () => {
     app.play(a);
     app.report({ currentTime: 600, didJustFinish: true });
@@ -160,6 +172,56 @@ describe("finishing an episode", () => {
     expect(app.audio.clearLockScreenControls).toHaveBeenCalled();
     app = openApp();
     expect(app.playback.get().track).toBeNull();
+  });
+});
+
+describe("stopping during the credits", () => {
+  const stopAt = (currentTime: number) => {
+    app.play(a);
+    app.report({ currentTime, duration: 600, playing: true });
+    app.report({ currentTime, duration: 600 });
+  };
+
+  test("doesn't count as finished yet, since they may come back", () => {
+    stopAt(580);
+    app.playback.toggle();
+    expect(app.progress.get("a")).toMatchObject({ played: false, position: 580 });
+  });
+
+  test("counts once they play something else", () => {
+    stopAt(580);
+    app.playback.playTrack(b);
+    expect(app.progress.get("a")).toMatchObject({ played: true, position: 0 });
+    expect(app.playback.get().track).toEqual(b);
+  });
+
+  test("counts even if the app restarted in between", () => {
+    stopAt(580);
+    app = openApp();
+    app.playback.playTrack(b);
+    expect(app.progress.get("a").played).toBe(true);
+  });
+
+  test("doesn't count any earlier", () => {
+    stopAt(560);
+    app.playback.playTrack(b);
+    expect(app.progress.get("a")).toMatchObject({ played: false, position: 560 });
+  });
+
+  test("doesn't go by the feed's length", () => {
+    app.progress.save("a", 580);
+    app = openApp();
+    localStorage.setItem("playback.track", JSON.stringify(a));
+    app = openApp();
+    app.playback.playTrack(b);
+    expect(app.progress.get("a")).toMatchObject({ played: false, position: 580 });
+  });
+
+  test("leaves more of a short episode", () => {
+    app.play(a);
+    app.report({ currentTime: 40, duration: 60, playing: true });
+    app.playback.playTrack(b);
+    expect(app.progress.get("a")).toMatchObject({ played: false, position: 40 });
   });
 });
 

@@ -14,6 +14,7 @@ export function createExpoAudioPlayer(): TPlayer {
   const audio = createAudioPlayer(null, { updateInterval: 500 });
   const listeners = new Set<(status: TPlayerStatus) => void>();
   let current: TTrack | null = null;
+  let isOnLockScreen = false;
   let isPaused = false;
   let isPending = false; // Seeking and rate changes only stick once the new source has loaded.
   let otherSources: TSource[] = []; // Tried if the current one can't be opened.
@@ -100,6 +101,21 @@ export function createExpoAudioPlayer(): TPlayer {
     navigator.mediaSession.setActionHandler("previoustrack", () => skip(-SKIP_BACK_SECONDS));
   }
 
+  /** Android stops background audio after a few minutes without this. */
+  function showOnLockScreen(metadata: { artist: string; title: string }) {
+    // Doing it again for the next episode would briefly make this a normal background app,
+    // and Android doesn't let those go back to playing audio while the screen is off.
+    if (isOnLockScreen) return audio.updateLockScreenMetadata(metadata);
+    isOnLockScreen = true;
+    audio.setActiveForLockScreen(true, metadata, {
+      showSeekBackward: true,
+      showSeekForward: true,
+      seekBackwardIntervalSeconds: SKIP_BACK_SECONDS,
+      seekForwardIntervalSeconds: SKIP_FORWARD_SECONDS,
+    });
+    skipWithHeadphones(); // The line above clears these.
+  }
+
   return {
     load(track, startAt, newRate) {
       current = track;
@@ -114,18 +130,7 @@ export function createExpoAudioPlayer(): TPlayer {
       otherSources = sources.slice(1);
       open(sources[0]);
       const metadata = { title: track.title, artist: track.podcastTitle };
-      // Android stops background audio after a few minutes unless this is active.
-      audio.setActiveForLockScreen(
-        true,
-        metadata,
-        {
-          showSeekBackward: true,
-          showSeekForward: true,
-          seekBackwardIntervalSeconds: SKIP_BACK_SECONDS,
-          seekForwardIntervalSeconds: SKIP_FORWARD_SECONDS,
-        },
-      );
-      skipWithHeadphones(); // The line above clears these.
+      showOnLockScreen(metadata);
       void getLockScreenCover(track).then((artworkUrl) => {
         if (artworkUrl && current === track) audio.updateLockScreenMetadata({ ...metadata, artworkUrl });
       });
@@ -136,6 +141,7 @@ export function createExpoAudioPlayer(): TPlayer {
       isPending = false;
       audio.pause();
       audio.clearLockScreenControls();
+      isOnLockScreen = false;
       audio.replace(null);
       downloads.open(undefined);
     },
