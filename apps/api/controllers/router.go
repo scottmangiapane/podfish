@@ -73,8 +73,8 @@ func NewRouter(cfg config.Config, db *gorm.DB, dir *directory.Directory, service
 	discover.GET("/covers/:token", ctl.GetDiscoverCover)
 	discoverLimit := middleware.RateLimitUser(100, 5*time.Minute)
 	discover.GET("/podcasts/:id", discoverLimit, ctl.GetDiscoverPodcast)
+	discover.GET("/popular", discoverLimit, ctl.GetDiscoverPopular)
 	discover.GET("/search", discoverLimit, ctl.GetDiscoverSearch)
-	discover.GET("/trending", discoverLimit, ctl.GetDiscoverTrending)
 
 	// Episodes
 	authorized.GET("/episodes", ctl.GetEpisodes)

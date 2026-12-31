@@ -2,7 +2,7 @@ import { Redirect, useLocalSearchParams, useRouter, type Href } from "expo-route
 import { useState } from "react";
 import { FlatList, View } from "react-native";
 
-import { useCanDiscover, useDiscoverSearch, useTrending } from "@/api/discover";
+import { useCanDiscover, useDiscoverSearch, usePopular } from "@/api/discover";
 import { useAddPodcast, useSubscriptions } from "@/api/podcasts";
 import type { TFoundPodcast, TPodcast } from "@/api/types";
 import Button from "@/components/Button";
@@ -46,7 +46,7 @@ export default function Discover() {
           value={text}
         />
       </View>
-      {isLink(words) ? <AddLink rss={words} /> : words ? <Results words={words} /> : <Trending />}
+      {isLink(words) ? <AddLink rss={words} /> : words ? <Results words={words} /> : <Popular />}
     </View>
   );
 }
@@ -108,11 +108,11 @@ function Results({ words }: { words: string }) {
   );
 }
 
-function Trending() {
+function Popular() {
   const padding = usePagePadding();
   const { columns, gap, measure, tileWidth } = useCoverGrid();
-  const [category, setCategory] = useState("");
-  const query = useTrending(category);
+  const [category, setCategory] = useState("All");
+  const query = usePopular(category);
   const pullToRefresh = usePullToRefresh(query.refetch);
   const { data: subscriptions } = useSubscriptions();
   return (
@@ -126,13 +126,13 @@ function Trending() {
           keyboardDismissMode="on-drag"
           keyExtractor={(podcast) => String(podcast.id)}
           ListEmptyComponent={
-            query.data ? <Text color="dim">Nothing is trending here right now.</Text> : <LoadStatus hasOfflineBar query={query} />
+            query.data ? <Text color="dim">Nothing to show here right now.</Text> : <LoadStatus hasOfflineBar query={query} />
           }
           ListFooterComponent={<OtherWays />}
           ListHeaderComponent={
             <View style={{ gap: 16 }}>
               <CategoryRow onChange={setCategory} value={category} />
-              <Text role="heading" size={20} weight="bold">Trending</Text>
+              <Text role="heading" size={20} weight="bold">Popular</Text>
             </View>
           }
           numColumns={columns}

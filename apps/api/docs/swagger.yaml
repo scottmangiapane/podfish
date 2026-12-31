@@ -558,12 +558,12 @@ paths:
       summary: Look at a podcast before subscribing, including its latest episodes
       tags:
       - discover
-  /discover/search:
+  /discover/popular:
     get:
       parameters:
-      - description: Words from the title or author
+      - description: Such as All or True crime
         in: query
-        name: q
+        name: category
         required: true
         type: string
       responses:
@@ -575,16 +575,13 @@ paths:
             type: array
       tags:
       - discover
-  /discover/trending:
+  /discover/search:
     get:
       parameters:
-      - description: Names of Podcast Index categories, separated by commas
+      - description: Words from the title or author
         in: query
-        name: categories
-        type: string
-      - description: Codes such as en-us, separated by commas
-        in: query
-        name: languages
+        name: q
+        required: true
         type: string
       responses:
         "200":

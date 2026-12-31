@@ -1,33 +1,27 @@
 import type { TPodcast } from "@/api/types";
 
-/** The values are Podcast Index's names, which split some of these up. */
+/** The names have to match the ones in scripts/update-popular.mjs. */
 export const CATEGORIES = [
-  { label: "All", value: "" },
-  { label: "Arts", value: "Arts" },
-  { label: "Business", value: "Business" },
-  { label: "Comedy", value: "Comedy" },
-  { label: "Education", value: "Education" },
-  { label: "Fiction", value: "Fiction" },
-  { label: "Health", value: "Health,Fitness" },
-  { label: "History", value: "History" },
-  { label: "Kids & family", value: "Kids,Family" },
-  { label: "Leisure", value: "Leisure" },
-  { label: "Music", value: "Music" },
-  { label: "News", value: "News" },
-  { label: "Religion", value: "Religion,Spirituality" },
-  { label: "Science", value: "Science" },
-  { label: "Society", value: "Society,Culture" },
-  { label: "Sports", value: "Sports" },
-  { label: "Technology", value: "Technology" },
-  { label: "True crime", value: "True Crime" },
-  { label: "TV & film", value: "TV,Film" },
+  "All",
+  "Arts",
+  "Business",
+  "Comedy",
+  "Education",
+  "Fiction",
+  "Health",
+  "History",
+  "Kids & family",
+  "Leisure",
+  "Music",
+  "News",
+  "Religion",
+  "Science",
+  "Society",
+  "Sports",
+  "Technology",
+  "True crime",
+  "TV & film",
 ];
-
-/** Such as "en,en-us", since podcasts can be listed under either. */
-export function deviceLanguages(locale = Intl.DateTimeFormat().resolvedOptions().locale) {
-  const full = locale.toLowerCase();
-  return [...new Set([full.split("-")[0], full])].join(",");
-}
 
 /** Feed links can be private, so anything that looks like one is never searched for. */
 export function isLink(text: string) {

@@ -4,7 +4,6 @@ import type { Href } from "expo-router";
 import { queryClient } from "@/api/queryClient";
 import { ApiError, request } from "@/api/request";
 import type { TFoundPodcast, TPodcastPreview } from "@/api/types";
-import { deviceLanguages } from "@/discover";
 
 const LISTS = ["discover", "lists"];
 
@@ -36,11 +35,10 @@ export function useDiscoverSearch(words: string) {
   });
 }
 
-export function useTrending(categories: string) {
-  const params = new URLSearchParams({ categories, languages: deviceLanguages() });
+export function usePopular(category: string) {
   return useQuery({
-    queryFn: () => request<TFoundPodcast[]>(`/discover/trending?${params}`),
-    queryKey: [...LISTS, "trending", categories],
+    queryFn: () => request<TFoundPodcast[]>(`/discover/popular?${new URLSearchParams({ category })}`),
+    queryKey: [...LISTS, "popular", category],
   });
 }
 

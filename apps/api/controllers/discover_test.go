@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -21,6 +22,7 @@ import (
 // fakeIndex stands in for Podcast Index. Every podcast's feed is at rss.
 func fakeIndex(t *testing.T, rss string) (url string, requests *[]string) {
 	requests = &[]string{}
+	var mu sync.Mutex // Popular podcasts are looked up a few requests at a time.
 	var server *httptest.Server
 	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/cover.png" {
@@ -32,7 +34,9 @@ func fakeIndex(t *testing.T, rss string) (url string, requests *[]string) {
 			w.WriteHeader(401)
 			return
 		}
+		mu.Lock()
 		*requests = append(*requests, r.URL.String())
+		mu.Unlock()
 		switch {
 		case r.URL.Path == "/podcasts/byfeedid" && r.URL.Query().Get("id") == "7":
 			fmt.Fprintf(w, `{"status":"true","feed":{"id":7,"url":%q,"title":"Listed","author":"Someone"}}`, rss)
@@ -75,14 +79,14 @@ func TestDiscoverWithoutAKey(t *testing.T) {
 	if _, res := a.request("GET", "/discover", token, nil, 200); res["is_enabled"] != false {
 		t.Errorf("got %v", res)
 	}
-	for _, path := range []string{"/discover/search?q=a", "/discover/trending", "/discover/podcasts/7", "/discover/covers/abc"} {
+	for _, path := range []string{"/discover/search?q=a", "/discover/popular?category=All", "/discover/podcasts/7", "/discover/covers/abc"} {
 		a.request("GET", path, token, nil, 404)
 	}
 }
 
-func TestDiscoverSearchAndTrending(t *testing.T) {
+func TestDiscoverSearchAndPopular(t *testing.T) {
 	a, requests := newDiscoverApp(t, "https://example.com/feed")
-	a.request("GET", "/discover/trending", "", nil, 401)
+	a.request("GET", "/discover/popular?category=All", "", nil, 401)
 	token := a.signUp(models.LinkSetup, "scott")
 	if _, res := a.request("GET", "/discover", token, nil, 200); res["is_enabled"] != true {
 		t.Errorf("got %v", res)
@@ -91,11 +95,13 @@ func TestDiscoverSearchAndTrending(t *testing.T) {
 	if len(found) != 1 || found[0]["title"] != "A & B" || found[0]["rss"] != "https://example.com/feed" {
 		t.Errorf("got %v", found)
 	}
-	a.discover("/discover/trending?languages=en,en-US&categories=True+Crime", token)
-	if got := strings.Join(*requests, " "); got !=
-		"/search/byterm?max=60&q=a+%26+b /podcasts/trending?cat=True+Crime&lang=en%2Cen-us&max=60" {
+	if got := strings.Join(*requests, " "); got != "/search/byterm?max=60&q=a+%26+b" {
 		t.Errorf("got requests %v", got)
 	}
+	if found := a.discover("/discover/popular?category=True+crime", token); len(found) != 1 {
+		t.Errorf("got %v", found)
+	}
+	a.request("GET", "/discover/popular?category=Other", token, nil, 404)
 	a.request("GET", "/discover/search?q=+", token, nil, 422)
 	a.request("GET", "/discover/search?q="+strings.Repeat("a", 201), token, nil, 422)
 	if _, res := a.request("GET", "/discover/search?q=broken", token, nil, 502); !strings.Contains(res["error"].(string), "Podcast Index") {
@@ -106,7 +112,7 @@ func TestDiscoverSearchAndTrending(t *testing.T) {
 func TestDiscoverCovers(t *testing.T) {
 	a, _ := newDiscoverApp(t, "https://example.com/feed")
 	token := a.signUp(models.LinkSetup, "scott")
-	cover := a.discover("/discover/trending", token)[0]["cover_token"].(string)
+	cover := a.discover("/discover/popular?category=All", token)[0]["cover_token"].(string)
 	res, _ := a.request("GET", "/discover/covers/"+cover, token, nil, 200)
 	if !bytes.HasPrefix(res.Body.Bytes(), []byte{0xff, 0xd8}) {
 		t.Error("should be a new JPEG")
@@ -151,8 +157,8 @@ func TestDiscoverLimitsEachPerson(t *testing.T) {
 	a, _ := newDiscoverApp(t, "https://example.com/feed")
 	admin, other := a.signUp(models.LinkSetup, "scott"), a.signUp(models.LinkInvite, "alex")
 	for range 100 {
-		a.request("GET", "/discover/trending", admin, nil, 200)
+		a.request("GET", "/discover/popular?category=All", admin, nil, 200)
 	}
-	a.request("GET", "/discover/trending", admin, nil, 429)
-	a.request("GET", "/discover/trending", other, nil, 200)
+	a.request("GET", "/discover/popular?category=All", admin, nil, 429)
+	a.request("GET", "/discover/popular?category=All", other, nil, 200)
 }

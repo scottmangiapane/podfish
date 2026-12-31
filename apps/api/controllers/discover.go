@@ -55,17 +55,15 @@ func (ctl *Controller) GetDiscoverSearch(c *gin.Context) {
 }
 
 // @Tags discover
-// @Router /discover/trending [get]
-// @Param categories query string false "Names of Podcast Index categories, separated by commas"
-// @Param languages query string false "Codes such as en-us, separated by commas"
+// @Router /discover/popular [get]
+// @Param category query string true "Such as All or True crime"
 // @Success 200 {object} []controllers.discoveredPodcast
-func (ctl *Controller) GetDiscoverTrending(c *gin.Context) {
-	categories, languages := c.Query("categories"), strings.ToLower(c.Query("languages"))
-	if len(categories) > maxDiscoverInput || len(languages) > maxDiscoverInput {
-		middleware.Abort(c, http.StatusUnprocessableEntity, "Filter is invalid")
+func (ctl *Controller) GetDiscoverPopular(c *gin.Context) {
+	podcasts, err := ctl.directory.Popular(c.Request.Context(), c.Query("category"))
+	if errors.Is(err, directory.ErrNotFound) {
+		middleware.Abort(c, http.StatusNotFound, "Category not found")
 		return
 	}
-	podcasts, err := ctl.directory.Trending(c.Request.Context(), languages, categories)
 	ctl.sendDiscovered(c, podcasts, err)
 }
 

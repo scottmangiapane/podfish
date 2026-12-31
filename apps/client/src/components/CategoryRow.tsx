@@ -22,13 +22,13 @@ export default function CategoryRow({ onChange, value }: TProps) {
       style={{ flexGrow: 0, marginHorizontal: -padding }} // Scrolls all the way to the edges.
     >
       {CATEGORIES.map((category) => {
-        const selected = category.value === value;
+        const selected = category === value;
         return (
           <Touchable
             accessibilityRole="button"
             accessibilityState={{ selected }}
-            key={category.label}
-            onPress={() => onChange(category.value)}
+            key={category}
+            onPress={() => onChange(category)}
             style={{
               backgroundColor: selected ? colors.selected : colors.card,
               borderRadius: 22,
@@ -37,7 +37,7 @@ export default function CategoryRow({ onChange, value }: TProps) {
               paddingHorizontal: 16,
             }}
           >
-            <Text color={selected ? "accent" : "text"} weight="semibold">{category.label}</Text>
+            <Text color={selected ? "accent" : "text"} weight="semibold">{category}</Text>
           </Touchable>
         );
       })}

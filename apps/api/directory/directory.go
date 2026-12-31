@@ -2,6 +2,7 @@
 package directory
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha1"
 	"encoding/hex"
@@ -52,26 +53,21 @@ func New(client *http.Client, url, key, secret string) *Directory {
 }
 
 func (d *Directory) Search(ctx context.Context, words string) ([]Podcast, error) {
-	return d.list(ctx, "/search/byterm", url.Values{"q": {words}, "max": {strconv.Itoa(maxResults)}})
-}
-
-// Trending takes lists that are separated by commas. Both can be empty.
-func (d *Directory) Trending(ctx context.Context, languages, categories string) ([]Podcast, error) {
-	params := url.Values{"max": {strconv.Itoa(maxResults)}}
-	if languages != "" {
-		params.Set("lang", languages)
+	var res struct {
+		Feeds []feed `json:"feeds"`
 	}
-	if categories != "" {
-		params.Set("cat", categories)
+	params := url.Values{"q": {words}, "max": {strconv.Itoa(maxResults)}}
+	if err := d.request(ctx, "/search/byterm", params, nil, &res); err != nil {
+		return nil, err
 	}
-	return d.list(ctx, "/podcasts/trending", params)
+	return usable(res.Feeds), nil
 }
 
 func (d *Directory) Get(ctx context.Context, id int64) (Podcast, error) {
 	var res struct {
 		Feed json.RawMessage `json:"feed"`
 	}
-	if err := d.request(ctx, "/podcasts/byfeedid", url.Values{"id": {strconv.FormatInt(id, 10)}}, &res); err != nil {
+	if err := d.request(ctx, "/podcasts/byfeedid", url.Values{"id": {strconv.FormatInt(id, 10)}}, nil, &res); err != nil {
 		return Podcast{}, err
 	}
 	// It's an empty list instead of an object when there's no such podcast.
@@ -84,6 +80,7 @@ func (d *Directory) Get(ctx context.Context, id int64) (Podcast, error) {
 
 type feed struct {
 	ID      int64  `json:"id"`
+	GUID    string `json:"podcastGuid"`
 	URL     string `json:"url"`
 	Title   string `json:"title"`
 	Author  string `json:"author"`
@@ -106,16 +103,11 @@ func (f feed) podcast() Podcast {
 	}
 }
 
-func (d *Directory) list(ctx context.Context, path string, params url.Values) ([]Podcast, error) {
-	var res struct {
-		Feeds []feed `json:"feeds"`
-	}
-	if err := d.request(ctx, path, params, &res); err != nil {
-		return nil, err
-	}
+// usable leaves out podcasts that can't be added.
+func usable(found []feed) []Podcast {
 	podcasts := []Podcast{}
 	seen := map[string]bool{}
-	for _, item := range res.Feeds {
+	for _, item := range found {
 		podcast := item.podcast()
 		if podcast.RSS == "" || podcast.Title == "" || item.Dead != 0 || seen[podcast.RSS] {
 			continue
@@ -123,13 +115,13 @@ func (d *Directory) list(ctx context.Context, path string, params url.Values) ([
 		seen[podcast.RSS] = true
 		podcasts = append(podcasts, podcast)
 	}
-	return podcasts, nil
+	return podcasts
 }
 
-// request never keeps responses, because Podcast Index asks us not to.
-func (d *Directory) request(ctx context.Context, path string, params url.Values, result any) error {
+// request never keeps responses, because Podcast Index asks us not to. The input is optional.
+func (d *Directory) request(ctx context.Context, path string, params url.Values, input, result any) error {
 	address := d.url + path + "?" + params.Encode()
-	body, err := d.fetch(ctx, address)
+	body, err := d.fetch(ctx, address, input)
 	if err != nil {
 		return err
 	}
@@ -141,16 +133,27 @@ func (d *Directory) request(ctx context.Context, path string, params url.Values,
 }
 
 // fetch never logs the address, because it has what someone searched for.
-func (d *Directory) fetch(ctx context.Context, address string) ([]byte, error) {
+func (d *Directory) fetch(ctx context.Context, address string, input any) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	method, data := http.MethodGet, []byte(nil)
+	if input != nil {
+		var err error
+		if data, err = json.Marshal(input); err != nil {
+			return nil, err
+		}
+		method = http.MethodPost
+	}
+	req, err := http.NewRequestWithContext(ctx, method, address, bytes.NewReader(data))
 	if err != nil {
 		return nil, err
 	}
 	now := strconv.FormatInt(time.Now().Unix(), 10)
 	sum := sha1.Sum([]byte(d.key + d.secret + now)) // This is how they check the key.
 	req.Header.Set("Authorization", hex.EncodeToString(sum[:]))
+	if input != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	req.Header.Set("X-Auth-Date", now)
 	req.Header.Set("X-Auth-Key", d.key)
 

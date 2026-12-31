@@ -1,0 +1,3080 @@
+{
+  "All": [
+    {
+      "guid": "1cd3128e-4576-5cd8-b53d-91f5da51f32c",
+      "title": "Crime Junkie"
+    },
+    {
+      "guid": "304b84f0-07b0-5265-b6b7-da5cf5aeb56e",
+      "title": "The Daily"
+    },
+    {
+      "guid": "9d783600-a77f-5c77-9042-0d9f3280465e",
+      "title": "The Joe Rogan Experience"
+    },
+    {
+      "guid": "55a0ed9f-5fba-5f11-b31b-e6b849dc4470",
+      "title": "Dateline NBC"
+    },
+    {
+      "guid": "6007cced-b61d-5005-b01b-6c4e7b5f1987",
+      "title": "Up First from NPR"
+    },
+    {
+      "guid": "4f8e7d86-b9bb-5f14-9aed-53705e386a92",
+      "title": "Morbid"
+    },
+    {
+      "guid": "c954d64b-7adc-5824-b96a-aa0984f95c74",
+      "title": "Good Hang with Amy Poehler"
+    },
+    {
+      "guid": "e4df14a6-263f-5b06-924e-97482a4a19ca",
+      "title": "48 Hours"
+    },
+    {
+      "guid": "055adbc1-09e9-532f-b1c5-3f59c675b745",
+      "title": "The Rest Is History"
+    },
+    {
+      "guid": "3e5ffe08-1862-5859-bf7d-7d19e2ff4f3a",
+      "title": "The Bulwark Daily"
+    },
+    {
+      "guid": "9486d50c-eb78-591c-a1b2-3beb07bb0b4e",
+      "title": "Stuff You Should Know"
+    },
+    {
+      "guid": "578663fb-6e57-5923-8c99-031426d518d8",
+      "title": "Giggly Squad"
+    },
+    {
+      "guid": "e8fff28f-878f-503b-bfc7-464dfd728062",
+      "title": "20/20"
+    },
+    {
+      "guid": "b41196ee-c78b-56e2-8514-4814a2ee9a60",
+      "title": "Pod Save America"
+    },
+    {
+      "guid": "7a6f596e-284f-5ad1-a499-1119fd21d946",
+      "title": "The Shawn Ryan Show"
+    },
+    {
+      "guid": "78b5da63-d5f6-5df1-9f5c-7c39789e157f",
+      "title": "The Ramsey Show"
+    },
+    {
+      "guid": "83d816cf-40f3-5400-a139-046af8d76283",
+      "title": "The Bible in a Year (with Fr. Mike Schmitz)"
+    },
+    {
+      "guid": "d71bb852-91ce-5976-80a6-6cd6510d3c22",
+      "title": "My Favorite Murder with Karen Kilgariff and Georgia Hardstark"
+    },
+    {
+      "guid": "f3639ea9-1fab-533e-9d73-09f3af8a0473",
+      "title": "MrBallen Podcast: Strange, Dark & Mysterious Stories"
+    },
+    {
+      "guid": "defbb2f0-a515-544b-94b9-54c6ba5bc676",
+      "title": "The MeidasTouch Podcast"
+    },
+    {
+      "guid": "455dcddb-ce94-5de7-bad9-f4cdb266574c",
+      "title": "SmartLess"
+    },
+    {
+      "guid": "1c369363-e9ca-53b2-90e6-7a07fe5d7da2",
+      "title": "The Mel Robbins Podcast"
+    },
+    {
+      "guid": "f1ebeaa1-bc5a-534f-8528-0738ae374d55",
+      "title": "This American Life"
+    },
+    {
+      "guid": "83810fb2-fc62-5646-9162-3c8dfe6e6768",
+      "title": "The Dan Le Batard Show"
+    },
+    {
+      "guid": "d16a0ae5-ed2a-5b2c-b863-93f1aedae24b",
+      "title": "The Jeweler"
+    },
+    {
+      "guid": "de7ebe54-42f8-51ec-852c-891d0453d124",
+      "title": "Serialously with Annie Elise"
+    },
+    {
+      "guid": "57a5f9a0-e04a-5e09-ad04-a4d0c5509933",
+      "title": "NPR News Now"
+    },
+    {
+      "guid": "716bbb01-96ba-5f11-8564-5257fba0b505",
+      "title": "The Joe Budden Podcast"
+    },
+    {
+      "guid": "47a1cc59-da7f-5d28-8a81-75755b60c3fe",
+      "title": "The Ben Shapiro Show"
+    },
+    {
+      "guid": "20b7d687-f246-5273-a59f-01e3134841f4",
+      "title": "The Bill Simmons Podcast"
+    },
+    {
+      "guid": "4acd9154-4619-5ea2-bd4d-104355156883",
+      "title": "The Ezra Klein Show"
+    },
+    {
+      "guid": "f7145b6c-bc04-5fa9-b313-38d85ed4125d",
+      "title": "Fresh Air"
+    },
+    {
+      "guid": "25479d64-b13f-56b4-992d-e4075fb4aec8",
+      "title": "Snapped: Women Who Murder"
+    },
+    {
+      "guid": "cf51a414-d2da-5a09-8b20-4764d57f501a",
+      "title": "Fantasy Footballers - Fantasy Football Podcast"
+    },
+    {
+      "guid": "e776b4c6-1ee3-5c4a-a038-0bfaa0bb2386",
+      "title": "Armchair Expert with Dax Shepard"
+    },
+    {
+      "guid": "e463e535-b485-528a-baf2-dcabd6b3fed3",
+      "title": "Park Predators"
+    },
+    {
+      "guid": "c4db1068-233a-5f32-ba46-7017a735f104",
+      "title": "IHIP News"
+    },
+    {
+      "guid": "86d16642-e0cf-506b-81a2-c9f6f973e835",
+      "title": "Conan O’Brien Needs A Friend"
+    },
+    {
+      "guid": "1b1a0f29-8668-5370-aa78-41cfad2d5a9d",
+      "title": "The Zach Lowe Show"
+    },
+    {
+      "guid": "161decc8-43d4-5855-9451-518c444ec241",
+      "title": "The NPR Politics Podcast"
+    }
+  ],
+  "Arts": [
+    {
+      "guid": "f7145b6c-bc04-5fa9-b313-38d85ed4125d",
+      "title": "Fresh Air"
+    },
+    {
+      "guid": "fb909b10-6303-5245-94df-9a780a5ae5b0",
+      "title": "The Moth"
+    },
+    {
+      "guid": "79c2bf9a-f5d4-5dcf-a084-9277d62dd8da",
+      "title": "99% Invisible"
+    },
+    {
+      "guid": "9c637a12-d2e9-5aa4-92a6-e4e6d624f754",
+      "title": "Spooked"
+    },
+    {
+      "guid": "9a3fbbf1-5cc4-59c7-8d7f-de22c03304bc",
+      "title": "The Magnus Archives"
+    },
+    {
+      "guid": "c103dbaf-c26c-5b45-8fcd-2f09097c8f17",
+      "title": "The Book Club"
+    },
+    {
+      "guid": "80ff445b-e1ce-5395-b8ab-986d0b3ca312",
+      "title": "The Jimmy Dore Show"
+    },
+    {
+      "guid": "f40ad072-7525-5687-ba1a-b2667d3d578a",
+      "title": "Myths and Legends"
+    },
+    {
+      "guid": "57c11ebf-d38f-4ed1-a662-472d5b760ce1",
+      "title": "Daily Rosary Meditations | Catholic Prayers"
+    },
+    {
+      "guid": "953c548f-0ff5-521c-88c0-43ee828cbff2",
+      "title": "Christopher Kimball’s Milk Street Radio"
+    },
+    {
+      "guid": "ecff0455-584d-5912-a2b4-a32ff8764b4d",
+      "title": "Stories of Art"
+    },
+    {
+      "guid": "2822b80f-02fd-5a3b-9267-2f2b851946fd",
+      "title": "The Sporkful"
+    },
+    {
+      "guid": "e07bddb8-0b7c-53da-a443-163a2ba67efb",
+      "title": "Snap Judgment"
+    },
+    {
+      "guid": "94c64868-d19d-590e-9589-6d286d763654",
+      "title": "Choice Classic Radio Detectives | Old Time Radio"
+    },
+    {
+      "guid": "5396d0df-bef6-5c4a-a81c-3e32f1a9d9f0",
+      "title": "Fantasy Fangirls"
+    },
+    {
+      "guid": "1006711b-799f-5720-8b28-bf44b6304733",
+      "title": "Dish"
+    },
+    {
+      "guid": "ca50d351-7e24-5429-a2b9-9c3643c9568e",
+      "title": "The Book Review"
+    },
+    {
+      "guid": "3e55687a-640d-5744-b6bd-7b0a40992380",
+      "title": "RISK!"
+    },
+    {
+      "guid": "351a6ab1-ba5d-50bc-b69d-2af4b3d9e24d",
+      "title": "Tetragrammaton with Rick Rubin"
+    },
+    {
+      "guid": "9416e216-c886-5cfc-b850-e92449ffb9bc",
+      "title": "MuggleCast: The Harry Potter TV Podcast"
+    },
+    {
+      "guid": "395d86c8-f72c-5b8a-ae23-7160dc668475",
+      "title": "Walk-In Talk Podcast"
+    },
+    {
+      "guid": "bd26f018-93d8-5175-a9af-d3009b33f26b",
+      "title": "The iDesign Lab Podcast | Ideas, People & Possibilities"
+    },
+    {
+      "guid": "933b2936-ab74-5adf-b5a7-b8fde7d9d09b",
+      "title": "Articles of Interest"
+    },
+    {
+      "guid": "ae734245-5216-5c01-b9ac-e994f7e246ff",
+      "title": "The New Yorker: Fiction"
+    },
+    {
+      "guid": "62ac7878-bb0d-550f-a90d-45dd17b1a977",
+      "title": "The New Yorker: The Writer's Voice - New Fiction from The New Yorker"
+    },
+    {
+      "guid": "93406656-0c62-59a9-956f-a5f041eb5c5d",
+      "title": "Glamorous Trash: A Celebrity Memoir Podcast"
+    },
+    {
+      "guid": "fa3355db-7793-58ef-aced-f6c9088dd69d",
+      "title": "CBS Radio Mystery Theater | Old Time Radio"
+    },
+    {
+      "guid": "74745c9b-52d4-5729-aa0e-c1a7a6bd5e44",
+      "title": "Pretty, Not Smart with Louie and Yoatzi Castro"
+    },
+    {
+      "guid": "908acdb1-b9f9-5320-8254-5f98202e240e",
+      "title": "Gunsmoke | Old Time Radio"
+    },
+    {
+      "guid": "938f00a4-124b-58f0-a8f8-16c00e2287d9",
+      "title": "Selected Shorts"
+    },
+    {
+      "guid": "474ab9c5-0200-57bf-bd3c-5032362acbc1",
+      "title": "NPR's Book of the Day"
+    },
+    {
+      "guid": "19ec1522-babf-5a2f-9f1c-f9a36dab96a9",
+      "title": "Twenty Thousand Hertz"
+    },
+    {
+      "guid": "3d335cd9-35d8-5507-b750-7dd264e98b52",
+      "title": "Lipstick on the Rim"
+    },
+    {
+      "guid": "945d6f4b-98aa-51e4-865f-d3028e29567b",
+      "title": "Book Talk, etc."
+    },
+    {
+      "guid": "74b43411-bc4c-5bba-8f4d-7c124917f618",
+      "title": "Dragnet | Old Time Radio"
+    },
+    {
+      "guid": "d46cfc7c-04d1-50ea-ad01-075e04b400d8",
+      "title": "Jeselnik Book Club"
+    },
+    {
+      "guid": "82872b7d-3991-5a98-a799-b26aa759dd77",
+      "title": "Gastropod"
+    },
+    {
+      "guid": "10224754-19e6-5b7a-a8fd-ebff4d0f6d25",
+      "title": "The Splendid Table: Conversations & Recipes For Curious Cooks & Eaters"
+    },
+    {
+      "guid": "38ec5eb7-7c42-5d70-9159-f114a07ff354",
+      "title": "Scary Stories and Rain"
+    },
+    {
+      "guid": "3827eda5-d1f1-531b-a81c-76b34128d5c6",
+      "title": "Hello Crawlers - A Dungeon Crawler Carl Podcast"
+    }
+  ],
+  "Business": [
+    {
+      "guid": "78b5da63-d5f6-5df1-9f5c-7c39789e157f",
+      "title": "The Ramsey Show"
+    },
+    {
+      "guid": "82421610-30bc-5211-9fee-5b788bc86012",
+      "title": "The Diary Of A CEO with Steven Bartlett"
+    },
+    {
+      "guid": "a0795832-5e65-5bad-be6c-5bd724e4f62f",
+      "title": "Planet Money"
+    },
+    {
+      "guid": "9c8f0dcd-a9d8-522e-8b7f-01f6513d3ceb",
+      "title": "Marketplace"
+    },
+    {
+      "guid": "8b4678a8-4930-5d83-b48f-e5f2c6f34a34",
+      "title": "REAL AF with Andy Frisella"
+    },
+    {
+      "guid": "448836f7-57d8-584f-9db9-9480d9521986",
+      "title": "Financial Audit"
+    },
+    {
+      "guid": "6893e121-3b49-594b-bc94-34ce63f2efd2",
+      "title": "PBD Podcast"
+    },
+    {
+      "guid": "bab81756-a91d-5d0c-ac10-ef179ecb6596",
+      "title": "The Indicator from Planet Money"
+    },
+    {
+      "guid": "9aa06ba1-9fea-5fe1-b79b-4fe7eed88688",
+      "title": "Motley Fool Hidden Gems Investing"
+    },
+    {
+      "guid": "064868d4-1bae-5a75-a987-98438ba9edd0",
+      "title": "Money For Couples with Ramit Sethi"
+    },
+    {
+      "guid": "e65722f7-a5d8-518c-b335-73675c7d0fe8",
+      "title": "The Prof G Pod with Scott Galloway"
+    },
+    {
+      "guid": "14b0b31c-2ced-5f76-b4b7-ce788805c547",
+      "title": "Morning Brew Daily"
+    },
+    {
+      "guid": "b002674c-0862-55ac-a8a6-03b5cf9669ab",
+      "title": "How I Built This with Guy Raz"
+    },
+    {
+      "guid": "64a89f88-a245-4098-8d8d-496325ec4f74",
+      "title": "Jocko Podcast"
+    },
+    {
+      "guid": "9490ddad-4854-55a6-a569-56ff703ab2dc",
+      "title": "Money Guy Show"
+    },
+    {
+      "guid": "9a923b09-a200-5b41-823e-4d73c3096ab2",
+      "title": "The Clark Howard Podcast"
+    },
+    {
+      "guid": "3b2e12c7-ec54-55bc-93f2-1b7b1206722d",
+      "title": "Prof G Markets"
+    },
+    {
+      "guid": "2975765f-8cb4-5a4c-a4f0-234dc22bc491",
+      "title": "Business Wars"
+    },
+    {
+      "guid": "a4855a2b-9ed9-530f-91a1-5d72ba33b4e7",
+      "title": "Animal Spirits Podcast"
+    },
+    {
+      "guid": "b514ae33-b29f-58f1-ae0e-fda4ff5ff636",
+      "title": "The Level Up Podcast w/ Paul Alex"
+    },
+    {
+      "guid": "5c12beda-3505-5831-aaff-e37381de06b7",
+      "title": "BiggerPockets Real Estate Podcast"
+    },
+    {
+      "guid": "4fe69a3b-88d1-5e22-8fe4-bba096831944",
+      "title": "My First Million"
+    },
+    {
+      "guid": "e1ea2f9f-01a8-544e-b320-2ab449dec303",
+      "title": "Money Gone Wild"
+    },
+    {
+      "guid": "77b48be5-fdff-5279-a31d-568680092893",
+      "title": "Marketplace Morning Report"
+    },
+    {
+      "guid": "5d75e4a0-e2e4-5691-88f3-8043989b0cd4",
+      "title": "A Bit of Optimism"
+    },
+    {
+      "guid": "c2910a32-bc3f-5113-9f9f-9843f11acf51",
+      "title": "Marketplace All-in-One"
+    },
+    {
+      "guid": "2f1d8a6f-b007-511e-b47f-91e1a7dc8fd9",
+      "title": "Life Wide Open with CboysTV"
+    },
+    {
+      "guid": "93ae1f89-a918-5aee-b6dd-22d5e826974b",
+      "title": "Moonshots with Peter Diamandis"
+    },
+    {
+      "guid": "f021d6ec-2cb5-5c92-8c61-52adfca357b0",
+      "title": "CNBC's \"Fast Money\""
+    },
+    {
+      "guid": "7e0b4845-b38e-55fb-812e-7783d9617372",
+      "title": "The Ramsey Show Highlights"
+    },
+    {
+      "guid": "f70f81b8-9097-5ad2-8b07-3f37f2955c4a",
+      "title": "Aspire with Emma Grede"
+    },
+    {
+      "guid": "5fedb448-bfa3-570e-909f-afdc7ce4660b",
+      "title": "Jill on Money with Jill Schlesinger"
+    },
+    {
+      "guid": "f9320734-5638-51b3-bb15-23fd1592a648",
+      "title": "The Best One Yet"
+    },
+    {
+      "guid": "971fcb20-2a5d-549e-91be-0daf54e9f8f6",
+      "title": "The Economics of Everyday Things"
+    },
+    {
+      "guid": "3eae78c9-844d-572d-a82f-9aa9aa48decc",
+      "title": "Invest Like the Best with Patrick O'Shaughnessy"
+    },
+    {
+      "guid": "27cf99b6-9393-5ee5-822c-5221d25cafef",
+      "title": "Your Money Guide on the Side"
+    },
+    {
+      "guid": "abfaf729-e527-56cb-8a7b-30072cff5d33",
+      "title": "Cash & Chaos"
+    },
+    {
+      "guid": "8a3464b4-0b23-5aec-8a74-78d7921a4741",
+      "title": "The Game with Alex Hormozi"
+    },
+    {
+      "guid": "e458acd0-0309-5332-b0a5-661fc9b24eb7",
+      "title": "Mad Money w/ Jim Cramer"
+    },
+    {
+      "guid": "2a77b3e6-1570-5a2a-9441-2dae4f1420cf",
+      "title": "Founders"
+    }
+  ],
+  "Comedy": [
+    {
+      "guid": "9d783600-a77f-5c77-9042-0d9f3280465e",
+      "title": "The Joe Rogan Experience"
+    },
+    {
+      "guid": "c954d64b-7adc-5824-b96a-aa0984f95c74",
+      "title": "Good Hang with Amy Poehler"
+    },
+    {
+      "guid": "578663fb-6e57-5923-8c99-031426d518d8",
+      "title": "Giggly Squad"
+    },
+    {
+      "guid": "455dcddb-ce94-5de7-bad9-f4cdb266574c",
+      "title": "SmartLess"
+    },
+    {
+      "guid": "e776b4c6-1ee3-5c4a-a038-0bfaa0bb2386",
+      "title": "Armchair Expert with Dax Shepard"
+    },
+    {
+      "guid": "86d16642-e0cf-506b-81a2-c9f6f973e835",
+      "title": "Conan O’Brien Needs A Friend"
+    },
+    {
+      "guid": "d2778807-2f41-5aba-82be-cdc7a8626952",
+      "title": "This Past Weekend w/ Theo Von"
+    },
+    {
+      "guid": "97e1da9b-a6ee-5d8d-855b-ce500d90b470",
+      "title": "KILL TONY"
+    },
+    {
+      "guid": "607c09cb-2830-5215-b0ea-0582a95ea668",
+      "title": "Matt and Shane's Secret Podcast"
+    },
+    {
+      "guid": "665a2f1d-8e74-5c13-af1b-9cc8462bc791",
+      "title": "Bad Friends"
+    },
+    {
+      "guid": "5a816e37-843e-5f11-84ef-aa41563d5091",
+      "title": "Wait Wait... Don't Tell Me!"
+    },
+    {
+      "guid": "3f953a38-a23c-5c00-aec0-0a4cdcb08c8f",
+      "title": "Two Hot Takes"
+    },
+    {
+      "guid": "14e20c38-480d-5d78-9dab-51eace5702d8",
+      "title": "Small Town Murder"
+    },
+    {
+      "guid": "6dfd243b-d345-5a0e-93c9-c43c40b2da33",
+      "title": "Juicy Scoop with Heather McDonald"
+    },
+    {
+      "guid": "25a0c50d-d1e9-50e5-b86a-70a8b2558bc3",
+      "title": "Handsome"
+    },
+    {
+      "guid": "452ab79e-71ab-5bf3-9ea3-c0ad5cb3ff19",
+      "title": "The Bobby Bones Show"
+    },
+    {
+      "guid": "b2e189c5-524f-5e5f-963d-809f2718bf86",
+      "title": "How Did This Get Made?"
+    },
+    {
+      "guid": "f771fb10-b0d5-5617-92f5-c4cf4170375e",
+      "title": "Office Ladies"
+    },
+    {
+      "guid": "60e836f6-f715-5a90-b65e-1d947950745f",
+      "title": "2 Bears, 1 Cave with Tom Segura & Bert Kreischer"
+    },
+    {
+      "guid": "2f076273-0de6-5d27-a7ff-cd091d940a2a",
+      "title": "Son of a Boy Dad"
+    },
+    {
+      "guid": "c5d87b2e-2b25-53ea-acf4-8618d690e648",
+      "title": "Adam Carolla Show"
+    },
+    {
+      "guid": "ea1d9721-63ea-5f1f-bdce-dc1ae8cd73b4",
+      "title": "The Tim Dillon Show"
+    },
+    {
+      "guid": "1f2a16aa-a7f7-5e9b-a788-98f02af9d469",
+      "title": "The Basement Yard"
+    },
+    {
+      "guid": "fbe204e0-212a-5a44-aecc-aff48b00cfa5",
+      "title": "Stavvy's World"
+    },
+    {
+      "guid": "bb0f687d-2641-50e2-852a-fa7ba5a6ada8",
+      "title": "The Dollop with Dave Anthony and Gareth Reynolds"
+    },
+    {
+      "guid": "1aa2cc87-5445-59ff-99d1-d0eef47bdc51",
+      "title": "Call Her Daddy"
+    },
+    {
+      "guid": "84156738-dcc4-5f76-a066-e828171cdb71",
+      "title": "Your Mom's House with Christina P. and Tom Segura"
+    },
+    {
+      "guid": "8b4e4564-8dfa-53ea-90ff-99b5545ec5b4",
+      "title": "The Toast"
+    },
+    {
+      "guid": "cd5e04e6-e50d-5c35-994f-9f46592544ee",
+      "title": "The Bald and the Beautiful with Trixie and Katya"
+    },
+    {
+      "guid": "bca05082-bb6e-5e41-92ba-4ab58180024a",
+      "title": "Are You Garbage? Comedy Podcast"
+    },
+    {
+      "guid": "7082451a-7f8a-5cf7-a6d8-f614b889e959",
+      "title": "The Lonely Island and Seth Meyers Podcast"
+    },
+    {
+      "guid": "f185c467-e4a1-56b8-afa5-6714a13cef48",
+      "title": "Distractible"
+    },
+    {
+      "guid": "ba39bfb0-85eb-5e39-a468-ec617789f35e",
+      "title": "Fly on the Wall with Dana Carvey and David Spade"
+    },
+    {
+      "guid": "21e80a5a-7f5e-5d65-93b5-0344faea2c3d",
+      "title": "We're Here to Help"
+    },
+    {
+      "guid": "98f862b1-f9da-5a5c-a2b0-12187c86f3a2",
+      "title": "The Daily Show: Ears Edition"
+    },
+    {
+      "guid": "b14b983c-c992-5aed-8ada-606e82f74b72",
+      "title": "Comedy Bang Bang: The Podcast"
+    },
+    {
+      "guid": "25013e1f-477a-506a-8977-c10409d1705e",
+      "title": "My Brother, My Brother And Me"
+    },
+    {
+      "guid": "854675ce-e336-5fc1-9706-aa5411c59998",
+      "title": "The Bonfire with Big Jay Oakerson and Robert Kelly"
+    },
+    {
+      "guid": "9df7aeec-d8e0-51fc-9203-a0f213c3ffe7",
+      "title": "Public Figures"
+    },
+    {
+      "guid": "1e7a5a01-3356-5db9-8b81-9155ac06b8c0",
+      "title": "Las Culturistas with Matt Rogers and Bowen Yang"
+    }
+  ],
+  "Education": [
+    {
+      "guid": "1c369363-e9ca-53b2-90e6-7a07fe5d7da2",
+      "title": "The Mel Robbins Podcast"
+    },
+    {
+      "guid": "5c07b792-e5c2-545a-8800-fa4218e7c438",
+      "title": "IMO with Michelle Obama and Craig Robinson"
+    },
+    {
+      "guid": "3f8d3da6-4c37-50eb-8484-599f210ec172",
+      "title": "Life Kit"
+    },
+    {
+      "guid": "dc8b494c-898f-5637-a362-65721ced6a97",
+      "title": "The Jordan B. Peterson Podcast"
+    },
+    {
+      "guid": "702a8e97-e0c8-5596-bc22-f11148c93cae",
+      "title": "The Rich Roll Podcast"
+    },
+    {
+      "guid": "e547b8c4-2ba8-58aa-bc1d-47baf4fca656",
+      "title": "THE ED MYLETT SHOW"
+    },
+    {
+      "guid": "9ba037c8-5166-5cd4-8f15-fca98e892a93",
+      "title": "The Lazy Genius Podcast"
+    },
+    {
+      "guid": "f94250ee-0598-56bb-aa5b-d10789c66e28",
+      "title": "The Daily Stoic"
+    },
+    {
+      "guid": "7141eda1-1d6f-5b87-b2b7-b132f6007b8d",
+      "title": "Motivation Daily by Motiversity"
+    },
+    {
+      "guid": "bf3b12bd-3a94-5180-a334-56f2a110d141",
+      "title": "The Jefferson Fisher Podcast"
+    },
+    {
+      "guid": "cdce96cf-f1d6-5f66-9925-ac4cac5fcab5",
+      "title": "The Bossticks"
+    },
+    {
+      "guid": "30660efc-8c2e-52f9-8e4f-1bacbaeb895f",
+      "title": "The Jordan Harbinger Show"
+    },
+    {
+      "guid": "f9e3ba47-c379-59fb-ad6a-a03ef2566510",
+      "title": "Good Life Project"
+    },
+    {
+      "guid": "59d9ce24-c03c-504c-bbab-3f7bbd288f9f",
+      "title": "Clutterbug - Real-Life Hacks and Tips to Declutter, Organize and Clean your Home Fast"
+    },
+    {
+      "guid": "b1bbd584-f172-5592-bfa6-b6d3d1aff5ec",
+      "title": "Makes Sense - with Dr. JC Doornick"
+    },
+    {
+      "guid": "66ce4172-efbb-54c2-ae60-a1ae80276173",
+      "title": "All Ears English Podcast"
+    },
+    {
+      "guid": "1fa4d047-aab6-5799-931c-39e0ef3f7223",
+      "title": "The Rachel Hollis Podcast"
+    },
+    {
+      "guid": "808deca1-629d-5b6e-b970-ef35b1229ec7",
+      "title": "EconTalk"
+    },
+    {
+      "guid": "5d36deed-1401-5b0d-8d0e-d1969c0214fb",
+      "title": "How to Be a Better Human"
+    },
+    {
+      "guid": "8d391c4f-1dd1-562b-9bf6-d1d6c8a6af0a",
+      "title": "More Life with Carl Radke"
+    },
+    {
+      "guid": "add8baa4-d7be-5a4e-99e7-868626c490d5",
+      "title": "The Dr. Lee Warren Podcast"
+    },
+    {
+      "guid": "6f2541d9-a97c-5cff-b7dd-bffbf9add5f4",
+      "title": "Know Thyself"
+    },
+    {
+      "guid": "8efaa83b-4e78-5de1-bb8d-5af88dcd5a17",
+      "title": "Maxwell Leadership Podcast"
+    },
+    {
+      "guid": "c180426d-d002-5e82-a617-ae512103fc2c",
+      "title": "Aware and Aggravated"
+    },
+    {
+      "guid": "db0e9be2-68bb-5788-a8af-781a06a20077",
+      "title": "anything goes with emma chamberlain"
+    },
+    {
+      "guid": "eed1f3e0-f491-565b-a33a-0349b71003f1",
+      "title": "Mick Unplugged"
+    },
+    {
+      "guid": "fb59d73e-cd43-5a72-b4dc-d0d2a373a970",
+      "title": "Conversations with Tyler"
+    },
+    {
+      "guid": "7037bdbc-2f18-5a83-9592-e5e10ef6281d",
+      "title": "Dear Gabby"
+    },
+    {
+      "guid": "06958780-e72e-5048-8a36-8b5126806fec",
+      "title": "The Sabrina Zohar Show"
+    },
+    {
+      "guid": "70c5745b-d5d3-578e-b34f-8f063a2dd61d",
+      "title": "Coffee Break Spanish"
+    },
+    {
+      "guid": "c0de948d-3adf-5543-9fd6-b3ada66f55bd",
+      "title": "No Dumb Questions"
+    },
+    {
+      "guid": "fbd8378d-d1cf-5d40-a31b-1cd9f4977071",
+      "title": "Real Cool History for Kids"
+    },
+    {
+      "guid": "96af10b5-110b-5ac8-8616-e7e07c3f5840",
+      "title": "The Tamsen Show"
+    },
+    {
+      "guid": "6aae7859-2f56-5f13-9a10-52059e947f26",
+      "title": "Bedros Keuilian Podcast Show"
+    },
+    {
+      "guid": "28ecd835-87a5-5882-bf72-bfef61306189",
+      "title": "To Be Honest with Quinlan Walther"
+    },
+    {
+      "guid": "c8cdfe18-2404-5fac-9720-48d814db82b0",
+      "title": "Feeling Things with Amy & Kat"
+    },
+    {
+      "guid": "5fa30e1e-5034-5dfb-950a-493d222bdc3e",
+      "title": "6 Minute English"
+    },
+    {
+      "guid": "694c578d-fff8-5587-9665-0a51e3b4ed88",
+      "title": "The Wellness Cafe"
+    },
+    {
+      "guid": "b8b12b5e-ed76-5b9d-81e5-62d0b63124c1",
+      "title": "Before Breakfast"
+    },
+    {
+      "guid": "2cdce135-59ec-53a5-a302-72711b9decf1",
+      "title": "Am I the Genius?"
+    }
+  ],
+  "Fiction": [
+    {
+      "guid": "7d447f01-018e-586f-b09b-1b46b1eed006",
+      "title": "Midnight Radio"
+    },
+    {
+      "guid": "25afbce0-e9b0-50d7-a2d2-a63308e54477",
+      "title": "The Adventure Zone"
+    },
+    {
+      "guid": "f173b8e5-5b76-56f8-8dd4-fb473b3f59c7",
+      "title": "Six Minutes"
+    },
+    {
+      "guid": "cb62f69e-e5f0-5212-81c3-faa829d042db",
+      "title": "The NoSleep Podcast"
+    },
+    {
+      "guid": "0a245e72-7c89-5da6-9e43-0041937f1a7c",
+      "title": "Sherlock Holmes Short Stories"
+    },
+    {
+      "guid": "bf24ee2b-3166-558b-b765-ff4d95d25609",
+      "title": "Scary Horror Stories by Dr. NoSleep"
+    },
+    {
+      "guid": "d52d94ba-3c46-5438-8836-c1d2c9b73ebe",
+      "title": "Midnight Burger"
+    },
+    {
+      "guid": "30262414-7aae-5e83-9db7-788d1534c153",
+      "title": "Chilling Tales for Dark Nights — A Horror Fiction Anthology and Scary Stories Series Podcast"
+    },
+    {
+      "guid": "e25026b1-fcf8-5266-a7bd-1c67f05ce0d2",
+      "title": "Sherlock & Co."
+    },
+    {
+      "guid": "04c11a9a-47b3-5f81-ad79-b1d1b5d11121",
+      "title": "The SCP Experience"
+    },
+    {
+      "guid": "96a68e4c-288e-5b3f-8786-2c6b5dce28fa",
+      "title": "The Antiquarium of Sinister Happenings"
+    },
+    {
+      "guid": "fdeafb10-63ce-5569-bee9-b2caa3bc6d2a",
+      "title": "Welcome to Night Vale"
+    },
+    {
+      "guid": "ef68c38c-b632-5dee-a607-e1fb1a22ce86",
+      "title": "Creepy"
+    },
+    {
+      "guid": "32a4ac0b-06cf-552d-90a6-9e8a72608d99",
+      "title": "Jane Austen Stories"
+    },
+    {
+      "guid": "bac53ce0-2629-597f-a3e9-de7b1b2dc8e3",
+      "title": "Legends of Avantris"
+    },
+    {
+      "guid": "85c9f72f-1b0f-505d-8b34-20c5a0c3ae0d",
+      "title": "Worlds Beyond Number"
+    },
+    {
+      "guid": "82e23016-c7ca-5eb0-8a53-71b3cbf8de18",
+      "title": "Full Body Chills"
+    },
+    {
+      "guid": "f9f23e88-37b9-5e22-a73d-331f08ee39cb",
+      "title": "We're Alive"
+    },
+    {
+      "guid": "47c1949a-3fb5-56a8-88c5-f290910ccc68",
+      "title": "The Sleepy Bookshelf: Just Jane"
+    },
+    {
+      "guid": "024100b1-14cc-5086-8b85-99394873b941",
+      "title": "Old Gods of Appalachia"
+    },
+    {
+      "guid": "742fe9fb-f799-5c82-86a1-bde35b11bc3f",
+      "title": "The Saints"
+    },
+    {
+      "guid": "f741f8fe-512a-5753-ad38-4f23287a03a2",
+      "title": "Night Falls: Bedtime Stories For Sleep"
+    },
+    {
+      "guid": "c3622fc5-6fa3-5927-a813-7d00cc07febb",
+      "title": "CreepsMcPasta Creepypasta Radio"
+    },
+    {
+      "guid": "bbb7f68f-3087-50b8-9567-fa0ef363ccb8",
+      "title": "Scary Stories Told in the Dark — A Horror Fiction Anthology Series"
+    },
+    {
+      "guid": "37261672-2ecf-552a-872e-f03361365376",
+      "title": "The Archers"
+    },
+    {
+      "guid": "e931c67e-c6cf-55a1-bd67-0cf8620ae613",
+      "title": "The Strata"
+    },
+    {
+      "guid": "3abc364e-b7c4-56f9-b25f-fbf30adf03e5",
+      "title": "The Mysteries Of Derlin County"
+    },
+    {
+      "guid": "50ac8a4b-55a9-5a10-8385-6952802af070",
+      "title": "Lighthouse Horror Podcast"
+    },
+    {
+      "guid": "4b37cc41-a1cc-53bd-8816-a8f9746346e1",
+      "title": "Horror Stories"
+    },
+    {
+      "guid": "cc1a68df-0654-5167-846e-35284727df6e",
+      "title": "Malevolent"
+    },
+    {
+      "guid": "b9981e05-b393-5397-b19f-da60acb136ac",
+      "title": "Horror Hill — A Horror Fiction Anthology and Scary Stories Series Podcast"
+    },
+    {
+      "guid": "9eef5709-fe03-5fd2-ac76-f11aba447148",
+      "title": "SCP Archives"
+    },
+    {
+      "guid": "01e84445-0d1d-558a-a152-03ded2017c74",
+      "title": "Drew Blood's Dark Tales — A Horror Fiction Anthology and Scary Stories Podcast"
+    },
+    {
+      "guid": "db3da109-d201-584b-8cda-5bbbdf511629",
+      "title": "Matt From Nomad’s"
+    },
+    {
+      "guid": "043a5d5c-8d22-5e5c-9fa3-f3cb53ca1f82",
+      "title": "The White Vault"
+    },
+    {
+      "guid": "6fa75ee8-35fa-56aa-b207-613356a5b6b4",
+      "title": "What if it's True Podcast"
+    },
+    {
+      "guid": "e54c86c2-c25d-5111-b025-161f4d338e81",
+      "title": "Knifepoint Horror"
+    },
+    {
+      "guid": "174fda35-af3c-5e8b-a1a9-16a483c1dac3",
+      "title": "Send Me To Sleep"
+    },
+    {
+      "guid": "a679ad31-c4f3-5628-8f61-05ce39137e33",
+      "title": "Dumb-Dumbs & Dragons: A D&D Podcast"
+    },
+    {
+      "guid": "abe7f101-740c-51a4-a03d-08caaa091436",
+      "title": "Creepscast"
+    }
+  ],
+  "Health": [
+    {
+      "guid": "1f68b982-7504-5f55-a617-d69ac934ba2e",
+      "title": "Huberman Lab"
+    },
+    {
+      "guid": "35c64bc4-21ee-5cd5-9803-d419863f6edf",
+      "title": "Nothing much happens: bedtime stories to help you sleep"
+    },
+    {
+      "guid": "ed686194-2cda-5d9a-aca9-30c05e210979",
+      "title": "On Purpose with Jay Shetty"
+    },
+    {
+      "guid": "39f16347-e7ed-5cc7-89a9-36886d56326e",
+      "title": "Get Sleepy: stories for sleep"
+    },
+    {
+      "guid": "b9bd23ec-45b2-5b38-83a4-30f72c0bd065",
+      "title": "Maintenance Phase"
+    },
+    {
+      "guid": "eb4a6cd6-d32d-54f4-a97e-a25a40e10a3b",
+      "title": "10% Happier with Dan Harris"
+    },
+    {
+      "guid": "a6481b14-12c0-5a96-a343-c99c5ba72a5a",
+      "title": "The Dylan Gemelli Podcast"
+    },
+    {
+      "guid": "9855873d-7fa3-5ea0-b163-2f05af487fe8",
+      "title": "The Dr. Hyman Show"
+    },
+    {
+      "guid": "8e24f9e9-cf85-5641-8ade-0fb7c4455b7f",
+      "title": "Mind Pump: Raw Fitness Truth"
+    },
+    {
+      "guid": "c99ae6aa-2b9a-5ef3-8bfd-d83a45418b38",
+      "title": "The School of Greatness"
+    },
+    {
+      "guid": "16af57ef-5621-5b49-b022-ab5049b938f9",
+      "title": "Happier with Gretchen Rubin"
+    },
+    {
+      "guid": "c0a3b623-a732-52f5-9b7f-90d058a3ad58",
+      "title": "Sleep Magic: Sleep Hypnosis & Meditation for Sleep Podcast"
+    },
+    {
+      "guid": "266707db-176b-550f-b803-729282d8298f",
+      "title": "Culture Apothecary with Alex Clark"
+    },
+    {
+      "guid": "73d69055-8dbb-565d-86ac-5f2490467883",
+      "title": "unPAUSED with Dr. Mary Claire Haver"
+    },
+    {
+      "guid": "6d12820e-9926-5725-82a2-7f8ff6992e43",
+      "title": "Feel Better, Live More with Dr Rangan Chatterjee"
+    },
+    {
+      "guid": "781b7e15-3ca9-54d7-afae-1147c8413d79",
+      "title": "Sleep With Me"
+    },
+    {
+      "guid": "b5256c4c-8ae1-5f5e-a672-db155c531f9e",
+      "title": "Savage Lovecast"
+    },
+    {
+      "guid": "4fc87d6a-f337-5560-af94-af53aa9f68d8",
+      "title": "Mayim Bialik's Breakdown"
+    },
+    {
+      "guid": "b77fe47b-aa3f-52ba-a4f1-6218a31bba3e",
+      "title": "Strictly Anonymous Confessions"
+    },
+    {
+      "guid": "d964754f-ac35-5a2c-931c-e7ac94237be8",
+      "title": "The Mindset Mentor"
+    },
+    {
+      "guid": "b88a6fa5-52ee-58c9-b5a0-44de82d9e7c3",
+      "title": "ZOE Science & Nutrition"
+    },
+    {
+      "guid": "bbd91627-ce98-5bf4-96b1-e44c11bfb97a",
+      "title": "The Ultimate Human with Gary Brecka"
+    },
+    {
+      "guid": "273ba918-0133-5c30-ba4d-cd98a9b78274",
+      "title": "Well with Arielle Lorre"
+    },
+    {
+      "guid": "6f751d6b-cf24-5e1a-9b43-21c21593b627",
+      "title": "Relaxing White Noise"
+    },
+    {
+      "guid": "e7b0a4bd-051a-5bcb-b317-557fa86b631b",
+      "title": "We're Out of Time"
+    },
+    {
+      "guid": "cd3d7bf7-25d1-50ed-b38e-7e328b3ed774",
+      "title": "The Human Upgrade: Biohacking for Longevity & Performance"
+    },
+    {
+      "guid": "568242cc-b9ca-5ae7-94f0-80f5f3cc3761",
+      "title": "The Dr. Gabrielle Lyon Show"
+    },
+    {
+      "guid": "1e0c265d-8953-51a7-bbaf-cd97761c5373",
+      "title": "Sober Cast: An (unofficial) Alcoholics Anonymous Podcast AA"
+    },
+    {
+      "guid": "1987fa08-1f97-51bf-aefe-c6d6b8f93ccf",
+      "title": "We're All Insane"
+    },
+    {
+      "guid": "d6844a25-c744-5f75-9daa-a2f6dd3117b9",
+      "title": "Boring Books for Bedtime Readings to Help You Sleep"
+    },
+    {
+      "guid": "ae2145b5-83eb-53b3-b0b2-b5733eaff402",
+      "title": "I Can't Sleep: Relaxing Facts to Fall Asleep To"
+    },
+    {
+      "guid": "702f3948-6d5d-52b2-a176-86711c082aca",
+      "title": "Dhru Purohit Show"
+    },
+    {
+      "guid": "03ac5e03-572b-5a7e-bf1d-4f99ec8a242b",
+      "title": "Sex With Emily"
+    },
+    {
+      "guid": "11c3d116-96e9-53d7-aa9d-639da43c62f6",
+      "title": "The One You Feed | Personal Growth, Emotional Resilience & Purpose"
+    },
+    {
+      "guid": "8f49ceeb-f629-5522-acd4-e1279fa9852d",
+      "title": "The Peter Attia Drive"
+    },
+    {
+      "guid": "87e3699a-78b1-5342-868c-78d70df27f3d",
+      "title": "White Noise and Sleep Sounds (12 Hours)"
+    },
+    {
+      "guid": "1269cd5e-3223-5e5d-b6ba-64ec9958806f",
+      "title": "The Curbsiders Internal Medicine Podcast"
+    },
+    {
+      "guid": "f2416ef1-7456-5d95-9cb6-8a6319949771",
+      "title": "The Model Health Show"
+    },
+    {
+      "guid": "0721ad10-17cb-5698-8471-191d0f6c1d1a",
+      "title": "Office Hours with Arthur Brooks"
+    },
+    {
+      "guid": "812688e0-8ead-51ef-9f1f-5470796d3f9f",
+      "title": "Just Sleep - Bedtime Stories for Adults"
+    }
+  ],
+  "History": [
+    {
+      "guid": "055adbc1-09e9-532f-b1c5-3f59c675b745",
+      "title": "The Rest Is History"
+    },
+    {
+      "guid": "97a9a6f2-4f7a-5454-86aa-1674da90d684",
+      "title": "American Scandal"
+    },
+    {
+      "guid": "8708935b-3709-5adc-9083-b075832d8690",
+      "title": "American History Tellers"
+    },
+    {
+      "guid": "03f61f43-68e6-55ea-b0cb-181d80718f75",
+      "title": "Sleepy History"
+    },
+    {
+      "guid": "d499d462-d6c4-58f7-83f5-8c99fc66d5f7",
+      "title": "Dan Snow's History Hit"
+    },
+    {
+      "guid": "135d2d61-bb57-524c-91cc-2ec5a59fb9b7",
+      "title": "Lore"
+    },
+    {
+      "guid": "7ccd1cea-7c44-54ce-8827-749175d1200e",
+      "title": "The Ancients"
+    },
+    {
+      "guid": "8dff43ab-f1eb-528f-8e16-a865a24eb40f",
+      "title": "History That Doesn't Suck"
+    },
+    {
+      "guid": "232856e2-bba1-50d0-b4f2-f4e9b7fccbad",
+      "title": "Everything Everywhere Daily: History, Science, Geography & More"
+    },
+    {
+      "guid": "d63ff4e2-5332-5e48-9731-21870cf82c5d",
+      "title": "Stuff You Missed in History Class"
+    },
+    {
+      "guid": "45a92c73-c877-591f-92a6-652e15957100",
+      "title": "World War II with Tom Hanks"
+    },
+    {
+      "guid": "3c6d29c6-ef99-543a-8e34-f3257432df05",
+      "title": "History Daily"
+    },
+    {
+      "guid": "19f53995-bef7-5cf3-af74-3780e1425129",
+      "title": "Gone Medieval"
+    },
+    {
+      "guid": "0dfbbd8d-52fb-5811-ba3a-da55906f4c75",
+      "title": "Short History Of..."
+    },
+    {
+      "guid": "aa025a1d-c961-53dc-a310-c7b85a8914b2",
+      "title": "Real Dictators"
+    },
+    {
+      "guid": "c9b53978-b9c5-533f-aff0-3847d015002d",
+      "title": "Throughline"
+    },
+    {
+      "guid": "861a95ae-8f7d-574c-8300-a9b8ec20446b",
+      "title": "History's Greatest Mysteries"
+    },
+    {
+      "guid": "15503226-39b4-555d-a908-170500d102e9",
+      "title": "Noble Blood"
+    },
+    {
+      "guid": "9fec2987-fe12-56be-804c-45d08ed7b2dc",
+      "title": "American History Hit"
+    },
+    {
+      "guid": "8731f40c-3bd7-5d5f-b0f9-d878667b937d",
+      "title": "In Our Time"
+    },
+    {
+      "guid": "476fec67-c6be-58f9-84cc-bb3440e981b1",
+      "title": "HISTORY This Week"
+    },
+    {
+      "guid": "b20e2ba1-cace-5f92-aa6a-335343b8ba0a",
+      "title": "Conspiracy Theories"
+    },
+    {
+      "guid": "868aa25e-1ea7-5d7a-8a13-bff5a6de2a21",
+      "title": "Not Just the Tudors"
+    },
+    {
+      "guid": "2d1e2a8b-4603-5f08-86f3-f5a62ec47ab4",
+      "title": "HistoryExtra podcast"
+    },
+    {
+      "guid": "7b9b0984-7016-5982-bd32-52eaa25e3257",
+      "title": "Revolutions"
+    },
+    {
+      "guid": "29061803-d6c4-5182-a678-ca14caf92fea",
+      "title": "After Dark: Myths, Misdeeds & the Paranormal"
+    },
+    {
+      "guid": "a5fe038b-c01d-5c94-82d2-7b3fcbf122ef",
+      "title": "John Kiriakou's Dead Drop"
+    },
+    {
+      "guid": "41e9fc34-c814-5483-8c54-2f86a42ac042",
+      "title": "The Rest Is Classified"
+    },
+    {
+      "guid": "ddf543c5-ac2e-58e2-baf8-a2799f09c038",
+      "title": "You're Wrong About"
+    },
+    {
+      "guid": "1b677acc-c659-55c0-b4bb-b664d145b7e9",
+      "title": "WW2 Pod: We Have Ways of Making You Talk"
+    },
+    {
+      "guid": "c58e22ac-f49a-4541-ba39-15386fc83615",
+      "title": "The Art Bell Archive"
+    },
+    {
+      "guid": "3478e655-ceec-5480-8f38-14b24e908dfe",
+      "title": "Betwixt The Sheets: The History of Sex, Scandal & Society"
+    },
+    {
+      "guid": "b373cda7-23bd-5d68-8cad-2e0ec83a287a",
+      "title": "Dan Carlin's Hardcore History"
+    },
+    {
+      "guid": "6b4b0ac1-88f0-50db-a520-db320d9900da",
+      "title": "Empire: World History"
+    },
+    {
+      "guid": "a6f654b1-98a7-5490-8de5-ff0cbdf1d4ef",
+      "title": "Conspiracy Theories, Cults, & Crimes"
+    },
+    {
+      "guid": "e2d31afd-4256-5c92-bd0e-64df0f8e7b84",
+      "title": "Real Survival Stories"
+    },
+    {
+      "guid": "940c3e04-0374-5c56-a3fa-72f65bffe570",
+      "title": "Aaron Mahnke's Cabinet of Curiosities"
+    },
+    {
+      "guid": "9f7803a7-7c40-59d8-92dd-d9698971fc6e",
+      "title": "Legends of the Old West"
+    },
+    {
+      "guid": "53746717-ccc6-5a98-9341-1a502f4386c1",
+      "title": "Gunfighters"
+    },
+    {
+      "guid": "ecbac484-b43a-572e-9396-ac41f9a1157e",
+      "title": "Cautionary Tales with Tim Harford"
+    }
+  ],
+  "Kids & family": [
+    {
+      "guid": "d3e0f25f-e86f-5f5a-abff-53657207380d",
+      "title": "Greeking Out from National Geographic Kids"
+    },
+    {
+      "guid": "37fceef7-8f04-5fd5-afab-a34376172dd5",
+      "title": "Circle Round"
+    },
+    {
+      "guid": "ce55c69a-e385-5e33-8db5-e44a72e6e043",
+      "title": "Wow in the World"
+    },
+    {
+      "guid": "06d01d5b-0923-534b-80e8-dbe3a1ce0ae3",
+      "title": "The Arthur Podcast"
+    },
+    {
+      "guid": "ad52d6de-2cc1-5de4-abb2-3125ce98642d",
+      "title": "Grimm, Grimmer, Grimmest"
+    },
+    {
+      "guid": "6a29f950-a9a0-5a23-9355-1ede00204090",
+      "title": "Story Pirates"
+    },
+    {
+      "guid": "1b0f8684-c06e-5be9-9309-8c768389a9fd",
+      "title": "Deep Sleep Sounds"
+    },
+    {
+      "guid": "484957b7-5405-5181-aec7-80e8beae00fc",
+      "title": "Focus on the Family with Jim Daly"
+    },
+    {
+      "guid": "5ba93bc5-db20-5d0e-ba79-60da7cd3b746",
+      "title": "Good Inside with Dr. Becky"
+    },
+    {
+      "guid": "d566b831-9954-4c11-8832-d79a4c74fdc5",
+      "title": "Sleep Tight Stories - Bedtime Stories for Kids"
+    },
+    {
+      "guid": "ec07bf57-fff9-50e6-94e6-d26228382cbc",
+      "title": "The Dr. Laura Podcast"
+    },
+    {
+      "guid": "79f8c938-af07-5993-9e65-8bca5bd17600",
+      "title": "Smash Boom Best: A funny, smart debate show for kids and family"
+    },
+    {
+      "guid": "ce359a5c-3426-56b2-a226-78c534244cf9",
+      "title": "12 Hour Sound Machines for Sleep (no loops or fades)"
+    },
+    {
+      "guid": "63f7f570-da48-595d-bb28-2d75149baa37",
+      "title": "Little Stories for Tiny People: Anytime and bedtime stories for kids"
+    },
+    {
+      "guid": "57de0003-f342-54db-9c6c-1a60cb129fc0",
+      "title": "Bedtime Stories by Koala Moon"
+    },
+    {
+      "guid": "a0f29fd0-d708-5581-8265-91121476f0af",
+      "title": "Two Parents & A Podcast"
+    },
+    {
+      "guid": "ccbf6bf5-5a54-5cf5-826b-b026a48cf679",
+      "title": "Curious Kids Every Day: A Daily Educational Podcast"
+    },
+    {
+      "guid": "c67351a8-9a40-5fcf-a051-6b27f5d85a85",
+      "title": "Brains On! Science podcast for kids"
+    },
+    {
+      "guid": "6db750bb-5bbb-513b-a743-a332cdf447e2",
+      "title": "Snoop and Sniffy: Dog Detective Stories for Kids"
+    },
+    {
+      "guid": "19b61f3e-bc7b-5530-b29d-ec7c28d9c361",
+      "title": "Who Smarted? - Educational Podcast for Kids"
+    },
+    {
+      "guid": "8a33d890-9944-5e12-adf2-df3936c911a9",
+      "title": "Who, When, Wow!"
+    },
+    {
+      "guid": "dc0b7e87-b074-5ec2-bff6-df493a7a903d",
+      "title": "Terrestrials"
+    },
+    {
+      "guid": "ea166d51-69c2-5ede-ad46-770701a448b4",
+      "title": "Storyland | Kids Stories and Bedtime Fairy Tales for Children"
+    },
+    {
+      "guid": "5a66780d-aa3b-5172-bdee-56d16026e9a1",
+      "title": "PAW Patrol: Eye-Spy a Rescue"
+    },
+    {
+      "guid": "caeb2ac2-b471-52e0-9a5a-e309b3fac208",
+      "title": "The Southern Tea"
+    },
+    {
+      "guid": "b0249948-bb58-570c-9bc3-d0a3516c16b9",
+      "title": "Super Great Kids' Stories"
+    },
+    {
+      "guid": "c76eaeb4-95c3-594e-bf17-9f9020a70323",
+      "title": "After Bedtime with Big Little Feelings"
+    },
+    {
+      "guid": "b132274f-5751-5de7-9d9d-27430c2c3a64",
+      "title": "Stories Podcast: A Bedtime Show for Kids of All Ages"
+    },
+    {
+      "guid": "63c309cd-2058-5570-933f-d44f2f93fa88",
+      "title": "The 1000 Hours Outside Podcast"
+    },
+    {
+      "guid": "1ba4f7c5-9774-51fe-8fde-5fbb41ab13c6",
+      "title": "Always Here"
+    },
+    {
+      "guid": "fc31ebc5-c5bf-5db0-abdd-6a57c319dc64",
+      "title": "But Why: A Podcast for Curious Kids"
+    },
+    {
+      "guid": "c9c7bad3-4712-514e-9ebd-d1e208fa1b76",
+      "title": "podcasts Archives - Dana K. White: A Slob Comes Clean"
+    },
+    {
+      "guid": "b6f8c4a7-8b0b-55ae-9a86-182231040817",
+      "title": "Trivia for Kids"
+    },
+    {
+      "guid": "d28f39c7-dd88-5d00-9636-c1ab750710ec",
+      "title": "Bobby Wonder: Superhero Adventure Stories for Kids"
+    },
+    {
+      "guid": "024392b4-976c-4abb-a702-bf86b28dcca1",
+      "title": "Now That We're A Family"
+    },
+    {
+      "guid": "8ce1e17d-40e6-5e23-8ba9-831eab8f7b00",
+      "title": "The Big Boo Cast"
+    },
+    {
+      "guid": "c6c57357-6337-5523-8cb2-44c129670121",
+      "title": "Andy Cohen’s Daddy Diaries Podcast"
+    },
+    {
+      "guid": "ecc7ea2c-d440-558d-8c65-5521caed5267",
+      "title": "Million Bazillion"
+    },
+    {
+      "guid": "92bf77ea-47eb-578b-851a-f61de7bdfe3b",
+      "title": "Ask Lisa: Untangling Family Life"
+    },
+    {
+      "guid": "9ffcc44c-9db2-5c58-a5fc-5a1acbc1dcc3",
+      "title": "Bedtime Stories with Netflix Jr."
+    }
+  ],
+  "Leisure": [
+    {
+      "guid": "a1f8495e-c56e-5e9b-a044-8d60ba564903",
+      "title": "Duck Call Room"
+    },
+    {
+      "guid": "7ead79ec-6296-5953-84f7-820310018ba5",
+      "title": "Critical Role"
+    },
+    {
+      "guid": "02f68da8-cf88-5018-8c81-5d69feae6b55",
+      "title": "The Smoking Tire"
+    },
+    {
+      "guid": "8d4201e7-9d07-5f41-a4d7-fca8b5ec385a",
+      "title": "Giant Bombcast"
+    },
+    {
+      "guid": "72644e16-0eeb-5b38-bffb-d22e4cecf5ea",
+      "title": "Tales from the Stinky Dragon"
+    },
+    {
+      "guid": "87320686-26ca-5bcc-b781-dbf6864fc17f",
+      "title": "TBTL: Too Beautiful To Live"
+    },
+    {
+      "guid": "274071a0-8ca0-5b31-9cdd-aed73d0f03bf",
+      "title": "Spike's Car Radio"
+    },
+    {
+      "guid": "5e1ef99f-0b02-5ef8-abc3-78579700e2ce",
+      "title": "Castle Super Beast"
+    },
+    {
+      "guid": "1689f2d8-1584-5212-b5c9-9cb1ecb4be04",
+      "title": "The Minimalists"
+    },
+    {
+      "guid": "97b54389-d46e-5041-9ce6-8cfefd388b3a",
+      "title": "The Besties"
+    },
+    {
+      "guid": "a60cac28-f9ae-5248-a788-e78acff6145e",
+      "title": "Hey Riddle Riddle"
+    },
+    {
+      "guid": "aac7525a-0782-504c-b975-85e2d6fd58ea",
+      "title": "The Glass Cannon Podcast"
+    },
+    {
+      "guid": "37094df1-5606-57ed-89df-0aad891f898a",
+      "title": "The Jeff Gerstmann Show - A Podcast About Video Games"
+    },
+    {
+      "guid": "f2008b3d-551b-5db5-b788-37e267bdf747",
+      "title": "Get Played"
+    },
+    {
+      "guid": "81aa212d-b43f-506d-af07-3e7e2140be81",
+      "title": "Game Theory"
+    },
+    {
+      "guid": "aef05458-d87b-5001-abbf-bcf82cdba3b8",
+      "title": "THIS CAR POD! with Doug DeMuro & Friends!"
+    },
+    {
+      "guid": "6144c3ab-1735-5218-8989-ff9d6ee8ef2e",
+      "title": "GOONS"
+    },
+    {
+      "guid": "8c9a7f9a-e206-5565-8c4a-01352fd5f632",
+      "title": "Sports Cards Nonsense"
+    },
+    {
+      "guid": "52f5d791-3aa9-5d39-80ce-74dbb221194f",
+      "title": "Two Guys on a Plane"
+    },
+    {
+      "guid": "58a6a17d-f62c-5915-8ff1-8b3b407d89de",
+      "title": "Talking Cars (MP3)"
+    },
+    {
+      "guid": "d40ce0db-85a8-526d-9de6-0e1142c43c1d",
+      "title": "Safe Space ASMR"
+    },
+    {
+      "guid": "6347dbe1-cfd6-5e9b-8760-5ae4bbd3a7d8",
+      "title": "MTGGoldfish Commander Clash Podcast"
+    },
+    {
+      "guid": "e973c23b-e49d-5263-a752-39345cce4496",
+      "title": "The Carpool with Kelly and Lizz"
+    },
+    {
+      "guid": "91f52598-4cc5-5162-aeaa-74ec7781a263",
+      "title": "MTGGoldfish Podcast"
+    },
+    {
+      "guid": "b4c60c26-6591-57fc-b513-104df025040b",
+      "title": "The Command Zone"
+    },
+    {
+      "guid": "e97a16e9-93f3-53b6-bb85-f690fd069ff5",
+      "title": "The Carmudgeon Show"
+    },
+    {
+      "guid": "1dff1473-5281-5925-804b-9282e8559948",
+      "title": "Big Hunt Guys"
+    },
+    {
+      "guid": "7c4766d4-27a1-5049-9fc1-26da799a3342",
+      "title": "Into the Aether - A Low Key Video Game Podcast"
+    },
+    {
+      "guid": "cc233adb-de43-49be-bb76-9720292ddc98",
+      "title": "The 40k Lorecast"
+    },
+    {
+      "guid": "a4f2fe01-3ef8-56cc-9d21-c9fd5c50ae97",
+      "title": "Frugal Friends Podcast"
+    },
+    {
+      "guid": "b9756304-e363-5197-8fe4-30df7685c150",
+      "title": "Sacred Symbols: A PlayStation Podcast"
+    },
+    {
+      "guid": "81261214-ddd7-5a66-9e35-78ffc6fb66e4",
+      "title": "Gun Talk"
+    },
+    {
+      "guid": "c25c91f6-460d-50a2-9553-d576822368f5",
+      "title": "Nerd of Mouth"
+    },
+    {
+      "guid": "b2215dd3-dd25-574b-bf71-12c13dac9eaa",
+      "title": "Game Scoop!"
+    },
+    {
+      "guid": "6fa2df58-4cd8-5957-ac13-95bbaaf42482",
+      "title": "This Old House Radio Hour"
+    },
+    {
+      "guid": "921c8a5d-e0c3-5273-a374-edd82b3f0f55",
+      "title": "Opposing Bases: Air Traffic Talk"
+    },
+    {
+      "guid": "205ee2ff-3cce-5386-8edb-d659a21988ce",
+      "title": "Trash Taste Podcast"
+    },
+    {
+      "guid": "a132557e-bdd2-59a2-b24e-f8905318db73",
+      "title": "The Nextlander Podcast"
+    },
+    {
+      "guid": "3ed4be9b-a2d3-5638-9d9a-c2f5b0b3d469",
+      "title": "TRIVIA TIME"
+    },
+    {
+      "guid": "8173e769-f564-5744-8afa-d8282d3433b0",
+      "title": "Ninfriendo 64"
+    }
+  ],
+  "Music": [
+    {
+      "guid": "716bbb01-96ba-5f11-8564-5257fba0b505",
+      "title": "The Joe Budden Podcast"
+    },
+    {
+      "guid": "baad7ce3-553f-59ff-abd9-974f0aa38a19",
+      "title": "New Rory & MAL"
+    },
+    {
+      "guid": "7cd78471-f235-594f-8cf5-8e533a3fb5ab",
+      "title": "DISGRACELAND"
+    },
+    {
+      "guid": "d689e6b5-39e6-5521-a2fa-0e669bc60bb7",
+      "title": "NPR Music"
+    },
+    {
+      "guid": "0393e43c-d952-5412-bf63-b21bd7336181",
+      "title": "Joe and Jada"
+    },
+    {
+      "guid": "70231e0b-abcc-54cf-b6e8-5fd509a1736b",
+      "title": "93X Half-Assed Morning Show"
+    },
+    {
+      "guid": "887f5c00-be1b-5ba8-86b2-7aa07050bfd2",
+      "title": "No Jumper"
+    },
+    {
+      "guid": "268ec2fb-1b98-5db6-a5db-c980ae736d57",
+      "title": "Here's The Thing with Alec Baldwin"
+    },
+    {
+      "guid": "1d603764-f237-5e22-ab6d-54d4128eb8d8",
+      "title": "Bobby Bones Presents: The BobbyCast"
+    },
+    {
+      "guid": "1755d58b-378e-5f47-8c3b-0bfb47bed91a",
+      "title": "Drink Champs"
+    },
+    {
+      "guid": "1a3d5e15-4aab-5c07-bcd0-c24393d0dbc8",
+      "title": "Bandsplain"
+    },
+    {
+      "guid": "2e0e73bb-601a-5f44-b939-0527dfd2b9b4",
+      "title": "\"Lets Rap About it\" hosted by Fabolous, Maino, Dave East & Jim Jones"
+    },
+    {
+      "guid": "121e9001-0cc3-54d5-9f73-0981025914fd",
+      "title": "PRISMATIC"
+    },
+    {
+      "guid": "763c2e77-9791-5c67-9caf-462319452b50",
+      "title": "Nora En Pure - Purified Radio"
+    },
+    {
+      "guid": "cc9fd32f-086f-5b94-b9f2-8d6549aa36d2",
+      "title": "Switched on Pop"
+    },
+    {
+      "guid": "bc1d0092-1066-5d0c-9327-a4ae4e80dead",
+      "title": "Million Dollaz Worth Of Game"
+    },
+    {
+      "guid": "c7877f00-73e6-5b54-8621-1f8d02534760",
+      "title": "Song Exploder"
+    },
+    {
+      "guid": "e96d6201-6381-5ff0-9c65-96707f999917",
+      "title": "The Questlove Show"
+    },
+    {
+      "guid": "ccd9e3b1-5ac6-5c7a-8bcf-de7b5e96fbd4",
+      "title": "One Song"
+    },
+    {
+      "guid": "62e7899d-611d-5b95-90a9-d08af489e556",
+      "title": "Markus Schulz presents Global DJ Broadcast"
+    },
+    {
+      "guid": "6d18958a-c1b3-5428-b1db-e9c4da8279ef",
+      "title": "You'll Hear It: Full Album Deep Dives with Jazz Musicians"
+    },
+    {
+      "guid": "7fb9980c-aef5-588c-bec6-18451f75e91f",
+      "title": "60 Songs That Explain the '90s"
+    },
+    {
+      "guid": "49959605-e3e5-56f5-bd7e-9ba985fad514",
+      "title": "Defected Radio"
+    },
+    {
+      "guid": "50882c17-bec2-5c09-bec4-3dd933ffbf76",
+      "title": "Sleep & Relaxation Music to Calm the Nervous System"
+    },
+    {
+      "guid": "5f9a1b7c-3da5-5b58-bae8-8a2f3079b875",
+      "title": "The Eddie Trunk Podcast"
+    },
+    {
+      "guid": "ce353625-b079-552a-b46b-33002fe889e4",
+      "title": "Sound Opinions"
+    },
+    {
+      "guid": "7e139fbb-14f5-5972-a202-47c8f7b0c9cb",
+      "title": "Broken Record with Rick Rubin, Malcolm Gladwell, Bruce Headlam and Justin Richmond"
+    },
+    {
+      "guid": "2685cc9d-cb76-5c62-ab89-2a060440e3fa",
+      "title": "Professor of Rock"
+    },
+    {
+      "guid": "d593844c-841f-5782-a6a3-f6629ff921df",
+      "title": "HardLore"
+    },
+    {
+      "guid": "2c647389-586b-55ee-85d1-9f5dacb4bec5",
+      "title": "Norah Jones Is Playing Along"
+    },
+    {
+      "guid": "d121ac7e-2b20-5815-9b38-fa17ba4dc0d3",
+      "title": "Oliver Heldens presents Heldeep Radio"
+    },
+    {
+      "guid": "dfa01ab9-b1de-5075-a5e1-6c321cce4058",
+      "title": "John Summit - Experts Only Radio"
+    },
+    {
+      "guid": "2dac071b-d7f5-5111-8634-9c80c0d63fae",
+      "title": "Light Box"
+    },
+    {
+      "guid": "e5cc4238-d1e9-5f85-9050-1c6c522694cb",
+      "title": "Dissect"
+    },
+    {
+      "guid": "06ef13a3-db88-589e-bcf6-26ca5497fc8d",
+      "title": "Angie Martinez IRL"
+    },
+    {
+      "guid": "d3e88a53-5c91-58c8-8ac0-f5c3c2abb737",
+      "title": "The Real Report with Tony Yayo and Uncle Murda"
+    },
+    {
+      "guid": "f12b2ed8-e05c-5677-9d9b-dbb669fe6f1a",
+      "title": "Strong Songs"
+    },
+    {
+      "guid": "1e0005bc-7cd5-5617-84c2-8610c9b6f8cb",
+      "title": "Hit Parade | Music History and Music Trivia"
+    },
+    {
+      "guid": "fd0e4bbd-a1f6-5421-9773-86628ff0bb5f",
+      "title": "And The Writer Is...with Ross Golan"
+    },
+    {
+      "guid": "bd155c45-d176-5ebb-908a-adc9304f3233",
+      "title": "DJ Akademiks Live Streams"
+    }
+  ],
+  "News": [
+    {
+      "guid": "304b84f0-07b0-5265-b6b7-da5cf5aeb56e",
+      "title": "The Daily"
+    },
+    {
+      "guid": "6007cced-b61d-5005-b01b-6c4e7b5f1987",
+      "title": "Up First from NPR"
+    },
+    {
+      "guid": "3e5ffe08-1862-5859-bf7d-7d19e2ff4f3a",
+      "title": "The Bulwark Daily"
+    },
+    {
+      "guid": "b41196ee-c78b-56e2-8514-4814a2ee9a60",
+      "title": "Pod Save America"
+    },
+    {
+      "guid": "defbb2f0-a515-544b-94b9-54c6ba5bc676",
+      "title": "The MeidasTouch Podcast"
+    },
+    {
+      "guid": "57a5f9a0-e04a-5e09-ad04-a4d0c5509933",
+      "title": "NPR News Now"
+    },
+    {
+      "guid": "47a1cc59-da7f-5d28-8a81-75755b60c3fe",
+      "title": "The Ben Shapiro Show"
+    },
+    {
+      "guid": "c4db1068-233a-5f32-ba46-7017a735f104",
+      "title": "IHIP News"
+    },
+    {
+      "guid": "161decc8-43d4-5855-9451-518c444ec241",
+      "title": "The NPR Politics Podcast"
+    },
+    {
+      "guid": "e42a726a-b949-5b7c-b018-2355bbf7d906",
+      "title": "Global News Podcast"
+    },
+    {
+      "guid": "0e37c030-9f9c-5c34-8a12-7f9342000052",
+      "title": "Pivot"
+    },
+    {
+      "guid": "8fb4fca7-8980-5961-911c-48cb3f92feb3",
+      "title": "The Headlines"
+    },
+    {
+      "guid": "f77f0a4c-4fb4-560c-bfb2-1f524e4a27bf",
+      "title": "The Tucker Carlson Show"
+    },
+    {
+      "guid": "a29148ac-666a-58c3-a77b-37d09d480c34",
+      "title": "Raging Moderates with Scott Galloway and Jessica Tarlov"
+    },
+    {
+      "guid": "d6258dc5-7a33-561c-8c5c-6888382a3075",
+      "title": "Today, Explained"
+    },
+    {
+      "guid": "7512a641-0ef9-5ca6-9541-829e4a13ea00",
+      "title": "Morning Wire"
+    },
+    {
+      "guid": "c29d675e-997f-5f77-882b-b064d2159251",
+      "title": "Letters from an American"
+    },
+    {
+      "guid": "bddbb0bc-8571-5f1b-bc5c-ae3dc0933a06",
+      "title": "The Megyn Kelly Show"
+    },
+    {
+      "guid": "afb7a67b-0045-5a3f-b818-ff5ce12e23ca",
+      "title": "Morning Joe"
+    },
+    {
+      "guid": "2fe17def-6576-597c-a209-17f0427c25d5",
+      "title": "Consider This from NPR"
+    },
+    {
+      "guid": "102dd096-4ac7-56ee-9bd2-a859f2513305",
+      "title": "The Matt Walsh Show"
+    },
+    {
+      "guid": "74fd9983-354a-510b-9d0b-8ee70ad61eb3",
+      "title": "The Next Level"
+    },
+    {
+      "guid": "7e6aa151-2cf0-59cb-b634-1f1246a3dedc",
+      "title": "The President's Daily Brief"
+    },
+    {
+      "guid": "b7d583d5-17fd-53b3-8acb-cc3eba3c3b9e",
+      "title": "The World and Everything In It"
+    },
+    {
+      "guid": "128dcb39-cc19-5af6-a776-8a3428b0373e",
+      "title": "Deadline: White House"
+    },
+    {
+      "guid": "94cd73ca-1b84-59ee-91e4-7d94ece41ce4",
+      "title": "Bulwark Takes"
+    },
+    {
+      "guid": "060af2bf-0a1a-5977-bba2-08d90a8df09b",
+      "title": "WSJ What’s News"
+    },
+    {
+      "guid": "2c9481df-221b-5323-8887-96cdecdc1b38",
+      "title": "The Glenn Beck Program"
+    },
+    {
+      "guid": "86fbe8e1-c1ba-5f6f-a5c7-0f9a6dd46c35",
+      "title": "The Journal."
+    },
+    {
+      "guid": "87180e13-1209-576d-b93f-4bc5d605d88e",
+      "title": "The Last Word with Lawrence O’Donnell"
+    },
+    {
+      "guid": "0f86a639-066b-59cd-b792-7dae4437f8cf",
+      "title": "Victor Davis Hanson: In His Own Words"
+    },
+    {
+      "guid": "47e03df2-b26e-58a4-8e84-b874c8dab64e",
+      "title": "The Briefing with Jen Psaki"
+    },
+    {
+      "guid": "f5cceb6c-6ee1-504c-a925-3d492757ee4e",
+      "title": "Part Of The Problem"
+    },
+    {
+      "guid": "53b1e51a-d0ae-5209-9c3c-370f2f3b138c",
+      "title": "Pod Save the World"
+    },
+    {
+      "guid": "d33d91a9-a266-5f7d-8c71-c8f22e5ccd7e",
+      "title": "The Daily Beast Podcast"
+    },
+    {
+      "guid": "66dd5205-4e7e-5ba6-bfc2-5d9a70f1692e",
+      "title": "The New Yorker Radio Hour"
+    },
+    {
+      "guid": "bfcd9d05-0c49-55d8-876c-e1e2be9e4a03",
+      "title": "The Parnas Perspective"
+    },
+    {
+      "guid": "7335f811-0f13-5eed-8b41-97d073a6f302",
+      "title": "Verdict with Ted Cruz"
+    },
+    {
+      "guid": "422400d4-cf4c-5930-abc7-e9f2cd7a7094",
+      "title": "Breaking Points with Krystal and Saagar"
+    },
+    {
+      "guid": "ba97f92b-c5e9-519b-acbb-3a9f3b9b61fa",
+      "title": "All In with Chris Hayes"
+    }
+  ],
+  "Religion": [
+    {
+      "guid": "83d816cf-40f3-5400-a139-046af8d76283",
+      "title": "The Bible in a Year (with Fr. Mike Schmitz)"
+    },
+    {
+      "guid": "e6cc99b3-567c-56db-98be-2e744e9ca007",
+      "title": "Live Free with Josh Howerton"
+    },
+    {
+      "guid": "4deef419-9495-5bec-b567-14fa1feb3795",
+      "title": "The Bible Recap"
+    },
+    {
+      "guid": "67c1c1d6-2560-5382-83b1-1efe7c41acce",
+      "title": "followHIM"
+    },
+    {
+      "guid": "67039531-1dbd-5299-bea8-ebe414b69b9a",
+      "title": "Timothy Keller Sermons Podcast by Gospel in Life"
+    },
+    {
+      "guid": "cc33c713-55bb-5e66-8dde-e98013b0589b",
+      "title": "Joel Osteen Podcast"
+    },
+    {
+      "guid": "4974a6bd-0616-5671-ad9c-e18385738a38",
+      "title": "Unashamed with the Robertson Family"
+    },
+    {
+      "guid": "e2940418-df9d-54e6-8ae2-fcbc046cee0b",
+      "title": "The Catechism in a Year (with Fr. Mike Schmitz)"
+    },
+    {
+      "guid": "712b196f-f2ba-5074-8fdc-6a9b2e09b769",
+      "title": "Pastor Rick's Daily Hope"
+    },
+    {
+      "guid": "12a1a750-90fb-5f1c-aef2-163ac1baccd5",
+      "title": "BibleProject"
+    },
+    {
+      "guid": "7ac596d9-dde4-5845-9b79-548818f7c6c1",
+      "title": "Joyce Meyer Enjoying Everyday Life® Radio Podcast"
+    },
+    {
+      "guid": "2fedfe55-de11-5b77-9565-fec7868e07b6",
+      "title": "Daily Radio Program with Charles Stanley - In Touch Ministries"
+    },
+    {
+      "guid": "40f6f6b6-fa56-5ab2-b4c7-f99fbf50c2f8",
+      "title": "Blurry Creatures"
+    },
+    {
+      "guid": "1f6d8e8e-4973-593e-9c5a-1f9def746151",
+      "title": "Mormon Stories Podcast"
+    },
+    {
+      "guid": "9135e1a0-87b4-58a6-90ff-cc028f28ec9a",
+      "title": "Pints With Aquinas"
+    },
+    {
+      "guid": "22f716a9-f334-5215-8ae2-d777a3b54363",
+      "title": "Renewing Your Mind"
+    },
+    {
+      "guid": "64a90ddf-a61a-55e3-af47-dfea88746d75",
+      "title": "2819 Church"
+    },
+    {
+      "guid": "e7db645e-3d0e-5f95-883a-be8acfe97295",
+      "title": "PROCLAIM x BIBLEin365"
+    },
+    {
+      "guid": "a99fdd20-424f-570d-8353-1fc6abeab5f5",
+      "title": "The Holy Post"
+    },
+    {
+      "guid": "10fd33d3-3051-54b2-b6d6-bda346d74098",
+      "title": "Relatable with Allie Beth Stuckey"
+    },
+    {
+      "guid": "7cd090b2-900f-5c6d-ba37-b3035e1ac913",
+      "title": "Truth For Life Daily Program"
+    },
+    {
+      "guid": "ed001313-d394-5254-87af-7168d0eb1244",
+      "title": "Tony Evans' Sermons - Audio"
+    },
+    {
+      "guid": "6bed90f7-7ad4-516f-a40a-3803f14797e7",
+      "title": "The Rosary in a Year (with Fr. Mark-Mary Ames)"
+    },
+    {
+      "guid": "cd96ae37-bdea-5a83-a776-b25380bd2869",
+      "title": "Elevation with Steven Furtick"
+    },
+    {
+      "guid": "fe5f7c0c-9047-5e8b-ad1d-b21864a114ea",
+      "title": "Greg Laurie: A New Beginning"
+    },
+    {
+      "guid": "6c15b96c-0c38-5e7e-9088-24879cca3c03",
+      "title": "The BEMA Podcast"
+    },
+    {
+      "guid": "210a801f-b667-57d1-87e1-a3b2ace51578",
+      "title": "The Daily Blade: Joby Martin & Kyle Thompson"
+    },
+    {
+      "guid": "8f7eb496-dd95-531a-8a66-5b1a47b06d82",
+      "title": "The Church of Eleven22"
+    },
+    {
+      "guid": "ab9d30de-31a7-50d7-936f-0dea0b050778",
+      "title": "The Exorcist Files"
+    },
+    {
+      "guid": "6ccf5b65-4519-5abf-adaa-7da48ee4d9cc",
+      "title": "The Confessionals"
+    },
+    {
+      "guid": "4491a9dc-1441-5906-941b-ae71caa5c28e",
+      "title": "Breakpoint"
+    },
+    {
+      "guid": "5cfa5a21-9d8f-5ad4-9d9d-ed92f95941c6",
+      "title": "Joyce Meyer Enjoying Everyday Life® TV Audio Podcast"
+    },
+    {
+      "guid": "fdbaff29-90e7-57ae-9469-9fd9e08d3e54",
+      "title": "WHOA That's Good Podcast"
+    },
+    {
+      "guid": "a1f0ff5c-5bea-5ed4-ac21-6d6e1727690f",
+      "title": "Tara Brach"
+    },
+    {
+      "guid": "1de2edce-30e0-51a2-8852-93479e066e8b",
+      "title": "Lakepointe Church with Josh Howerton"
+    },
+    {
+      "guid": "799b4760-17b3-540f-82ea-97b7956d74c4",
+      "title": "I Don't Have Enough FAITH to Be an ATHEIST"
+    },
+    {
+      "guid": "589b17f5-8c12-5d7e-8f34-30471cda4ffb",
+      "title": "Insight for Living Daily Broadcast"
+    },
+    {
+      "guid": "1b8f80be-1c93-558e-b59b-4a788aecdf75",
+      "title": "The Candace Cameron Bure Podcast"
+    },
+    {
+      "guid": "d6c5daef-495c-527b-a66b-b10af3ddec0d",
+      "title": "1 Year Daily Audio Bible"
+    },
+    {
+      "guid": "213258f8-927b-597f-842b-a7cecea35542",
+      "title": "Grace to You: Radio Podcast"
+    }
+  ],
+  "Science": [
+    {
+      "guid": "b853d39c-98d5-5e0e-9f42-318ea8e1971b",
+      "title": "Hidden Brain"
+    },
+    {
+      "guid": "7ea99b61-f638-5dee-9c88-bdeb9813fb99",
+      "title": "Science Friday"
+    },
+    {
+      "guid": "17457c36-46b7-5d1a-825b-0860515bea7d",
+      "title": "Radiolab"
+    },
+    {
+      "guid": "a094c0b7-e041-5655-aa2a-ee94437e77a1",
+      "title": "StarTalk with Neil deGrasse Tyson"
+    },
+    {
+      "guid": "25790281-57f7-54c1-bca0-8327d5a2aea4",
+      "title": "Ologies with Alie Ward"
+    },
+    {
+      "guid": "98d52ea7-f759-5ccd-856d-ec067fbba7a5",
+      "title": "Boring History for Sleep"
+    },
+    {
+      "guid": "e1dcfddf-41c2-59ba-bdf7-c69109618a32",
+      "title": "Short Wave"
+    },
+    {
+      "guid": "d07a828c-91a0-59b6-a88b-ad2aa44d822f",
+      "title": "Sasquatch Chronicles"
+    },
+    {
+      "guid": "d75b1c2b-e42d-548f-9c30-c3a0132642c0",
+      "title": "Making Sense with Sam Harris"
+    },
+    {
+      "guid": "5187045e-7813-5e0a-a736-61110e879303",
+      "title": "This Podcast Will Kill You"
+    },
+    {
+      "guid": "4b812af2-a212-54e1-bc4a-09096d8f4188",
+      "title": "Unexplainable"
+    },
+    {
+      "guid": "3ba0d6f1-7efa-5044-b823-d1ec86cce3e3",
+      "title": "Tooth & Claw: True Stories of Animal Attacks"
+    },
+    {
+      "guid": "2349b74c-a91b-5599-ac1b-34622f535b36",
+      "title": "Something You Should Know"
+    },
+    {
+      "guid": "ed47bab5-60dc-5529-bc55-53251ed32bcb",
+      "title": "Science Vs"
+    },
+    {
+      "guid": "ce4025c8-4a30-5bb7-b153-9e72778db3fa",
+      "title": "The Rest Is Science"
+    },
+    {
+      "guid": "afbc9483-f999-506f-b105-9cf9023a99eb",
+      "title": "The Wild with Chris Morgan"
+    },
+    {
+      "guid": "7569cc62-93d0-59df-8f92-656592e4616b",
+      "title": "Bigfoot Society"
+    },
+    {
+      "guid": "f5173b0a-9cec-510c-aa27-b0991a76cf3c",
+      "title": "DarkHorse Podcast"
+    },
+    {
+      "guid": "d4facbd9-ab0d-5ba7-b7a1-7c153e0f1725",
+      "title": "Daniel and Kelly’s Extraordinary Universe"
+    },
+    {
+      "guid": "3f80207d-0154-5846-ba4e-47e286dd68a3",
+      "title": "Stuff To Blow Your Mind"
+    },
+    {
+      "guid": "44bc5c16-e9e4-5da7-b300-1958ecfec5d3",
+      "title": "The Best of Coast to Coast AM"
+    },
+    {
+      "guid": "74aebbae-e22e-524a-8ded-5573506533b1",
+      "title": "That UFO Podcast"
+    },
+    {
+      "guid": "28b84967-bc85-58e1-be33-8de1c911e700",
+      "title": "Live Like a Girl with Dr. Mindy Pelz"
+    },
+    {
+      "guid": "3f48c750-1773-5120-a73c-af790bc3cbb3",
+      "title": "Mysterious Radio: Paranormal, UFO & Lore Interviews"
+    },
+    {
+      "guid": "cee39f52-13c3-5d7d-9ce2-174b52d89924",
+      "title": "Outside/In"
+    },
+    {
+      "guid": "1664d830-dfec-55bb-9575-c4c7d2b4940d",
+      "title": "Sean Carroll's Mindscape: Science, Society, Philosophy, Culture, Arts, and Ideas"
+    },
+    {
+      "guid": "d16788bf-b05c-5b50-b507-c7fa648917a8",
+      "title": "The Micah Hanks Program"
+    },
+    {
+      "guid": "e631c1b5-992b-5a13-b872-42c4166f81ab",
+      "title": "Paranormal Mysteries"
+    },
+    {
+      "guid": "85eaa578-a403-5c1f-a6d4-8344d0ba73c7",
+      "title": "BirdNote Daily"
+    },
+    {
+      "guid": "6ab4c1a3-b982-5d84-9133-5bd38a6ad9f9",
+      "title": "The Michael Shermer Show"
+    },
+    {
+      "guid": "f1480b6c-b289-554f-a5f2-3c200dc5ff17",
+      "title": "TheThinkingAtheist"
+    },
+    {
+      "guid": "9ae6199e-4834-58cc-978b-d771ba96153b",
+      "title": "WEAPONIZED with Jeremy Corbell & George Knapp"
+    },
+    {
+      "guid": "888fd851-4b42-5798-a489-e941f3867878",
+      "title": "Expanded Perspectives"
+    },
+    {
+      "guid": "375dc3eb-db44-5bdd-a6fb-f34e04baaf31",
+      "title": "Osterholm Update"
+    },
+    {
+      "guid": "11c73def-4408-5e46-88c4-5cfc03a1d430",
+      "title": "Origin Stories"
+    },
+    {
+      "guid": "ca69d40f-5a80-516c-8dc4-fd5c60846dd1",
+      "title": "UAP Unidentified Alien Podcast"
+    },
+    {
+      "guid": "ba5bdc42-ae18-5c2b-bba9-caf8bab353d5",
+      "title": "Somewhere in the Skies"
+    },
+    {
+      "guid": "762efdef-e9ac-5084-80d6-af7141212880",
+      "title": "Real Ghost Stories Online"
+    },
+    {
+      "guid": "22c754c2-89fd-5ff1-910f-fc9c60c8dc4b",
+      "title": "Skeptoid"
+    },
+    {
+      "guid": "84649e29-6e34-562d-a729-c3f97f30fd97",
+      "title": "Ancient Aliens"
+    }
+  ],
+  "Society": [
+    {
+      "guid": "9486d50c-eb78-591c-a1b2-3beb07bb0b4e",
+      "title": "Stuff You Should Know"
+    },
+    {
+      "guid": "7a6f596e-284f-5ad1-a499-1119fd21d946",
+      "title": "The Shawn Ryan Show"
+    },
+    {
+      "guid": "f1ebeaa1-bc5a-534f-8528-0738ae374d55",
+      "title": "This American Life"
+    },
+    {
+      "guid": "4acd9154-4619-5ea2-bd4d-104355156883",
+      "title": "The Ezra Klein Show"
+    },
+    {
+      "guid": "5cf137b1-645c-5bf1-a51b-68fa6148bf33",
+      "title": "The Dr. John Delony Show"
+    },
+    {
+      "guid": "ad7d69e9-8261-52c7-adcc-67826489d8e8",
+      "title": "Freakonomics Radio"
+    },
+    {
+      "guid": "e3d63b4f-528e-5f7d-9599-0fd9e14be30d",
+      "title": "Behind the Bastards"
+    },
+    {
+      "guid": "dd5e701d-dfd9-590d-94d2-59d0a2830c03",
+      "title": "The Viall Files"
+    },
+    {
+      "guid": "e8f60f37-8a66-5bba-9c6d-c4d192a16a9d",
+      "title": "The Why Files: Operation Podcast"
+    },
+    {
+      "guid": "ea0e4210-e95b-5485-bad3-dddd85100a5c",
+      "title": "The Telepathy Tapes"
+    },
+    {
+      "guid": "eb6c2d6d-a47a-57a8-b616-69a3af457e32",
+      "title": "Radio Rental"
+    },
+    {
+      "guid": "953b269c-34cf-5e1f-8780-e2f89db545b6",
+      "title": "Chrisley Confessions 2.0"
+    },
+    {
+      "guid": "08219c43-cba8-5913-b3c6-ef67ee83fc94",
+      "title": "Honestly with Bari Weiss"
+    },
+    {
+      "guid": "63d3ec1a-a990-522f-8b7e-298ade592479",
+      "title": "Modern Wisdom"
+    },
+    {
+      "guid": "99f8710a-1620-5838-ab32-46be1b887c8d",
+      "title": "CreepCast"
+    },
+    {
+      "guid": "0893e7f4-2488-50a4-9181-736ea0e5ed12",
+      "title": "The Town with Matthew Belloni"
+    },
+    {
+      "guid": "d9448cf3-4b33-5910-8185-56263c59c649",
+      "title": "This Is Actually Happening"
+    },
+    {
+      "guid": "efc0528d-03c1-5dc3-9b01-c37564138a61",
+      "title": "Timcast IRL"
+    },
+    {
+      "guid": "3dbf0501-ca76-5a97-897c-e8729af6eeb0",
+      "title": "The Oprah Podcast"
+    },
+    {
+      "guid": "33441543-1a55-5826-aefe-81ba15038034",
+      "title": "If Books Could Kill"
+    },
+    {
+      "guid": "1501e5ac-220d-5e72-b098-9647d3418403",
+      "title": "Two Girls One Ghost"
+    },
+    {
+      "guid": "33eaf9b1-7770-505b-a97b-dcd0a0031dd8",
+      "title": "TED Talks Daily"
+    },
+    {
+      "guid": "3b8c7fbd-ed12-5c2f-8776-e40250898496",
+      "title": "Let's Be Honest with Kristin Cavallari"
+    },
+    {
+      "guid": "0d2d582b-6fc2-5cae-b28b-3f83829fc2ba",
+      "title": "On with Kara Swisher"
+    },
+    {
+      "guid": "884ccb1a-0018-5c37-ba5d-905f5d22510a",
+      "title": "The Way I Heard It with Mike Rowe"
+    },
+    {
+      "guid": "e4cc225d-48ff-5e14-8b65-055fd68c7f66",
+      "title": "U Up?"
+    },
+    {
+      "guid": "e94b05d0-fc82-5fae-8ab8-3fd21ad389e4",
+      "title": "Stuff They Don't Want You To Know"
+    },
+    {
+      "guid": "c53ffc5a-9e98-586a-aee9-6a2239d0561b",
+      "title": "Scamfluencers"
+    },
+    {
+      "guid": "9fe34adf-2bf8-52ec-88d7-d9c689ee03f2",
+      "title": "Against The Odds"
+    },
+    {
+      "guid": "f467b0c4-2ed4-5670-aa33-94398a952bff",
+      "title": "STASSI with Tay"
+    },
+    {
+      "guid": "df8513f8-8eab-52ef-835f-7092322c09af",
+      "title": "Danny Jones Podcast"
+    },
+    {
+      "guid": "c8da0fe4-15b2-5e62-8069-7657dbb2abf0",
+      "title": "Otherworld"
+    },
+    {
+      "guid": "f6d6fb07-7ccd-51e9-a603-0391a0a57683",
+      "title": "The Best People with Nicolle Wallace"
+    },
+    {
+      "guid": "2e666ef3-dd68-5d2c-ba98-fc636b0d2e27",
+      "title": "So Supernatural"
+    },
+    {
+      "guid": "f68b7602-e543-518a-b50f-21d38e86888f",
+      "title": "Code Switch"
+    },
+    {
+      "guid": "bb0d4d05-1a0e-5367-9f20-051d3c61d465",
+      "title": "Higher Learning with Van Lathan and Rachel Lindsay"
+    },
+    {
+      "guid": "be91de3c-527f-535d-bfff-8b80f615cde7",
+      "title": "The Dog Walk"
+    },
+    {
+      "guid": "4c210be6-6fe9-5408-a903-98ade3d2f38b",
+      "title": "Happy Hour with Ina Garten"
+    },
+    {
+      "guid": "7007021e-5b9e-5572-b8bf-9d8f45a81c28",
+      "title": "What Now? with Trevor Noah"
+    },
+    {
+      "guid": "9a0dc7de-b69d-567a-b075-3a4362466367",
+      "title": "Karma & Chaos with Kail Lowry & Becky Hayter"
+    }
+  ],
+  "Sports": [
+    {
+      "guid": "83810fb2-fc62-5646-9162-3c8dfe6e6768",
+      "title": "The Dan Le Batard Show"
+    },
+    {
+      "guid": "20b7d687-f246-5273-a59f-01e3134841f4",
+      "title": "The Bill Simmons Podcast"
+    },
+    {
+      "guid": "cf51a414-d2da-5a09-8b20-4764d57f501a",
+      "title": "Fantasy Footballers - Fantasy Football Podcast"
+    },
+    {
+      "guid": "1b1a0f29-8668-5370-aa78-41cfad2d5a9d",
+      "title": "The Zach Lowe Show"
+    },
+    {
+      "guid": "5ebf1047-0923-510e-ae9f-0a0c3406c02e",
+      "title": "New Heights with Jason & Travis Kelce"
+    },
+    {
+      "guid": "474de519-1908-5732-97fe-526eeb9081b0",
+      "title": "The MeatEater Podcast"
+    },
+    {
+      "guid": "59619297-3e91-54d7-84b8-22eb3d71c5e3",
+      "title": "The Ryen Russillo Show"
+    },
+    {
+      "guid": "ca136246-15cb-51aa-9b6d-6c648d47f57f",
+      "title": "Spittin Chiclets"
+    },
+    {
+      "guid": "0a258633-21ad-5249-af68-3b6492646ad1",
+      "title": "The Ringer Fantasy Football Show"
+    },
+    {
+      "guid": "86296749-74b0-5c6a-bbee-6b6a0017664c",
+      "title": "Brian Windhorst & The Hoop Collective"
+    },
+    {
+      "guid": "928b0210-1c60-525f-98e5-6fa99365cc9f",
+      "title": "The Herd with Colin Cowherd"
+    },
+    {
+      "guid": "26d2b0bf-ec9e-540f-8134-55ba312a7733",
+      "title": "The Tony Kornheiser Show"
+    },
+    {
+      "guid": "51ce7f16-768f-52e6-9d1d-71c63d27e754",
+      "title": "The Pat McAfee Show"
+    },
+    {
+      "guid": "2f068a33-454d-5c2e-a3c4-50d0bc56fb0c",
+      "title": "Fantasy Football Today"
+    },
+    {
+      "guid": "19128af0-b75f-5ee2-bdf0-ff9cba108915",
+      "title": "Nightcap"
+    },
+    {
+      "guid": "e669f52d-7eab-516a-9f46-ad86923ea8e2",
+      "title": "KSR"
+    },
+    {
+      "guid": "c0bd28b8-3256-53e3-a290-dfb862389d9d",
+      "title": "Pablo Torre Finds Out"
+    },
+    {
+      "guid": "2f228dee-1868-57e2-9359-20cebf2efd2a",
+      "title": "Club Shay Shay"
+    },
+    {
+      "guid": "4c3a01f8-ebd4-545a-9bb9-992275f531c5",
+      "title": "Club 520 Podcast"
+    },
+    {
+      "guid": "bc6ed42f-88b3-58ef-9340-c43921cac60a",
+      "title": "The Power Trip"
+    },
+    {
+      "guid": "e3a9a9c8-7583-5e2f-a2d1-4ad96b72156e",
+      "title": "The Ringer NBA Show"
+    },
+    {
+      "guid": "26e4dd8e-74a4-55c0-aeeb-5ea16a2879de",
+      "title": "First Things First"
+    },
+    {
+      "guid": "3e85b527-5351-53a7-8fa7-2d802fe234a6",
+      "title": "Fantasy Focus Football"
+    },
+    {
+      "guid": "83d8c708-941c-5565-8dd7-12fbc66495ae",
+      "title": "First Take"
+    },
+    {
+      "guid": "cd7ed43e-8cb6-5ebd-9dd0-39ded14c2f76",
+      "title": "The Mike Francesa Podcast"
+    },
+    {
+      "guid": "a15cab6a-e2f7-558b-b147-b622dfd9a207",
+      "title": "Purple Daily | a Minnesota Vikings podcast"
+    },
+    {
+      "guid": "767d4f72-86f6-5ad1-9603-f9584874b276",
+      "title": "The Athletic Football Show: A show about the NFL"
+    },
+    {
+      "guid": "da681ee9-a4ce-52fb-b189-dd4bf35d2e38",
+      "title": "Cover 3 College Football"
+    },
+    {
+      "guid": "877aae5f-7872-5cad-b72c-caeae00eeaf9",
+      "title": "The Dan Patrick Show"
+    },
+    {
+      "guid": "7cb1dc86-52a6-5739-b67c-8f18010fd2bc",
+      "title": "SVPod"
+    },
+    {
+      "guid": "fe6bcb8a-b503-58b0-84d4-f094f3915828",
+      "title": "Locked On Bills - Daily Podcast On The Buffalo Bills"
+    },
+    {
+      "guid": "e21fbf20-261b-5b83-bf71-1f0f1ab51305",
+      "title": "No Laying Up - Golf Podcast"
+    },
+    {
+      "guid": "3c3dc4df-69cc-5967-9028-f122a451c191",
+      "title": "The Rich Eisen Show"
+    },
+    {
+      "guid": "45b2ac29-bf0b-5c11-9877-872679822d78",
+      "title": "Felger & Massarotti"
+    },
+    {
+      "guid": "88bd9c61-c126-5379-bace-592d6f1d1e7a",
+      "title": "Bussin' With The Boys"
+    },
+    {
+      "guid": "3c177089-01e6-5c20-9acd-52ece1eb3b1a",
+      "title": "Heed the Call NFL Podcast with Dan Hanzus & Marc Sessler"
+    },
+    {
+      "guid": "66590732-869d-54c6-8798-cd67ca68246a",
+      "title": "32 Thoughts: The Podcast"
+    },
+    {
+      "guid": "208e4889-5627-5392-8730-d1297b2444ae",
+      "title": "Brock and Salk"
+    },
+    {
+      "guid": "d0fb5d5f-cfb4-50ef-99ac-bf395a4989d8",
+      "title": "The Dale Jr. Download"
+    },
+    {
+      "guid": "3efa6939-153a-53d2-930b-8e0cfc0b8d3a",
+      "title": "The Kevin Sheehan Show"
+    }
+  ],
+  "Technology": [
+    {
+      "guid": "a0a7b2fa-7c8c-5609-9772-aee22f236ad7",
+      "title": "All-In with Chamath, Jason, Sacks & Friedberg"
+    },
+    {
+      "guid": "63a100e9-052d-5d01-ae00-d8decf38d59c",
+      "title": "Machine Gods"
+    },
+    {
+      "guid": "fd5c970b-b096-5494-adaf-8b6c3b10c678",
+      "title": "Acquired"
+    },
+    {
+      "guid": "ae36cec7-209a-5dec-b156-138cdc55501b",
+      "title": "The AI Daily Brief: Artificial Intelligence News and Analysis"
+    },
+    {
+      "guid": "880a30d0-d721-5507-a020-88b76e7cac1d",
+      "title": "TED Radio Hour"
+    },
+    {
+      "guid": "a95ef869-c91f-5ca9-8a4e-1031e8b4c3c8",
+      "title": "Search Engine"
+    },
+    {
+      "guid": "7eeae9d1-141e-5133-9e8f-6c1da695e40c",
+      "title": "Lex Fridman Podcast"
+    },
+    {
+      "guid": "03667b69-8f08-5c0a-924e-5e28e2782cca",
+      "title": "Hard Fork"
+    },
+    {
+      "guid": "ac631a54-a629-5367-a1a5-c2e2f7c25054",
+      "title": "Darknet Diaries"
+    },
+    {
+      "guid": "6514c463-925f-5211-9dc5-7d1ed9f123d6",
+      "title": "The Cal Newport Show"
+    },
+    {
+      "guid": "862f26fe-7e96-540d-ad1d-9b636fdd6b32",
+      "title": "The Room Podcast"
+    },
+    {
+      "guid": "62741f65-a8b3-50a7-b6af-8cfaeaabd90b",
+      "title": "The a16z Show"
+    },
+    {
+      "guid": "aaf29238-19a1-55f7-a877-0fdbe67d51e5",
+      "title": "American Alchemy with Jesse Michels"
+    },
+    {
+      "guid": "b38a3a5c-2463-5f34-a767-8d31e0fd8f18",
+      "title": "Dwarkesh Podcast"
+    },
+    {
+      "guid": "4dcbe365-451c-5906-9274-84affd82e998",
+      "title": "Panic World"
+    },
+    {
+      "guid": "a5b732d4-0f0c-586c-8b86-eedcc394e6ef",
+      "title": "This Week in Tech (Audio)"
+    },
+    {
+      "guid": "c9cbeffd-80ff-54bd-8813-06ac3674f715",
+      "title": "Tech Brew Ride Home"
+    },
+    {
+      "guid": "efb9d316-f77e-5d0f-bf92-554d18836745",
+      "title": "Triple Click"
+    },
+    {
+      "guid": "ea1d047b-5c91-5a32-b514-b73b37f1da79",
+      "title": "MacBreak Weekly (Audio)"
+    },
+    {
+      "guid": "74488637-5251-5e8b-9959-8e20347b1dba",
+      "title": "Security Now (Audio)"
+    },
+    {
+      "guid": "dbaa1d5f-2d6d-5852-a6de-6cd11c25f732",
+      "title": "Waveform: The MKBHD Podcast"
+    },
+    {
+      "guid": "7b344f41-6e02-5ce9-9573-429f5fe7feb8",
+      "title": "What Bitcoin Did"
+    },
+    {
+      "guid": "01a15fdf-0e93-7e1a-880d-d73752a1f915",
+      "title": "Latent Space: The AI Engineer Podcast"
+    },
+    {
+      "guid": "470eda5f-ec6a-5e5d-8f75-22b4081492aa",
+      "title": "Uncanny Valley | WIRED"
+    },
+    {
+      "guid": "6e5a3778-3a83-50d8-8e1d-cfc792b181e4",
+      "title": "Well There‘s Your Problem"
+    },
+    {
+      "guid": "629e5716-a74a-5777-92c6-dc9f0e6c61e5",
+      "title": "Upgrade"
+    },
+    {
+      "guid": "8285b309-636e-4094-9c86-d82829a02677",
+      "title": "Tomorrow, Today"
+    },
+    {
+      "guid": "c76d1fe4-ecc8-5dbf-a136-6b24351c72cb",
+      "title": "Reasonably Optimistic"
+    },
+    {
+      "guid": "2adc7bed-bea7-52ef-85ae-dc188384370e",
+      "title": "Last Week in AI"
+    },
+    {
+      "guid": "b9daf664-eed0-5f5b-876a-22afdf28bd97",
+      "title": "The Vergecast"
+    },
+    {
+      "guid": "7342da0b-8b05-5ee2-b5e6-9f9c39f8df26",
+      "title": "Reply All"
+    },
+    {
+      "guid": "0686ddb8-55cd-50ab-8ec5-3967e76ba368",
+      "title": "Better Offline"
+    },
+    {
+      "guid": "afdbf43e-970f-55ad-9d7b-9d5c238bd621",
+      "title": "Lenny's Podcast: Product | Career | Growth"
+    },
+    {
+      "guid": "f3fe1968-ca34-55a1-abcb-7b0780cfb5af",
+      "title": "This Week in Startups"
+    },
+    {
+      "guid": "18a66806-9626-5c3a-afad-49d41fa687b2",
+      "title": "Rich On Tech"
+    },
+    {
+      "guid": "5941d1c9-59be-5b17-83c9-24506fd8c749",
+      "title": "Daily Tech News Show"
+    },
+    {
+      "guid": "e22a2294-d951-51dd-9498-cd04b4467ce1",
+      "title": "TFTC: A Bitcoin Podcast"
+    },
+    {
+      "guid": "f2939196-182d-5772-b907-b95a3bf51ed1",
+      "title": "What's Your Problem?"
+    },
+    {
+      "guid": "1c7722d4-48a7-52bb-837b-78a81e731e52",
+      "title": "Endless Thread"
+    },
+    {
+      "guid": "153cedc4-a6e1-5c86-be69-069bd7dffb98",
+      "title": "The Kim Komando Show"
+    }
+  ],
+  "True crime": [
+    {
+      "guid": "1cd3128e-4576-5cd8-b53d-91f5da51f32c",
+      "title": "Crime Junkie"
+    },
+    {
+      "guid": "55a0ed9f-5fba-5f11-b31b-e6b849dc4470",
+      "title": "Dateline NBC"
+    },
+    {
+      "guid": "4f8e7d86-b9bb-5f14-9aed-53705e386a92",
+      "title": "Morbid"
+    },
+    {
+      "guid": "e4df14a6-263f-5b06-924e-97482a4a19ca",
+      "title": "48 Hours"
+    },
+    {
+      "guid": "e8fff28f-878f-503b-bfc7-464dfd728062",
+      "title": "20/20"
+    },
+    {
+      "guid": "d71bb852-91ce-5976-80a6-6cd6510d3c22",
+      "title": "My Favorite Murder with Karen Kilgariff and Georgia Hardstark"
+    },
+    {
+      "guid": "f3639ea9-1fab-533e-9d73-09f3af8a0473",
+      "title": "MrBallen Podcast: Strange, Dark & Mysterious Stories"
+    },
+    {
+      "guid": "d16a0ae5-ed2a-5b2c-b863-93f1aedae24b",
+      "title": "The Jeweler"
+    },
+    {
+      "guid": "de7ebe54-42f8-51ec-852c-891d0453d124",
+      "title": "Serialously with Annie Elise"
+    },
+    {
+      "guid": "25479d64-b13f-56b4-992d-e4075fb4aec8",
+      "title": "Snapped: Women Who Murder"
+    },
+    {
+      "guid": "e463e535-b485-528a-baf2-dcabd6b3fed3",
+      "title": "Park Predators"
+    },
+    {
+      "guid": "0e0b8ff7-7ab1-531c-8312-04aa64d1e87a",
+      "title": "The Binge Cases | The Truth About Nancy"
+    },
+    {
+      "guid": "2bfe64cb-d77a-5fab-8a0b-6762b5838f07",
+      "title": "Betrayal Season 6"
+    },
+    {
+      "guid": "c5408029-f01d-5403-bc20-979d94d3efa4",
+      "title": "Last Podcast On The Left"
+    },
+    {
+      "guid": "3aceb7ed-ce5b-5dcd-9224-0d93f34812c4",
+      "title": "Love Trapped"
+    },
+    {
+      "guid": "f9f13644-b568-5c68-8f06-477089ed447f",
+      "title": "Murder With My Husband"
+    },
+    {
+      "guid": "da0493ca-8ce4-5bab-be6e-37b7b0b945f9",
+      "title": "Rotten Mango"
+    },
+    {
+      "guid": "52d1012f-9447-551a-9bbc-c8629452b809",
+      "title": "Sword and Scale"
+    },
+    {
+      "guid": "b727fb3c-8436-5d10-8ce3-00fcd0cd1ef6",
+      "title": "Dateline Originals"
+    },
+    {
+      "guid": "08748fa1-5cce-5023-bf49-6342900e5610",
+      "title": "10 to Life"
+    },
+    {
+      "guid": "448db59c-3f2f-556d-b0ae-602e34976458",
+      "title": "True Crime Garage"
+    },
+    {
+      "guid": "7bc2769d-955e-546e-bb39-2707603300bd",
+      "title": "Criminal"
+    },
+    {
+      "guid": "66c31c24-2dd0-595d-9bf6-b19fc91be6c9",
+      "title": "Bear Brook"
+    },
+    {
+      "guid": "3183414a-e6de-5293-820c-3e413278f7a4",
+      "title": "Casefile True Crime"
+    },
+    {
+      "guid": "51c130b9-5892-54fd-a375-f3f898007146",
+      "title": "The Binge Crimes | Bad Faith: Fatal Betrayal"
+    },
+    {
+      "guid": "8ed0f88a-3b89-5766-9e3c-53d108d464a0",
+      "title": "True Crime Obsessed"
+    },
+    {
+      "guid": "85f2b061-e839-5f27-9561-67aab7daffe1",
+      "title": "Cold Case Files"
+    },
+    {
+      "guid": "e10b75c1-2cec-5734-97df-0bd3d026f635",
+      "title": "Going West: True Crime"
+    },
+    {
+      "guid": "ee1bf961-348f-5f32-b4ac-51268037a044",
+      "title": "True Crime with Kendall Rae"
+    },
+    {
+      "guid": "c96a3469-d382-58f6-bba3-d0b66f6c6464",
+      "title": "Crimes Of Reddit with Sabrina Deana-Roga & Alexis Linkletter"
+    },
+    {
+      "guid": "b6dad930-c78f-514c-b61e-36a471980313",
+      "title": "Something Was Wrong"
+    },
+    {
+      "guid": "f3d5fd25-2b62-5321-8d68-f0af6864a4cc",
+      "title": "The Prosecutors"
+    },
+    {
+      "guid": "824e4656-0c83-5b6d-8029-5a139bd25217",
+      "title": "Crime Stories with Nancy Grace"
+    },
+    {
+      "guid": "8457f245-c879-519b-8225-48096d46d4e2",
+      "title": "Dark Downeast"
+    },
+    {
+      "guid": "0adb3ed5-bf27-5230-b5ce-925468c54166",
+      "title": "The Slippery"
+    },
+    {
+      "guid": "2a062bea-f45c-5949-9f08-865af5875887",
+      "title": "Into The Dark"
+    },
+    {
+      "guid": "c1b80e3f-a9b9-5461-933a-82d5ea987fc9",
+      "title": "Clues with Kaelyn Moore & Sylas Dean"
+    },
+    {
+      "guid": "3d1d2d43-cd49-55e3-9129-46fb9985f6bd",
+      "title": "The Lets Read Podcast"
+    },
+    {
+      "guid": "836b6855-8414-5fb0-af24-761560a53d40",
+      "title": "The Deck"
+    },
+    {
+      "guid": "ec16d60b-2255-5dc6-b91d-5b2f6b27290f",
+      "title": "Murder In America"
+    }
+  ],
+  "TV & film": [
+    {
+      "guid": "57bab5c9-def8-5b66-80fb-18e6c2d5a2d9",
+      "title": "The Rewatchables"
+    },
+    {
+      "guid": "caab60c1-8aac-567d-ae3b-29c74cdf8e9a",
+      "title": "The Big Picture"
+    },
+    {
+      "guid": "3c28e0b6-c649-533a-a5d8-326f1e477453",
+      "title": "Pop Culture Happy Hour"
+    },
+    {
+      "guid": "eb062df7-d34f-56af-aa85-98682b9a4042",
+      "title": "House of R"
+    },
+    {
+      "guid": "83497a50-287d-5f30-9201-888e28a4579c",
+      "title": "Pod Meets World"
+    },
+    {
+      "guid": "6e8b9d76-6c02-5aa8-96e2-e28b6d4e8815",
+      "title": "The Ringer-Verse"
+    },
+    {
+      "guid": "5afc4341-015b-5357-acf9-e5adeb7a3c2c",
+      "title": "Two Judgey Girls"
+    },
+    {
+      "guid": "5b6e7a6f-2931-5b54-affb-1632c2f9973c",
+      "title": "WHAT WENT WRONG"
+    },
+    {
+      "guid": "e900843b-e1bf-5e35-8d09-a88595526759",
+      "title": "The Watch"
+    },
+    {
+      "guid": "d2b3f80e-0c55-5619-9caf-d586adb9e81e",
+      "title": "Blank Check with Griffin & David"
+    },
+    {
+      "guid": "39f1a40c-dc1a-50d9-9f66-0a4620266ce8",
+      "title": "Reality Life with Kate Casey"
+    },
+    {
+      "guid": "0b6fcc6a-e939-55b5-9153-a133912d6bff",
+      "title": "That's Messed Up: An SVU Podcast"
+    },
+    {
+      "guid": "c6e26676-4d98-54db-8d6c-b9b9cf01b070",
+      "title": "Untraditionally Lala"
+    },
+    {
+      "guid": "5ef1c826-85db-57dc-949a-53a9fd8199df",
+      "title": "Reality with The King"
+    },
+    {
+      "guid": "b4537117-e5db-5c87-85f1-361b1b7c3f1f",
+      "title": "Back to the Barre"
+    },
+    {
+      "guid": "2fdc4df7-2b54-548c-aa06-5bff83809da2",
+      "title": "No Filter With Zack Peter"
+    },
+    {
+      "guid": "1173a07c-554e-5d87-b387-a93b7b66b68f",
+      "title": "The Official Gilded Age Podcast"
+    },
+    {
+      "guid": "f1e9f1ec-7d03-58a2-848f-5e0e80b6810f",
+      "title": "Harry Potter: The Official Series Podcast"
+    },
+    {
+      "guid": "1fd9c1f1-ad36-53fc-92e5-29693636e34c",
+      "title": "Sister Wives: Love Should Be Multiplied Not Divided"
+    },
+    {
+      "guid": "fd285ecf-219c-525d-8b6a-c89162eb0b5e",
+      "title": "Two Sons and Me"
+    },
+    {
+      "guid": "03e3ecdc-c9cd-502d-b778-68b92d08d204",
+      "title": "Everything Iconic with Danny Pellegrino"
+    },
+    {
+      "guid": "26425f58-3b56-5206-87db-3c0f48e6215e",
+      "title": "The Weekly Planet"
+    },
+    {
+      "guid": "e86976c3-f098-5a54-b74a-1ced831e0876",
+      "title": "Scrubbing In with Becca Tilley & Tanya Rad"
+    },
+    {
+      "guid": "52a26552-eb95-5bd4-8ed8-f73aea4d54ab",
+      "title": "Morally Corrupt"
+    },
+    {
+      "guid": "596230e5-fac8-51cb-b8df-7c5ee421a508",
+      "title": "Off The Vine with Kaitlyn Bristowe"
+    },
+    {
+      "guid": "2a324bcc-db07-5fb7-baf0-b83d59292557",
+      "title": "Rob Has a Podcast | Survivor, Traitors & Reality TV - RHAP"
+    },
+    {
+      "guid": "1a504c29-6295-516f-a5f7-097840cdbcf9",
+      "title": "The Rewatcher"
+    },
+    {
+      "guid": "29963fb6-fdf3-5e5f-b908-f7ea5b076ce1",
+      "title": "Race Chaser with Alaska & Willam"
+    },
+    {
+      "guid": "5dcd8e80-5127-54a6-983f-8865d0e158a9",
+      "title": "The Bravo Docket"
+    },
+    {
+      "guid": "d5bc6db7-2582-513c-a3f3-5486da7e2ee7",
+      "title": "Reality Steve Podcast"
+    },
+    {
+      "guid": "9ffb7fa2-cffe-5603-980b-cb7cf8c30cbd",
+      "title": "The Sarah Fraser Show"
+    },
+    {
+      "guid": "06650b16-3717-5461-a703-ef65e683f14b",
+      "title": "Reality Hangover"
+    },
+    {
+      "guid": "91def75d-00dd-5853-a5ec-6b00b79f8d56",
+      "title": "LadyGang"
+    },
+    {
+      "guid": "fc40ecb9-7a62-5768-b3c5-73863a815586",
+      "title": "The Filmcast"
+    },
+    {
+      "guid": "c61d7194-6954-5723-a2f3-7692d52aab8c",
+      "title": "Surviving Sister Wives"
+    },
+    {
+      "guid": "075a3962-dfb0-5133-9d49-6e9f7d78e0b4",
+      "title": "Reality Gays with Mattie and Poodle"
+    },
+    {
+      "guid": "990068f7-7f42-5be6-bd3b-f6b933a2d1e6",
+      "title": "Love to See It with Emma and Claire"
+    },
+    {
+      "guid": "1daf87b2-150d-58fb-8b2e-8b25527c49f2",
+      "title": "We Hate Movies"
+    },
+    {
+      "guid": "5fe52598-348a-5900-a35f-3b48fded72e7",
+      "title": "Everyone's Business (But Mine) with Kara Berry"
+    },
+    {
+      "guid": "a3a15ec7-57a9-5449-a711-03b600e3277b",
+      "title": "The West Wing Weekly"
+    }
+  ]
+}
