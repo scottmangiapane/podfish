@@ -33,6 +33,10 @@ type listedEpisode struct {
 	AudioURL        string    `json:"audio_url"`
 	ImageURL        string    `json:"image_url"`
 	SaveState       string    `json:"save_state" enums:",waiting,saved,failed"` // on the server
+
+	// These are only in the history.
+	ListenedAt    *time.Time `json:"listened_at,omitempty"`
+	NotSubscribed bool       `json:"not_subscribed,omitempty"`
 }
 
 type episodeDetails struct {

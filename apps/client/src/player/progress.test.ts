@@ -48,7 +48,7 @@ test("picks up what another device changed", async () => {
 });
 
 test("keeps the last duration if the server doesn't send one", async () => {
-  app.progress.save("a", 30, false, 660);
+  app.progress.save("a", 30, false, { duration: 660 });
   server.replies["/progress/sync"] = () => ({ changes: [{ episode_id: "a", played: false, position: 50 }], version: 1 });
   await app.progress.sync();
   await app.progress.sync();

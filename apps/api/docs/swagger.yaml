@@ -42,6 +42,11 @@ definitions:
         type: string
       in_feed:
         type: boolean
+      listened_at:
+        description: These are only in the history.
+        type: string
+      not_subscribed:
+        type: boolean
       podcast_id:
         type: string
       podcast_image_url:
@@ -94,6 +99,11 @@ definitions:
         type: string
       image_url:
         type: string
+      listened_at:
+        description: These are only in the history.
+        type: string
+      not_subscribed:
+        type: boolean
       podcast_id:
         type: string
       podcast_image_url:
@@ -173,6 +183,12 @@ definitions:
         type: integer
       episode_id:
         type: string
+      listened_age_ms:
+        description: How long ago the user really listened, if they have since the
+          last sync.
+        maximum: 315360000000
+        minimum: 0
+        type: integer
       played:
         type: boolean
       position:
@@ -734,6 +750,20 @@ paths:
       summary: What to play after an episode
       tags:
       - episodes
+  /episodes/history:
+    get:
+      description: This includes podcasts they've unsubscribed from, but without what's
+        needed to play them.
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/controllers.listedEpisode'
+            type: array
+      summary: Episodes that the user has listened to, latest first
+      tags:
+      - episodes
   /episodes/in-progress:
     get:
       responses:
@@ -987,6 +1017,21 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/controllers.subscriptionResponse'
+      tags:
+      - subscriptions
+    post:
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/controllers.subscriptionResponse'
+      summary: Subscribe again to a podcast that the user has listened to
       tags:
       - subscriptions
     put:

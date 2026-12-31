@@ -21,7 +21,7 @@ export default function TrackRow({ children, date, showProgress = false, track }
   const duration = realDuration(track.duration, saved);
   const position = saved?.position ?? 0;
   const left = duration - position;
-  const time = left > 0 && (position > 0 ? `${formatDuration(left)} left` : formatDuration(duration));
+  const time = showProgress && saved?.played ? "Played" : left > 0 && (position > 0 ? `${formatDuration(left)} left` : formatDuration(duration));
   return (
     <>
       <CoverRow
@@ -31,7 +31,7 @@ export default function TrackRow({ children, date, showProgress = false, track }
         mark={<DownloadMark episodeId={track.id} />}
         onPress={() => setOpen(true)}
         podcastTitle={track.podcastTitle}
-        progress={showProgress && duration > 0 ? position / duration : undefined}
+        progress={showProgress && duration > 0 && position > 0 ? position / duration : undefined}
         subtitle={[track.podcastTitle, date && formatDate(date), time].filter(Boolean).join(", ")}
         title={track.title}
       >

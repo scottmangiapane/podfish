@@ -69,6 +69,13 @@ export function useUnsubscribe() {
   });
 }
 
+export function useResubscribe() {
+  return useMutation({
+    mutationFn: (id: string) => request<TPodcast>(`/subscriptions/${id}`, { method: "POST" }),
+    onSuccess: () => Promise.all([refreshSubscriptions(), queryClient.invalidateQueries({ queryKey: ["episodes"] })]),
+  });
+}
+
 function refreshSubscriptions() {
   return queryClient.invalidateQueries({ exact: true, queryKey: ["subscriptions"] });
 }

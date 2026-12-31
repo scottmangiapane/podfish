@@ -30,6 +30,7 @@ interface TPlayback {
 const SAVE_INTERVAL_MS = 5000;
 const SYNC_INTERVAL_MS = 30_000;
 const JUST_STARTED_MS = 10_000;
+const MIN_HEARD_MS = 30_000; // Before it counts as listening, so pressing the wrong one doesn't.
 const player = createExpoAudioPlayer();
 
 const savedTrack = read<TTrack | null>("playback.track", null);
@@ -37,6 +38,8 @@ let loaded = false;
 let failed = false;
 let paused = false; // By someone, instead of while it loads.
 let duration = 0; // From the audio itself, once it has loaded.
+let heardMs = 0;
+let heardAt = 0; // When it was last playing.
 let lastSave = 0;
 let lastSync = 0;
 let startedAt = 0;
@@ -59,7 +62,12 @@ player.subscribe((status) => {
   else if (status.playing) failed = false; // The lock screen's play button can recover by itself.
   const { playing, sleepAt } = store.get();
   duration = status.duration || duration;
-  if (status.finished) return finish();
+  if (playing) heardMs += Date.now() - heardAt;
+  if (playing || status.playing) heardAt = Date.now();
+  if (status.finished) {
+    heardMs = Math.max(heardMs, MIN_HEARD_MS); // Some episodes are short.
+    return finish();
+  }
   const stopped = playing && !status.playing;
   if (stopped && !status.loading) paused = true;
   if (status.playing && !playing) {
@@ -185,7 +193,7 @@ function start(track: TTrack) {
 /** Moves on to the next episode. If it shouldn't start playing, it's ready for later. */
 function finish(keepPlaying = true) {
   const { sleepAt, track } = store.get();
-  if (track) progress.save(track.id, 0, true, duration);
+  if (track) progress.save(track.id, 0, true, heard());
   const queued = queue.next();
   const next = queued ?? (track && keepPlaying ? autoplay.next(track.id) : undefined);
   const isBedtime = sleepAt === "end-of-episode" || (sleepAt !== null && Date.now() >= sleepAt);
@@ -204,7 +212,13 @@ function setTrack(track: TTrack | null) {
   if (track) write("playback.track", track);
   else remove("playback.track");
   duration = 0;
+  heardMs = 0;
+  heardAt = Date.now();
   store.set({ track, position: track ? progress.get(track.id).position : 0, duration: durationOf(track) });
+}
+
+function heard() {
+  return { duration, listenedAt: heardMs >= MIN_HEARD_MS ? heardAt : undefined };
 }
 
 function durationOf(track: TTrack | null) {
@@ -234,5 +248,5 @@ function savePosition(position: number) {
   const { track } = store.get();
   if (!track) return;
   lastSave = Date.now();
-  progress.save(track.id, position, false, duration);
+  progress.save(track.id, position, false, heard());
 }

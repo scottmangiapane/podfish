@@ -15,6 +15,12 @@ interface TProgress {
 
 interface TPending extends TProgress {
   at: number;
+  listenedAt?: number; // Marking an episode as played changes the time above, but not this.
+}
+
+interface THeard {
+  duration?: number;
+  listenedAt?: number;
 }
 
 interface TSynced {
@@ -46,13 +52,13 @@ export const progress = {
     return store.get().episodes[episodeId] ?? { played: false, position: 0 };
   },
 
-  /** Without a duration, it keeps the one from last time. */
-  save(episodeId: string, position: number, played = false, duration = 0) {
+  /** What was heard is only known during playback. Without it, this keeps what was saved last time. */
+  save(episodeId: string, position: number, played = false, { duration = 0, listenedAt }: THeard = {}) {
     if (!userId) return;
     const current = progress.get(episodeId);
     const next = { duration: Math.round(duration) || current.duration, played, position: Math.max(0, Math.floor(position)) };
     if (isSame(current, next)) return;
-    pending[episodeId] = { ...next, at: Date.now() };
+    pending[episodeId] = { ...next, at: Date.now(), listenedAt: listenedAt || pending[episodeId]?.listenedAt };
     write(key("pending"), pending);
     store.set({ episodes: { ...store.get().episodes, [episodeId]: next } });
   },
@@ -92,8 +98,14 @@ async function syncOnce() {
   try {
     res = await request<TSyncResponse>("/progress/sync", {
       body: {
-        changes: batch.map(([episode_id, { at, duration, played, position }]) =>
-          ({ age_ms: Math.max(0, Date.now() - at), duration, episode_id, played, position })),
+        changes: batch.map(([episode_id, { at, duration, listenedAt, played, position }]) => ({
+          age_ms: age(at),
+          duration,
+          episode_id,
+          listened_age_ms: listenedAt && age(listenedAt),
+          played,
+          position,
+        })),
         since: version,
       },
       method: "POST",
@@ -136,6 +148,10 @@ function isSame(a: TProgress | undefined, b: TProgress) {
 /** The feed's duration is only for episodes that haven't been played yet. */
 export function realDuration(feedDuration: number, saved: TProgress | undefined) {
   return saved?.duration || feedDuration;
+}
+
+function age(time: number) {
+  return Math.max(0, Date.now() - time);
 }
 
 function key(name: string) {

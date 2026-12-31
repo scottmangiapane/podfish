@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 
 import { request } from "@/api/request";
 import { SAVE_CHECK_MS } from "@/api/saving";
-import type { TEpisode, TEpisodeDetails, TPodcast } from "@/api/types";
+import type { TEpisode, TEpisodeDetails, TPlayedEpisode, TPodcast } from "@/api/types";
 import { downloads } from "@/player/downloads";
 import { progress } from "@/player/progress";
 
@@ -55,20 +55,24 @@ export function useEpisode(id: string) {
 }
 
 export function useNewEpisodes() {
-  return useEpisodeList("new");
+  return useEpisodeList<TEpisode>("new");
 }
 
 export function useEpisodesInProgress() {
-  return useEpisodeList("in-progress");
+  return useEpisodeList<TEpisode>("in-progress");
 }
 
-function useEpisodeList(list: "in-progress" | "new") {
+export function useHistory() {
+  return useEpisodeList<TPlayedEpisode>("history");
+}
+
+function useEpisodeList<T>(list: "history" | "in-progress" | "new") {
   const query = useQuery({
     queryKey: ["episodes", list],
     queryFn: async () => {
-      // Both lists depend on what's been played, so the server has to know about it first.
+      // These lists depend on what's been played, so the server has to know about it first.
       await progress.sync();
-      return request<TEpisode[]>(`/episodes/${list}`);
+      return request<T[]>(`/episodes/${list}`);
     },
   });
   const { refetch } = query;

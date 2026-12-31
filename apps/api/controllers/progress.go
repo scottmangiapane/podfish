@@ -19,6 +19,8 @@ type progressChange struct {
 	Duration  int    `json:"duration" binding:"min=0,max=10000000"` // in seconds, or 0 to keep the last one
 	// How long ago this happened. Unlike a date, it's right even if the device's clock isn't.
 	AgeMS int64 `json:"age_ms" binding:"min=0,max=315360000000"`
+	// How long ago the user really listened, if they have since the last sync.
+	ListenedAgeMS *int64 `json:"listened_age_ms" binding:"omitempty,min=0,max=315360000000"`
 }
 
 type progressSyncRequest struct {
@@ -99,6 +101,25 @@ func saveProgress(tx *gorm.DB, userID string, changes []progressChange) (version
 		if result.RowsAffected == 0 {
 			rejected = append(rejected, change.EpisodeID)
 		}
+		if change.ListenedAgeMS != nil {
+			listenedAt := now.Add(-time.Duration(*change.ListenedAgeMS) * time.Millisecond)
+			if err := saveListening(tx, userID, change.EpisodeID, listenedAt); err != nil {
+				return 0, nil, err
+			}
+		}
 	}
 	return version, rejected, nil
+}
+
+// saveListening adds an episode to the user's history, even if its progress was
+// too old to use. They have to be subscribed, or anyone who knows an episode's ID
+// could find out about a private podcast.
+func saveListening(tx *gorm.DB, userID, episodeID string, listenedAt time.Time) error {
+	return tx.Exec(`
+		UPDATE progress SET listened_at = ?
+		WHERE user_id = ? AND episode_id = ? AND (listened_at IS NULL OR listened_at < ?) AND EXISTS (
+			SELECT 1 FROM subscriptions
+			JOIN episodes ON episodes.podcast_id = subscriptions.podcast_id
+			WHERE subscriptions.user_id = progress.user_id AND episodes.episode_id = progress.episode_id
+		)`, listenedAt, userID, episodeID, listenedAt).Error
 }

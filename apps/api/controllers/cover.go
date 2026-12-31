@@ -25,7 +25,7 @@ func (ctl *Controller) GetSubscriptionCover(c *gin.Context) {
 	query := ctl.db.Table("podcasts").
 		Select("podcasts.image_url").
 		Joins("JOIN subscriptions ON subscriptions.podcast_id = podcasts.podcast_id").
-		Where("podcasts.podcast_id = ?", c.Param("id"))
+		Where("podcasts.podcast_id = ? AND subscriptions.user_id = ?", c.Param("id"), middleware.GetUserID(c))
 	if url, ok := ctl.findCover(c, query); ok {
 		ctl.sendCover(c, url)
 	}
@@ -39,7 +39,7 @@ func (ctl *Controller) GetSubscriptionCover(c *gin.Context) {
 // @Produce jpeg
 // @Success 200 {file} file
 func (ctl *Controller) GetEpisodeCover(c *gin.Context) {
-	if url, ok := ctl.findCover(c, ctl.episodeCover(c.Param("id"))); ok {
+	if url, ok := ctl.findCover(c, ctl.episodeCover(c)); ok {
 		ctl.sendCover(c, url)
 	}
 }
@@ -54,7 +54,7 @@ type coverColor struct {
 // @Param id path string true "Episode ID"
 // @Success 200 {object} controllers.coverColor
 func (ctl *Controller) GetEpisodeCoverColor(c *gin.Context) {
-	url, ok := ctl.findCover(c, ctl.episodeCover(c.Param("id")))
+	url, ok := ctl.findCover(c, ctl.episodeCover(c))
 	if !ok {
 		return
 	}
@@ -66,19 +66,24 @@ func (ctl *Controller) GetEpisodeCoverColor(c *gin.Context) {
 	c.JSON(http.StatusOK, coverColor{Color: color})
 }
 
-func (ctl *Controller) episodeCover(episodeID string) *gorm.DB {
+// episodeCover also finds episodes in the user's history that they can't open
+// anymore.
+func (ctl *Controller) episodeCover(c *gin.Context) *gorm.DB {
+	userID := middleware.GetUserID(c)
 	return ctl.db.Table("episodes").
 		Select("COALESCE(NULLIF(episodes.image_url, ''), podcasts.image_url)").
 		Joins("JOIN podcasts ON podcasts.podcast_id = episodes.podcast_id").
-		Joins("JOIN subscriptions ON subscriptions.podcast_id = podcasts.podcast_id").
-		Where("episodes.episode_id = ?", episodeID)
+		Joins("LEFT JOIN subscriptions ON subscriptions.podcast_id = episodes.podcast_id AND subscriptions.user_id = ?", userID).
+		Joins("LEFT JOIN progress ON progress.episode_id = episodes.episode_id AND progress.user_id = ?", userID).
+		Where("episodes.episode_id = ?", c.Param("id")).
+		Where("(subscriptions.user_id IS NOT NULL OR progress.listened_at IS NOT NULL)")
 }
 
-// findCover returns the URL of the original, if it's from one of the user's
-// podcasts. Otherwise, it responds with an error.
+// findCover returns the URL of the original. If there isn't one that the user can
+// see, it responds with an error.
 func (ctl *Controller) findCover(c *gin.Context, query *gorm.DB) (string, bool) {
 	var urls []string
-	err := query.Where("subscriptions.user_id = ?", middleware.GetUserID(c)).Limit(1).Scan(&urls).Error
+	err := query.Limit(1).Scan(&urls).Error
 	if err != nil {
 		middleware.AbortInternal(c, "get cover", err)
 		return "", false

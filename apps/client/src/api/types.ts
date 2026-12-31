@@ -60,6 +60,11 @@ export interface TEpisode {
   save_state: TSaveState;
 }
 
+export interface TPlayedEpisode extends TEpisode {
+  listened_at: string;
+  not_subscribed?: boolean; // Anymore. It can't be opened or played.
+}
+
 export interface TEpisodeDetails extends TEpisode {
   description: string; // HTML
   in_feed: boolean;

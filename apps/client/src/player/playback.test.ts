@@ -1,4 +1,4 @@
-import { makeTrack, openApp, resetDevice, type TApp } from "@/testing/app";
+import { makeTrack, openApp, resetDevice, server, type TApp } from "@/testing/app";
 
 const a = makeTrack("a");
 const b = makeTrack("b");
@@ -53,7 +53,7 @@ test("remembers how long the audio really is, instead of what the feed says", ()
 });
 
 test("starts near the end if the audio is shorter than last time, instead of skipping the rest", () => {
-  app.progress.save("a", 590, false, 600);
+  app.progress.save("a", 590, false, { duration: 600 });
   app.playback.playTrack(a);
   app.report({ duration: 580 });
   app.audio.play.mockClear();
@@ -160,6 +160,51 @@ describe("finishing an episode", () => {
     expect(app.audio.clearLockScreenControls).toHaveBeenCalled();
     app = openApp();
     expect(app.playback.get().track).toBeNull();
+  });
+});
+
+describe("the listening history", () => {
+  const sent = async () => {
+    server.replies["/progress/sync"] = () => ({ changes: [], version: 1 });
+    await app.progress.sync();
+    return server.requests.flatMap(({ body }) => body.changes);
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    app.play(a);
+  });
+
+  test("leaves out something that was only played for a moment", async () => {
+    jest.advanceTimersByTime(20_000);
+    app.report({ currentTime: 20, playing: true });
+    app.report({ currentTime: 20 });
+    jest.advanceTimersByTime(60_000); // Being paused doesn't count.
+    app.playback.seekTo(300);
+    const changes = await sent();
+    expect(changes.at(-1)).toMatchObject({ position: 300 });
+    expect(changes.filter(({ listened_age_ms }) => listened_age_ms !== undefined)).toEqual([]);
+  });
+
+  test("has when it was last playing, even if it's marked as played later", async () => {
+    jest.advanceTimersByTime(40_000);
+    app.report({ currentTime: 40, playing: false });
+    jest.advanceTimersByTime(60_000);
+    app.playback.setPlayed("a", true);
+    app.playback.setPlayed("a", false);
+    jest.advanceTimersByTime(1000);
+    expect((await sent()).at(-1)).toMatchObject({ age_ms: 1000, listened_age_ms: 61_000, played: false });
+  });
+
+  test("starts over with the next episode", async () => {
+    jest.advanceTimersByTime(40_000);
+    app.queue.playLast(b);
+    app.report({ currentTime: 600, didJustFinish: true });
+    app.report({ currentTime: 5, playing: true });
+    app.report({ currentTime: 5 });
+    const changes = await sent();
+    expect(changes.find(({ episode_id }) => episode_id === "a").listened_age_ms).toBe(0);
+    expect(changes.find(({ episode_id }) => episode_id === "b").listened_age_ms).toBeUndefined();
   });
 });
 

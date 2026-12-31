@@ -10,7 +10,7 @@ export const COVER_ROW_HEIGHT = 80;
 
 interface TProps {
   artworkUrl: string;
-  children: ReactNode;
+  children?: ReactNode;
   coverPath: string;
   label: string;
   mark?: ReactNode; // Goes before the subtitle.

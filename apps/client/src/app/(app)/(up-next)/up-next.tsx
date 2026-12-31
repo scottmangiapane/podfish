@@ -1,8 +1,10 @@
+import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { RefreshControl, ScrollView, View, type ScrollViewInstance } from "react-native";
 
 import { useEpisodesInProgress } from "@/api/episodes";
 import ConfirmSheet from "@/components/ConfirmSheet";
+import IconButton from "@/components/IconButton";
 import LoadStatus from "@/components/LoadStatus";
 import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
@@ -20,6 +22,7 @@ import { usePagePadding } from "@/theme";
 import { usePullToRefresh } from "@/usePullToRefresh";
 
 export default function UpNext() {
+  const router = useRouter();
   const padding = usePagePadding();
   const tracks = queue.use((state) => state.tracks);
   const saved = progress.use((state) => state.episodes);
@@ -54,7 +57,10 @@ export default function UpNext() {
   );
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader actions={clearButton} title="Up next" />
+      <PageHeader
+        actions={<>{clearButton}<IconButton icon="history" label="Recently played" onPress={() => router.push("/history")} /></>}
+        title="Up next"
+      />
       <OfflineBar />
       <ScrollView
         contentContainerStyle={{ padding, paddingTop: 8 }}

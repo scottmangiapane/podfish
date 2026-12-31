@@ -58,6 +58,11 @@ func TestCovers(t *testing.T) {
 	if res.Header().Get("ETag") != etag {
 		t.Fatal("an episode without a cover should use the podcast's")
 	}
+	a.sync(token, 0, heard(episode.EpisodeID, 10, 0, 0))
+	a.request("DELETE", strings.TrimSuffix(podcastCover, "/cover"), token, nil, 204)
+	a.request("GET", podcastCover, token, nil, 404)
+	a.request("GET", episodeCover, token, nil, 200) // It's still in their history.
+	a.request("POST", strings.TrimSuffix(podcastCover, "/cover"), token, nil, 201)
 	a.db.Model(&episode).Update("image_url", images.URL+"/broken")
 	res, _ = a.request("GET", episodeCover, token, nil, 502)
 	if res.Header().Get("Cache-Control") != "no-store" {
