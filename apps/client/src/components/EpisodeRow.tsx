@@ -23,6 +23,7 @@ export default function EpisodeRow({ episode }: { episode: TEpisode }) {
   const wasPlayed = progress.use((state) => state.episodes[episode.episode_id]?.played ?? false);
   const played = wasPlayed && !isPlaying;
   const savedPosition = progress.use((state) => state.episodes[episode.episode_id]?.position ?? 0);
+  const date = formatDate(episode.published_at);
   const savedDuration = progress.use((state) => realDuration(episode.duration, state.episodes[episode.episode_id]));
   // Rounded so that the row only updates once a minute.
   const minutesLeft = playback.use((state) => {
@@ -49,7 +50,7 @@ export default function EpisodeRow({ episode }: { episode: TEpisode }) {
           <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
             <DownloadMark episodeId={episode.episode_id} />
             <SaveMark state={episode.save_state} />
-            <Text color="dim" size={14}>{formatDate(episode.published_at)}</Text>
+            {date !== "" && <Text color="dim" size={14}>{date}</Text>}
             {played ? (
               <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
                 <Icon color="dim" name="check" size={16} />

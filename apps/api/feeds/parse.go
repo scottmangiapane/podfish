@@ -3,6 +3,7 @@ package feeds
 import (
 	"bytes"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -58,13 +59,18 @@ func parse(body []byte) (*parsedFeed, error) {
 	}
 
 	seen := map[string]bool{}
+	hasVideo := false
 	for _, item := range feed.Items {
 		episode := parseEpisode(item)
+		hasVideo = hasVideo || slices.ContainsFunc(item.Enclosures, isVideo)
 		if episode.AudioURL == "" || seen[episode.GUID] {
 			continue
 		}
 		seen[episode.GUID] = true
 		parsed.episodes = append(parsed.episodes, episode)
+	}
+	if hasVideo && len(parsed.episodes) == 0 {
+		return nil, errOnlyVideo
 	}
 	return parsed, nil
 }
@@ -77,7 +83,7 @@ func parseEpisode(item *gofeed.Item) models.Episode {
 	}
 	for _, enclosure := range item.Enclosures {
 		// Some feeds leave out the type, but video is never playable here.
-		if !strings.HasPrefix(enclosure.Type, "video/") && !strings.HasPrefix(enclosure.Type, "image/") {
+		if !isVideo(enclosure) && !strings.HasPrefix(enclosure.Type, "image/") {
 			episode.AudioURL = HTTPURL(enclosure.URL)
 			break
 		}
@@ -85,14 +91,34 @@ func parseEpisode(item *gofeed.Item) models.Episode {
 	if episode.GUID == "" {
 		episode.GUID = episode.AudioURL
 	}
-	if item.PublishedParsed != nil {
-		episode.PublishedAt = item.PublishedParsed.UTC().Truncate(time.Second)
-	}
+	episode.PublishedAt = parseDate(item)
 	if item.ITunesExt != nil {
 		episode.Duration = parseDuration(item.ITunesExt.Duration)
 		episode.ImageURL = HTTPURL(item.ITunesExt.Image)
 	}
 	return episode
+}
+
+func isVideo(enclosure *gofeed.Enclosure) bool { return strings.HasPrefix(enclosure.Type, "video/") }
+
+// parseDate returns zero if there's no usable date.
+func parseDate(item *gofeed.Item) time.Time {
+	if item.PublishedParsed != nil {
+		return item.PublishedParsed.UTC().Truncate(time.Second)
+	}
+	// Weekdays aren't needed, but they're often in another language or shortened to
+	// something unusual, like "Tues".
+	_, date, found := strings.Cut(item.Published, ",")
+	if !found {
+		date = item.Published
+	}
+	date = strings.Replace(strings.TrimSpace(date), " Sept ", " Sep ", 1)
+	for _, layout := range []string{"2 Jan 2006 15:04:05 -0700", "2 Jan 2006 15:04:05 GMT"} {
+		if parsed, err := time.Parse(layout, date); err == nil {
+			return parsed.UTC()
+		}
+	}
+	return time.Time{}
 }
 
 // Durations are either plain seconds or [HH:]MM:SS. Returns 0 if unknown.

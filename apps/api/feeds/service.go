@@ -38,10 +38,9 @@ func (s *Service) Add(ctx context.Context, rss string) (*models.Podcast, error) 
 		return nil, err
 	}
 
-	var podcast models.Podcast
-	err = s.db.First(&podcast, "rss = ?", rss).Error
+	podcast, err := s.find(rss)
 	if err == nil && podcast.LastSyncAt != nil {
-		return &podcast, nil
+		return podcast, nil
 	}
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, err
@@ -50,6 +49,11 @@ func (s *Service) Add(ctx context.Context, rss string) (*models.Podcast, error) 
 	res, err := fetch(ctx, s.client, rss, "", "")
 	if err != nil {
 		return nil, err
+	}
+	if res.movedTo != "" {
+		if podcast, err := s.find(res.movedTo); err == nil && podcast.LastSyncAt != nil {
+			return podcast, saveOldFeed(s.db, rss, podcast.PodcastID)
+		}
 	}
 	feed, err := parse(res.body)
 	if err != nil {
@@ -75,6 +79,9 @@ func (s *Service) AddLater(rss, title string) (*models.Podcast, error) {
 }
 
 func (s *Service) findOrCreate(rss, title string) (*models.Podcast, error) {
+	if saved, err := s.find(rss); !errors.Is(err, gorm.ErrRecordNotFound) {
+		return saved, err
+	}
 	podcast := models.Podcast{
 		PodcastID:  uuid.NewString(),
 		RSS:        rss,
@@ -161,12 +168,17 @@ func (s *Service) sync(ctx context.Context, podcast *models.Podcast) error {
 func (s *Service) save(podcast *models.Podcast, res *response, feed *parsedFeed) error {
 	now := database.Now()
 	var dated, undated []models.Episode
-	for _, episode := range feed.episodes {
+	for i, episode := range feed.episodes {
 		episode.EpisodeID = uuid.NewString()
 		episode.InFeed = true
 		episode.PodcastID = podcast.PodcastID
 		if episode.PublishedAt.IsZero() {
-			episode.PublishedAt = now
+			// These keep the order of the feed, which usually starts with the latest.
+			if podcast.LastSyncAt == nil {
+				episode.PublishedAt = time.Unix(int64(len(feed.episodes)-i), 0).UTC() // It could be years old.
+			} else {
+				episode.PublishedAt = now.Add(-time.Duration(i) * time.Microsecond)
+			}
 			undated = append(undated, episode)
 		} else {
 			dated = append(dated, episode)
@@ -174,13 +186,16 @@ func (s *Service) save(podcast *models.Podcast, res *response, feed *parsedFeed)
 	}
 
 	return s.db.Transaction(func(tx *gorm.DB) error {
+		if err := updateGUIDs(tx, podcast.PodcastID, feed.episodes); err != nil {
+			return err
+		}
 		// Any that are still there are set back below.
 		err := tx.Model(&models.Episode{}).Where("podcast_id = ? AND in_feed", podcast.PodcastID).Update("in_feed", false).Error
 		if err != nil {
 			return err
 		}
 		columns := []string{"title", "description", "duration", "audio_url", "image_url", "in_feed"}
-		// Undated episodes keep the date they were first seen.
+		// Undated episodes keep the date they got when they were first seen.
 		if err := upsertEpisodes(tx, undated, columns); err != nil {
 			return err
 		}
@@ -198,6 +213,9 @@ func (s *Service) save(podcast *models.Podcast, res *response, feed *parsedFeed)
 }
 
 func (s *Service) markSynced(tx *gorm.DB, podcast *models.Podcast, res *response) error {
+	if err := followMove(tx, podcast, res.movedTo); err != nil {
+		return err
+	}
 	now := database.Now()
 	podcast.ETag = res.etag
 	podcast.FailureCount = 0

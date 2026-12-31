@@ -142,7 +142,10 @@ func reserveName(root *os.Root, job *job, extension string) (string, error) {
 	if err := root.MkdirAll(folder, 0o755); err != nil {
 		return "", err
 	}
-	base := path.Join(folder, job.PublishedAt.Format(time.DateOnly)+" "+cleanName(job.Title))
+	base := path.Join(folder, cleanName(job.Title))
+	if job.PublishedAt.Year() > 1970 { // Otherwise, it's unknown.
+		base = path.Join(folder, job.PublishedAt.Format(time.DateOnly)+" "+cleanName(job.Title))
+	}
 	for i := 1; ; i++ {
 		name := base + extension
 		if i > 1 {

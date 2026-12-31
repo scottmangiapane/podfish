@@ -23,6 +23,7 @@ func (e *Error) Error() string { return e.message }
 var (
 	errBlocked     = &Error{"That address is not allowed"}
 	errInvalidURL  = &Error{"Feed URL is invalid"}
+	errOnlyVideo   = &Error{"This podcast only has video episodes, which aren't supported"}
 	errNotAFeed    = &Error{"That URL is not a valid podcast feed"}
 	errTooLarge    = &Error{"Feed is too large"}
 	errUnreachable = &Error{"Unable to reach that feed"}
@@ -32,6 +33,7 @@ type response struct {
 	body         []byte
 	etag         string
 	lastModified string
+	movedTo      string // the feed's new address, if it has one
 	notModified  bool
 }
 
@@ -61,6 +63,7 @@ func fetch(ctx context.Context, client *http.Client, rss, etag, lastModified str
 		req.Header.Set("If-Modified-Since", lastModified)
 	}
 
+	client, movedTo := watchMoves(client)
 	res, err := client.Do(req)
 	if err != nil {
 		if errors.Is(err, httpclient.ErrBlocked) {
@@ -71,7 +74,7 @@ func fetch(ctx context.Context, client *http.Client, rss, etag, lastModified str
 	defer res.Body.Close()
 
 	if res.StatusCode == http.StatusNotModified {
-		return &response{etag: etag, lastModified: lastModified, notModified: true}, nil
+		return &response{etag: etag, lastModified: lastModified, movedTo: movedTo(), notModified: true}, nil
 	}
 	if res.StatusCode != http.StatusOK {
 		return nil, &Error{fmt.Sprintf("Feed responded with HTTP %d", res.StatusCode)}
@@ -87,5 +90,6 @@ func fetch(ctx context.Context, client *http.Client, rss, etag, lastModified str
 		body:         body,
 		etag:         res.Header.Get("ETag"),
 		lastModified: res.Header.Get("Last-Modified"),
+		movedTo:      movedTo(),
 	}, nil
 }

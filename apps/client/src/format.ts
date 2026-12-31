@@ -20,6 +20,7 @@ export function formatDuration(seconds: number) {
 
 export function formatDate(iso: string) {
   const date = new Date(iso);
+  if (date.getFullYear() <= 1970) return ""; // The server uses this for unknown dates.
   const now = new Date();
   if (date.toDateString() === now.toDateString()) return "Today";
   if (date.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString()) return "Yesterday";

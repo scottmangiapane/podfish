@@ -17,6 +17,8 @@ type Podcast struct {
 	NextSyncAt    time.Time  `json:"-"`
 	SaveMode      string     `json:"save_mode"`
 	SaveModeSince *time.Time `json:"-"`
+	MovedTo       string     `json:"-"` // where the feed redirects to, until RSS is changed to it
+	MovedSince    *time.Time `json:"-"`
 	CreatedAt     time.Time  `json:"-"`
 }
 
@@ -33,7 +35,7 @@ type Episode struct {
 	GUID        string    `json:"guid" gorm:"column:guid"`
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
-	PublishedAt time.Time `json:"published_at"`
+	PublishedAt time.Time `json:"published_at"` // in 1970 if unknown
 	Duration    int       `json:"duration"`
 	AudioURL    string    `json:"audio_url"`
 	ImageURL    string    `json:"image_url"`

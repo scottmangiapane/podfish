@@ -16,6 +16,10 @@ test("sizes", () => {
   expect([850_000, 48e6, 1.2e9].map(formatBytes)).toEqual(["850 KB", "48 MB", "1.2 GB"]);
 });
 
+test("unknown dates are left out", () => {
+  expect(formatDate("1970-01-01T00:00:03Z")).toBe("");
+});
+
 test("recent dates have names", () => {
   jest.useFakeTimers({ now: new Date(2026, 0, 10, 12) });
   const dates = [new Date(2026, 0, 10, 1), new Date(2026, 0, 9, 23), new Date(2025, 5, 1)];
