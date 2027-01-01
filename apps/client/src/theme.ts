@@ -11,7 +11,8 @@ export type TColors = typeof light;
 // Gaps, padding, and sizes are multiples of 4.
 export const RADIUS = { small: 8, medium: 12, large: 20 };
 
-// The backgrounds are also in app.json and public/index.html, for while the app is loading.
+// The backgrounds are also in app.json and public/index.html, for while the app is loading. So are the accents, in
+// public/index.html, for the keyboard outline.
 const light = {
   accent: "#0b6e69",
   background: "#ffffff",

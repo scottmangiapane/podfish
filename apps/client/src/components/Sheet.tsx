@@ -80,6 +80,7 @@ export function SheetItem({ color = "text", icon, label, onPress, selected = fal
         flexDirection: "row",
         gap: 12,
         minHeight: 48,
+        outlineOffset: -2, // The list would cut it off.
         paddingHorizontal: 20,
       }}
     >

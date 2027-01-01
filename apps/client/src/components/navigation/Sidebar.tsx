@@ -49,6 +49,7 @@ export default function Sidebar() {
       <Link asChild dismissTo href="/">
         <Touchable
           accessibilityLabel="Podfish home"
+          feedback="fade"
           style={{
             alignItems: "center",
             alignSelf: "flex-start",

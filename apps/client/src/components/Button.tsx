@@ -22,6 +22,7 @@ export default function Button({ icon, label, loading = false, onPress, variant 
       accessibilityRole="button"
       accessibilityState={{ busy: loading, disabled: loading }}
       disabled={loading}
+      layerColor={color}
       onPress={onPress}
       style={{
         alignItems: "center",

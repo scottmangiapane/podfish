@@ -11,7 +11,7 @@ import VolumeControl from "@/components/player/VolumeControl";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { playback } from "@/player/playback";
-import { useColors } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 export default function PlayBar() {
   const colors = useColors();
@@ -33,7 +33,17 @@ export default function PlayBar() {
       {/* The sides are the same width, so that the controls stay in the middle. */}
       <View style={{ flex: 1 }}>
         <Link asChild href={{ pathname: "/episodes/[id]", params: { id: track.id } }}>
-          <Touchable accessibilityLabel={`Show notes for ${track.title}`} style={{ alignItems: "center", flexDirection: "row", gap: 12 }}>
+          <Touchable
+            accessibilityLabel={`Show notes for ${track.title}`}
+            style={{
+              alignItems: "center",
+              borderRadius: RADIUS.medium,
+              flexDirection: "row",
+              gap: 12,
+              margin: -8, // Makes room for the highlight.
+              padding: 8,
+            }}
+          >
             <Cover path={`/episodes/${track.id}/cover`} radius="small" size={56} title={track.podcastTitle} url={track.artworkUrl} />
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} weight="semibold">{track.title}</Text>

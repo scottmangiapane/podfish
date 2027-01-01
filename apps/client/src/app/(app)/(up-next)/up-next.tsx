@@ -51,7 +51,7 @@ export default function UpNext() {
       accessibilityLabel="Clear queue"
       accessibilityRole="button"
       onPress={() => setConfirming(true)}
-      style={{ justifyContent: "center", minHeight: 44, paddingHorizontal: 12 }}
+      style={{ borderRadius: 22, justifyContent: "center", minHeight: 44, paddingHorizontal: 12 }}
     >
       <Text color="dim" weight="semibold">Clear</Text>
     </Touchable>

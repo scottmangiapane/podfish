@@ -1,22 +1,24 @@
 import { Link, type Href } from "expo-router";
+import type { ViewStyle } from "react-native";
 
-import { FONTS } from "@/components/Text";
-import { useColors } from "@/theme";
+import Text from "@/components/Text";
+import Touchable from "@/components/Touchable";
 
 interface TProps {
   href: Href;
   label: string;
   replace?: boolean; // Instead of being able to go back to this page.
+  style?: ViewStyle;
 }
 
-export default function TextLink({ href, label, replace }: TProps) {
+export default function TextLink({ href, label, replace, style }: TProps) {
   return (
-    <Link
-      href={href}
-      replace={replace}
-      style={{ color: useColors().accent, fontFamily: FONTS.semibold, fontSize: 16, paddingVertical: 12, textAlign: "center" }}
-    >
-      {label}
+    <Link asChild href={href} replace={replace}>
+      <Touchable feedback="fade" style={{ alignItems: "center", paddingVertical: 12, ...style }}>
+        {({ hovered }) => (
+          <Text color="accent" style={{ textDecorationLine: hovered ? "underline" : "none" }} weight="semibold">{label}</Text>
+        )}
+      </Touchable>
     </Link>
   );
 }

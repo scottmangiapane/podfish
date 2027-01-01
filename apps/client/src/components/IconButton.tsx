@@ -18,6 +18,7 @@ export default function IconButton({ background, color, icon, iconSize = 24, lab
     <Touchable
       accessibilityLabel={label}
       accessibilityRole="button"
+      layerColor={background === "accent" ? "onAccent" : "text"}
       onPress={onPress}
       style={{
         alignItems: "center",

@@ -7,7 +7,7 @@ import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
 import { useSections } from "@/hooks/useSections";
 import { SECTIONS } from "@/navigation";
-import { useColors } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 interface TProps {
   vertical?: boolean;
@@ -39,7 +39,13 @@ export default function TabBar({ vertical = false }: TProps) {
             <Touchable
               accessibilityLabel={label}
               accessibilityState={{ selected }}
-              style={{ alignItems: "center", flex: vertical ? undefined : 1, justifyContent: "center", minHeight: 48 }}
+              style={{
+                alignItems: "center",
+                borderRadius: RADIUS.medium,
+                flex: vertical ? undefined : 1,
+                justifyContent: "center",
+                minHeight: 48,
+              }}
             >
               <Icon color={color} name={icon} />
               <Text color={color} size={12} weight="semibold">{label}</Text>

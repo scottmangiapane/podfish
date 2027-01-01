@@ -35,6 +35,7 @@ export default function CategoryRow({ onChange, value }: TProps) {
               borderRadius: 22,
               justifyContent: "center",
               minHeight: 44,
+              outlineOffset: -2, // The list would cut it off.
               paddingHorizontal: 16,
             }}
           >

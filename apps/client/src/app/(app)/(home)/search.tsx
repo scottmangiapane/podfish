@@ -22,7 +22,7 @@ import { useNavigation, usePagePadding } from "@/layout";
 import { toTrack } from "@/player/Player";
 import { filterPodcasts, podcastName } from "@/podcasts/podcasts";
 import { search } from "@/search";
-import { useColors } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 const MAX_PODCASTS = 5; // Until all of them are asked for, so that episodes aren't too far down.
 const MIN_LENGTH = 2; // A single letter would find nearly every episode.
@@ -87,7 +87,18 @@ export default function Search() {
 function SearchAll({ words }: { words: string }) {
   return (
     <Link asChild href={{ pathname: "/discover", params: { search: words } }}>
-      <Touchable style={{ alignItems: "center", flexDirection: "row", gap: 12, marginBottom: 16, minHeight: 44 }}>
+      <Touchable
+        style={{
+          alignItems: "center",
+          borderRadius: RADIUS.small,
+          flexDirection: "row",
+          gap: 12,
+          marginBottom: 16,
+          marginHorizontal: -8, // Makes room for the highlight.
+          minHeight: 44,
+          paddingHorizontal: 8,
+        }}
+      >
         <Icon color="accent" name="travel-explore" />
         <Text color="accent" numberOfLines={1} style={{ flexShrink: 1 }} weight="semibold">Search all podcasts for “{words}”</Text>
       </Touchable>

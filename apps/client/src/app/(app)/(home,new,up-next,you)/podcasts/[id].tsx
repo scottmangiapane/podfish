@@ -22,7 +22,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePagePadding, usePageTop } from "@/layout";
 import { isOutdated, podcastName } from "@/podcasts/podcasts";
 import { useCanSave } from "@/session";
-import { useColors } from "@/theme";
+import { RADIUS, useColors } from "@/theme";
 
 export default function Podcast() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -111,7 +111,15 @@ function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeade
           accessibilityLabel={`Sort episodes, ${order}`}
           accessibilityRole="button"
           onPress={onReverse}
-          style={{ alignItems: "center", flexDirection: "row", gap: 4, minHeight: 44 }}
+          style={{
+            alignItems: "center",
+            borderRadius: RADIUS.small,
+            flexDirection: "row",
+            gap: 4,
+            marginHorizontal: -8, // Makes room for the highlight.
+            minHeight: 44,
+            paddingHorizontal: 8,
+          }}
         >
           <Icon color="dim" name="swap-vert" size={20} />
           <Text color="dim" weight="semibold">{order}</Text>

@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
 
 import { useEpisode } from "@/api/episodes";
@@ -11,7 +11,8 @@ import EpisodeMenu from "@/components/episodes/EpisodeMenu";
 import SaveMark from "@/components/episodes/SaveMark";
 import FormattedText from "@/components/FormattedText";
 import LoadStatus from "@/components/LoadStatus";
-import Text, { FONTS } from "@/components/Text";
+import Text from "@/components/Text";
+import TextLink from "@/components/TextLink";
 import { formatDate } from "@/format";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { plainText } from "@/html";
@@ -19,7 +20,6 @@ import { useIsWide, usePagePadding, usePageTop } from "@/layout";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { describeTime, progress } from "@/player/progress";
-import { useColors } from "@/theme";
 
 export default function Episode() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -46,7 +46,6 @@ export default function Episode() {
 }
 
 function Details({ episode }: { episode: TEpisodeDetails }) {
-  const colors = useColors();
   const isWide = useIsWide();
   const track = toTrack(episode);
   const isCurrent = playback.use((state) => state.track?.id === track.id);
@@ -56,12 +55,11 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
   return (
     <>
       <CoverHeader path={`/episodes/${track.id}/cover`} title={track.podcastTitle} url={track.artworkUrl}>
-        <Link
+        <TextLink
           href={{ pathname: "/podcasts/[id]", params: { id: track.podcastId } }}
-          style={{ color: colors.accent, fontFamily: FONTS.semibold, fontSize: 16 }}
-        >
-          {track.podcastTitle}
-        </Link>
+          label={track.podcastTitle}
+          style={{ alignSelf: "flex-start", paddingVertical: 0 }}
+        />
         <Text color="dim" size={14}>{[formatDate(episode.published_at), time].filter(Boolean).join(", ")}</Text>
         {episode.in_feed === false && <Text color="dim" size={14}>No longer in the feed</Text>}
       </CoverHeader>

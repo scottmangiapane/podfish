@@ -11,6 +11,12 @@
         background: light-dark(#ffffff, #12141b);
         color-scheme: light dark;
       }
+
+      /* Shows what's selected with a keyboard. Inside of :where, the app's own styles can still change it. */
+      :where(:focus-visible) {
+        outline: 2px solid light-dark(#0b6e69, #4fd1c5);
+        outline-offset: 2px;
+      }
     </style>
     <script src="/theme.js"></script>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
