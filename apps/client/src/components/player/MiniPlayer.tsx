@@ -32,29 +32,27 @@ export default function MiniPlayer() {
           marginTop: 8,
         }}
       >
-        <View style={{ alignItems: "center", flexDirection: "row", padding: 8 }}>
-          <Link asChild href="/player">
-            <Touchable
-              accessibilityLabel={`Open player, ${track.title}`}
-              style={{
-                alignItems: "center",
-                borderRadius: RADIUS.medium,
-                flex: 1,
-                flexDirection: "row",
-                gap: 12,
-                margin: -4, // Makes room for the highlight.
-                padding: 4,
-              }}
-            >
+        {/* Behind everything, so that all of it lights up. Touches go through to it, except on the buttons. */}
+        <Link asChild href="/player">
+          <Touchable
+            accessibilityLabel={`Open player, ${track.title}`}
+            scrolls
+            style={{ borderRadius: RADIUS.medium, inset: 0, position: "absolute" }}
+          />
+        </Link>
+        <View style={{ alignItems: "center", flexDirection: "row", padding: 8, pointerEvents: "box-none" }}>
+          <View style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12, pointerEvents: "none" }}>
+            {/* Screen readers get these from the link. */}
+            <View aria-hidden>
               <Cover path={`/episodes/${track.id}/cover`} radius="small" size={48} title={track.podcastTitle} url={track.artworkUrl} />
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} weight="semibold">{track.title}</Text>
-                <PlayerSubtitle color="dim" numberOfLines={1} size={14}>
-                  {duration > position ? `${formatDuration(duration - position)} left` : track.podcastTitle}
-                </PlayerSubtitle>
-              </View>
-            </Touchable>
-          </Link>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text aria-hidden numberOfLines={1} weight="semibold">{track.title}</Text>
+              <PlayerSubtitle color="dim" numberOfLines={1} size={14}>
+                {duration > position ? `${formatDuration(duration - position)} left` : track.podcastTitle}
+              </PlayerSubtitle>
+            </View>
+          </View>
           <IconButton
             icon="forward-30"
             iconSize={28}
@@ -70,7 +68,7 @@ export default function MiniPlayer() {
           />
         </View>
         {/* Away from the edges, where it would look like a thick border. */}
-        <View style={{ marginBottom: 4, marginHorizontal: 8 }}>
+        <View style={{ marginBottom: 4, marginHorizontal: 8, pointerEvents: "none" }}>
           <ProgressBar progress={duration > 0 ? position / duration : 0} />
         </View>
       </View>

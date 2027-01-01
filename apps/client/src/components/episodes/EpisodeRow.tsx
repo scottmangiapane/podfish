@@ -7,13 +7,13 @@ import EpisodeMenu from "@/components/episodes/EpisodeMenu";
 import PlayEpisodeButton from "@/components/episodes/PlayEpisodeButton";
 import SaveMark from "@/components/episodes/SaveMark";
 import Icon from "@/components/Icon";
+import RowTouchable from "@/components/RowTouchable";
 import Text from "@/components/Text";
-import Touchable from "@/components/Touchable";
 import { formatDate, formatDuration } from "@/format";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress, realDuration } from "@/player/progress";
-import { RADIUS, useColors } from "@/theme";
+import { useColors } from "@/theme";
 
 export default function EpisodeRow({ episode }: { episode: TEpisode }) {
   const colors = useColors();
@@ -43,30 +43,29 @@ export default function EpisodeRow({ episode }: { episode: TEpisode }) {
         paddingVertical: 12,
       }}
     >
-      <PlayEpisodeButton track={track} />
       <Link asChild href={{ pathname: "/episodes/[id]", params: { id: episode.episode_id } }}>
-        <Touchable
-          accessibilityLabel={`Show notes for ${episode.title}`}
-          style={{ borderRadius: RADIUS.medium, flex: 1, gap: 4, margin: -8, padding: 8 }} // Makes room for the highlight.
-        >
-          <Text color={played ? "dim" : "text"} numberOfLines={2} weight="semibold">{episode.title}</Text>
-          <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
-            <DownloadMark episodeId={episode.episode_id} />
-            <SaveMark state={episode.save_state} />
-            {date !== "" && <Text color="dim" size={14}>{date}</Text>}
-            {played ? (
-              <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
-                <Icon color="dim" name="check" size={16} />
-                <Text color="dim" size={14}>Played</Text>
-              </View>
-            ) : minutesLeft > 0 ? (
-              <Text color="accent" size={14} weight="semibold">{formatDuration(minutesLeft * 60)} left</Text>
-            ) : savedDuration > 0 && (
-              <Text color="dim" size={14}>{formatDuration(savedDuration)}</Text>
-            )}
-          </View>
-        </Touchable>
+        <RowTouchable accessibilityLabel={`Show notes for ${episode.title}`} />
       </Link>
+      <PlayEpisodeButton track={track} />
+      <View style={{ flex: 1, gap: 4, pointerEvents: "none" }}>
+        {/* Screen readers get the title from the link. */}
+        <Text aria-hidden color={played ? "dim" : "text"} numberOfLines={2} weight="semibold">{episode.title}</Text>
+        <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
+          <DownloadMark episodeId={episode.episode_id} />
+          <SaveMark state={episode.save_state} />
+          {date !== "" && <Text color="dim" size={14}>{date}</Text>}
+          {played ? (
+            <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
+              <Icon color="dim" name="check" size={16} />
+              <Text color="dim" size={14}>Played</Text>
+            </View>
+          ) : minutesLeft > 0 ? (
+            <Text color="accent" size={14} weight="semibold">{formatDuration(minutesLeft * 60)} left</Text>
+          ) : savedDuration > 0 && (
+            <Text color="dim" size={14}>{formatDuration(savedDuration)}</Text>
+          )}
+        </View>
+      </View>
       <EpisodeMenu track={track} />
     </View>
   );

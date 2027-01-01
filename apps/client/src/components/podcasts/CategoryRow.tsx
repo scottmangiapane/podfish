@@ -30,6 +30,7 @@ export default function CategoryRow({ onChange, value }: TProps) {
             accessibilityState={{ selected }}
             key={category}
             onPress={() => onChange(category)}
+            scrolls
             style={{
               backgroundColor: selected ? colors.selected : colors.card,
               borderRadius: 22,
