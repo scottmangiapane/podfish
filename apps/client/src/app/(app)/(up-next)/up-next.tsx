@@ -66,7 +66,7 @@ export default function UpNext() {
       <ScrollView
         contentContainerStyle={{ padding, paddingTop: 8 }}
         ref={scroll}
-        refreshControl={<RefreshControl {...pullToRefresh} />}
+        refreshControl={<RefreshControl {...pullToRefresh} enabled={!dragging} />} // On Android, it would take over the drag.
         scrollEnabled={!dragging}
       >
         <ListHeading>{secondsLeft > 0 ? `Queue, ${formatDuration(secondsLeft)}` : "Queue"}</ListHeading>

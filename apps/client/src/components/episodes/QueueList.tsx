@@ -61,6 +61,8 @@ export default function QueueList({ onDragging, tracks }: TProps) {
     if (drop && current && track && current.to !== indexOf(track.id)) {
       const others = tracks.filter(({ id }) => id !== track.id);
       queue.insert(track, others[current.to - 1]?.id);
+    } else {
+      offset.setValue(0); // React doesn't know that it moved, so it wouldn't put it back.
     }
     update(null);
     onDragging(false);
