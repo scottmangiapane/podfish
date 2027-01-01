@@ -6,7 +6,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-const FADE_DISTANCE = 80;
+const FADE_DISTANCE = 160; // Long enough to see the mini player move.
 const FAST = 800; // Points per second. Quick swipes count even when they're short.
 const MAX_SIDEWAYS: [number, number] = [-20, 20];
 const START_DISTANCE = 12;
@@ -75,9 +75,14 @@ interface TSwipeUpProps {
   onStart: () => void; // Should open a page that uses SwipeDown.
 }
 
-/** Pulls up a page that follows the finger, then opens the rest of the way or goes back down. */
+/** Pulls up a page that follows the finger, then opens the rest of the way or goes back down. What's inside moves along
+ * with the top of the page, which fades in over it, so that one seems to turn into the other. */
 export function SwipeUp({ children, onStart }: TSwipeUpProps) {
   const { height } = useWindowDimensions();
+  const style = useAnimatedStyle(() => {
+    const isSwiping = opening.state.get() === "swiping"; // Once the page is open, this goes back to where it was.
+    return { transform: [{ translateY: isSwiping ? opening.offset.get() - opening.start.get() : 0 }] };
+  });
   const gesture = usePanGesture({
     activeOffsetY: -START_DISTANCE,
     failOffsetX: MAX_SIDEWAYS,
@@ -103,7 +108,10 @@ export function SwipeUp({ children, onStart }: TSwipeUpProps) {
   });
   return (
     <GestureDetector gesture={gesture}>
-      <View collapsable={false}>{children}</View>
+      {/* This part stays still, since the gesture needs to know where the mini player normally is. */}
+      <View collapsable={false}>
+        <Animated.View style={style}>{children}</Animated.View>
+      </View>
     </GestureDetector>
   );
 }
