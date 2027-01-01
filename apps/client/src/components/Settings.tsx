@@ -53,7 +53,7 @@ interface TLinkProps {
 export function SettingsLink({ href, label }: TLinkProps) {
   return (
     <Link asChild href={href}>
-      <Touchable accessibilityLabel={label} scrolls style={{ borderRadius: RADIUS.medium }}>
+      <Touchable accessibilityLabel={label} style={{ borderRadius: RADIUS.medium }}>
         <SettingsRow label={label}><Icon color="dim" name="chevron-right" /></SettingsRow>
       </Touchable>
     </Link>

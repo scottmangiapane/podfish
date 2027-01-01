@@ -16,6 +16,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useSubscribe } from "@/hooks/useSubscribe";
 import { usePagePadding, usePageTop } from "@/layout";
 import { findSubscribed } from "@/podcasts/discover";
+import { describeSchedule } from "@/podcasts/schedule";
 import { useColors } from "@/theme";
 
 /** A podcast they may not be subscribed to. */
@@ -74,11 +75,14 @@ function SubscribeButton({ podcast }: { podcast: TFoundPodcast }) {
 
 function LatestEpisodes({ preview }: { preview: TPodcastPreview }) {
   const colors = useColors();
+  const schedule = describeSchedule(preview.episodes.map((episode) => episode.published_at));
   return (
     <View>
       <View style={{ gap: 4, paddingBottom: 16 }}>
         <Text role="heading" size={20} weight="bold">Latest episodes</Text>
-        <Text color="dim">{formatCount(preview.episode_count, "episode")} in total. Subscribe to play them.</Text>
+        <Text color="dim">
+          {formatCount(preview.episode_count, "episode")} in total{schedule && `, with new ones ${schedule}`}. Subscribe to play them.
+        </Text>
       </View>
       {preview.episodes.map(({ duration, published_at, title }, index) => (
         <View key={index} style={{ borderColor: colors.line, borderTopWidth: 1, gap: 4, paddingVertical: 12 }}>

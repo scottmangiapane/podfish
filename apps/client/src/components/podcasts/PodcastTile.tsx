@@ -18,7 +18,7 @@ interface TProps {
 export default function PodcastTile({ coverPath, href, imageUrl, title, width }: TProps) {
   return (
     <Link asChild href={href}>
-      <Touchable accessibilityLabel={title} feedback="none" scrolls style={{ borderRadius: RADIUS.medium, gap: 8, width }}>
+      <Touchable accessibilityLabel={title} feedback="none" style={{ borderRadius: RADIUS.medium, gap: 8, width }}>
         {(state) => (
           <>
             <View>

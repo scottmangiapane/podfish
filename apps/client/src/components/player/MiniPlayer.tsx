@@ -36,7 +36,6 @@ export default function MiniPlayer() {
         <Link asChild href="/player">
           <Touchable
             accessibilityLabel={`Open player, ${track.title}`}
-            scrolls
             style={{ borderRadius: RADIUS.medium, inset: 0, position: "absolute" }}
           />
         </Link>

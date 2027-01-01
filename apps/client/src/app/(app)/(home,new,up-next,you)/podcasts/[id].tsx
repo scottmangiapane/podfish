@@ -21,6 +21,7 @@ import { useGoBack } from "@/hooks/useGoBack";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePagePadding, usePageTop } from "@/layout";
 import { isOutdated, podcastName } from "@/podcasts/podcasts";
+import { describeSchedule } from "@/podcasts/schedule";
 import { useCanSave } from "@/session";
 import { RADIUS, useColors } from "@/theme";
 
@@ -33,6 +34,7 @@ export default function Podcast() {
   const [reversedId, setReversedId] = useState<string | null>(null); // This screen is reused for other podcasts.
   const isOldestFirst = reversedId === id;
   const episodes = useEpisodes(podcast, isOldestFirst);
+  const newest = useEpisodes(podcast, false); // Already loaded, since it's the order that the page starts with.
   const list = useRef<FlatList>(null);
   usePageTitle(podcast?.title || "Podcast");
 
@@ -54,6 +56,7 @@ export default function Podcast() {
           onCollapse={() => list.current?.scrollToOffset({ animated: false, offset: 0 })}
           onReverse={() => setReversedId(isOldestFirst ? null : id)}
           podcast={podcast}
+          schedule={describeSchedule(newest.data?.pages[0].map((episode) => episode.published_at) ?? [])}
         />
       }
       onEndReached={() => {
@@ -71,9 +74,10 @@ interface THeaderProps {
   onCollapse: () => void;
   onReverse: () => void;
   podcast: TPodcast;
+  schedule: string;
 }
 
-function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeaderProps) {
+function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast, schedule }: THeaderProps) {
   const pageTop = usePageTop();
   const goBack = useGoBack();
   const canSave = useCanSave();
@@ -103,10 +107,13 @@ function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast }: THeade
         <Button icon="check" label="Subscribed" loading={unsubscribe.isPending} onPress={() => setConfirming(true)} variant="secondary" />
         {canSave && <PodcastMenu podcast={podcast} />}
       </View>
-      <View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between" }}>
-        <Text role="heading" size={20} weight="bold">
-          {podcast.episode_count ? formatCount(podcast.episode_count, "episode") : "Episodes"}
-        </Text>
+      <View style={{ alignItems: "center", flexDirection: "row", gap: 16 }}>
+        <View style={{ flex: 1 }}>
+          <Text role="heading" size={20} weight="bold">
+            {podcast.episode_count ? formatCount(podcast.episode_count, "episode") : "Episodes"}
+          </Text>
+          {schedule !== "" && <Text color="dim" size={14}>New {schedule}</Text>}
+        </View>
         <Touchable
           accessibilityLabel={`Sort episodes, ${order}`}
           accessibilityRole="button"
