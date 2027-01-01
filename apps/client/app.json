@@ -71,6 +71,7 @@
           "imageWidth": 288
         }
       ],
+      "./plugins/withNotificationIcon",
       "./plugins/withRelease"
     ],
     "scheme": "podfish",
