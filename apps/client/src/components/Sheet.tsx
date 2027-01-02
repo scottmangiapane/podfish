@@ -6,7 +6,7 @@ import Icon, { type TIconName } from "@/components/Icon";
 import Message from "@/components/Message";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
-import { useIsWide } from "@/layout";
+import { useNavigation } from "@/layout";
 import { RADIUS, TintedContext, useColors, type TColors } from "@/theme";
 
 interface TProps {
@@ -22,7 +22,7 @@ export default function Sheet(props: TProps) {
 function Contents({ children, onClose, title }: TProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const isWide = useIsWide();
+  const isWide = useNavigation() !== "tabs"; // Sideways phones have room beside it, but not above it.
   return (
     <Modal animationType="fade" navigationBarTranslucent onRequestClose={onClose} statusBarTranslucent transparent>
       <View style={{ alignItems: "center", flex: 1, justifyContent: isWide ? "center" : "flex-end" }}>

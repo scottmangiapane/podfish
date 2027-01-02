@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const WIDE_LAYOUT = 840;
 const SIDEWAYS_PHONE = 560; // Upright phones are narrower, even when the keyboard makes them short.
 
-/** Wide windows get more space around things. */
+/** Wide windows get more space around things. Sideways phones don't, since they're short. */
 export function useIsWide() {
-  return useWindowDimensions().width >= WIDE_LAYOUT;
+  return useNavigation() === "sidebar";
 }
 
 /** The space between a page and its edges. */
