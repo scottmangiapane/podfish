@@ -445,3 +445,36 @@ func TestUnclearNames(t *testing.T) {
 		}
 	}
 }
+
+func TestImportAfterAddingADeadFeed(t *testing.T) {
+	for _, title := range []string{"", "From another app"} {
+		f := newFixture(t)
+		rss := "http://127.0.0.1:1/"
+		added, err := f.Feeds.AddLater(rss, title)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.must("subscribe", "ann", added.PodcastID)
+		folder := folderOf(t, map[string]any{"title": "Show", "rss": rss, "check_feed": false, "cover": "cover.jpg"},
+			map[string]any{"title": "One", "published": "2015-03-04"})
+
+		if out := f.must("import", "--check", folder); !strings.Contains(out, "never worked") || !strings.Contains(out, "1 new") {
+			t.Errorf("got %s", out)
+		}
+		if !f.podcast().CheckFeed {
+			t.Error("checking changed something")
+		}
+		f.must("import", folder)
+		want := title
+		if want == "" {
+			want = "Show"
+		}
+		podcast := f.podcast()
+		if podcast.PodcastID != added.PodcastID || podcast.CheckFeed || podcast.Title != want || podcast.ImageURL == "" || len(f.episodes()) != 1 {
+			t.Errorf("got %+v", podcast)
+		}
+		if out := f.must("import", folder); !strings.Contains(out, "1 skipped") {
+			t.Errorf("got %s", out)
+		}
+	}
+}

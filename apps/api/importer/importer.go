@@ -266,8 +266,10 @@ func (i *Importer) findPodcast(ctx context.Context, plan *Plan) ([]models.Episod
 	if plan.Podcast == nil && !plan.check {
 		return nil, nil
 	}
-	if plan.Podcast != nil && (plan.Podcast.LastSyncAt != nil || !plan.Podcast.CheckFeed) {
-		if plan.Podcast.CheckFeed && !plan.check {
+	if plan.Podcast != nil && (plan.Podcast.LastSyncAt != nil || !plan.Podcast.CheckFeed || !plan.check) {
+		if plan.stopsChecking() {
+			plan.note("its feed has never worked here, so it won't be checked anymore")
+		} else if plan.Podcast.CheckFeed && !plan.check {
 			plan.note("its feed will still be checked, since that's already set up. An admin can stop that in the podcast's options")
 		}
 		var known []models.Episode
@@ -283,6 +285,11 @@ func (i *Importer) findPodcast(ctx context.Context, plan *Plan) ([]models.Episod
 		plan.note("its feed says that the title is %q, so that's what it will be called", title)
 	}
 	return known, err
+}
+
+// stopsChecking is for podcasts that someone added after their feed was already gone.
+func (p *Plan) stopsChecking() bool {
+	return p.Podcast != nil && p.Podcast.CheckFeed && p.Podcast.LastSyncAt == nil && !p.check
 }
 
 // match finds which episodes we already know. A wrong match is worse than none,
@@ -475,6 +482,12 @@ func (i *Importer) Import(ctx context.Context, plan *Plan, report func(done int,
 }
 
 func (i *Importer) addPodcast(ctx context.Context, plan *Plan) (*models.Podcast, error) {
+	if plan.stopsChecking() {
+		if err := i.Feeds.SetCheck(plan.Podcast.PodcastID, false).Error; err != nil {
+			return nil, err
+		}
+		plan.Podcast.CheckFeed = false
+	}
 	if plan.Podcast != nil && !plan.Podcast.CheckFeed {
 		return plan.Podcast, nil
 	}
@@ -495,6 +508,9 @@ func (i *Importer) addPodcast(ctx context.Context, plan *Plan) (*models.Podcast,
 func (i *Importer) fillGaps(root *os.Root, podcast *models.Podcast, plan *Plan) error {
 	given := plan.archive.Podcast
 	updates := map[string]any{}
+	if podcast.Title == "" {
+		updates["title"] = plan.Title
+	}
 	if podcast.Author == "" && given.Author != "" {
 		updates["author"] = feeds.PlainText(given.Author)
 	}
