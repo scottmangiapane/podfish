@@ -78,6 +78,10 @@ If a feed is gone, or only says that a subscription has ended, open the podcast'
 
     docker compose exec api api change-feed "Podcast title" <new address>
 
+While a feed isn't being checked, you can also give the podcast another cover:
+
+    docker compose run --rm -v /path/to/cover.jpg:/cover:ro api api change-cover "Podcast title" /cover
+
 To bring in podcasts that you downloaded with something else, see [Podcast archives](docs/archives.md).
 
 ## Update it

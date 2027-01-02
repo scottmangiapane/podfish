@@ -152,13 +152,7 @@ func (l *Library) AdoptCover(podcast *models.Podcast, file io.ReadSeeker, extens
 		return err
 	}
 	defer root.Close()
-	name, err := l.keepFile(root, file, path.Join(folder, "cover"), extension, podcast.CoverPath)
-	if err != nil {
-		return err
-	}
-	return l.db.Model(podcast).Updates(map[string]any{
-		"cover_from": podcast.ImageURL, "cover_path": name, "cover_tried_at": database.Now(),
-	}).Error
+	return l.replaceCover(root, folder, podcast, file, extension)
 }
 
 // FindSame returns the title of an episode of a podcast that already has the same audio.

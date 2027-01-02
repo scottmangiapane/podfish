@@ -19,6 +19,7 @@ import (
 )
 
 const usage = `commands:
+  change-cover <podcast> <image>        use an image file as a podcast's cover
   change-feed <podcast> <address>       use a new address for a podcast's feed
   import [--check] <folder>             import podcasts, or only check them
   reset-password <username>             make a link for choosing a new password
@@ -38,6 +39,8 @@ type Commands struct {
 
 func (c *Commands) Run(ctx context.Context, args []string) error {
 	switch name, args := args[0], args[1:]; {
+	case name == "change-cover" && len(args) == 2:
+		return c.changeCover(args[0], args[1])
 	case name == "change-feed" && len(args) == 2:
 		return c.changeFeed(ctx, args[0], args[1])
 	case name == "import" && len(args) == 1 && args[0] != "--check":

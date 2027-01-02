@@ -302,20 +302,25 @@ func isDue(tried *time.Time, wait time.Duration) bool {
 }
 
 func (l *Library) saveCover(root *os.Root, folder string, podcast *models.Podcast) error {
-	updates := map[string]any{"cover_tried_at": database.Now()}
 	original, err := l.covers.Original(podcast.ImageURL)
 	if err != nil {
 		log.Printf("Unable to save the cover of podcast %v: %v", podcast.PodcastID, err)
-		return l.db.Model(podcast).Updates(updates).Error
+		return l.db.Model(podcast).Update("cover_tried_at", database.Now()).Error
 	}
 	defer original.Discard()
+	return l.replaceCover(root, folder, podcast, original, original.Extension)
+}
+
+func (l *Library) replaceCover(root *os.Root, folder string, podcast *models.Podcast, file io.ReadSeeker, extension string) error {
 	old := podcast.CoverPath
-	name, err := l.keepFile(root, original, path.Join(folder, "cover"), original.Extension, old)
+	name, err := l.keepFile(root, file, path.Join(folder, "cover"), extension, old)
 	if err != nil {
 		return err
 	}
-	updates["cover_from"], updates["cover_path"] = podcast.ImageURL, name
-	if err := l.db.Model(podcast).Updates(updates).Error; err != nil {
+	err = l.db.Model(podcast).Updates(map[string]any{
+		"cover_from": podcast.ImageURL, "cover_path": name, "cover_tried_at": database.Now(),
+	}).Error
+	if err != nil {
 		return err
 	}
 	if old == "" || old == name {

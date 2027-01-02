@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"image/gif"
 	"image/png"
 	"net/http"
 	"net/http/httptest"
@@ -476,5 +477,49 @@ func TestImportAfterAddingADeadFeed(t *testing.T) {
 		if out := f.must("import", folder); !strings.Contains(out, "1 skipped") {
 			t.Errorf("got %s", out)
 		}
+	}
+}
+
+func TestChangeCover(t *testing.T) {
+	f := newFixture(t)
+	f.must("import", folderOf(t, map[string]any{"title": "Show", "rss": nil, "cover": "cover.jpg"},
+		map[string]any{"title": "One", "published": "2015-03-04"}))
+	before := f.podcast()
+	var picture bytes.Buffer
+	if err := gif.Encode(&picture, image.NewGray(image.Rect(0, 0, 30, 30)), nil); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "new")
+	os.WriteFile(path, picture.Bytes(), 0o600)
+
+	for range 2 { // Doing it again is fine.
+		f.must("change-cover", "show", path)
+		podcast := f.podcast()
+		folder, exported := f.exported()
+		if podcast.ImageURL == before.ImageURL || exported.Podcast.Cover != "cover.gif" {
+			t.Errorf("got %+v and %+v", podcast, exported.Podcast)
+		}
+		if _, err := f.Covers.Get(t.Context(), podcast.ImageURL, covers.Small); err != nil {
+			t.Error(err)
+		}
+		if data, _ := os.ReadFile(filepath.Join(folder, "cover.gif")); !bytes.Equal(data, picture.Bytes()) {
+			t.Error("the original wasn't kept")
+		}
+		if entries, _ := os.ReadDir(folder); len(entries) != 3 {
+			t.Errorf("got %v, want the old cover to be gone", entries)
+		}
+	}
+
+	changed := f.podcast()
+	os.WriteFile(path, []byte("not an image"), 0o600)
+	if _, err := f.run("", "change-cover", "show", path); err == nil {
+		t.Error("expected an error")
+	}
+	f.DB.Model(&models.Podcast{}).Where("1 = 1").Update("check_feed", true)
+	if _, err := f.run("", "change-cover", "show", path); err == nil || !strings.Contains(err.Error(), "from its feed") {
+		t.Errorf("got %v", err)
+	}
+	if f.podcast().ImageURL != changed.ImageURL {
+		t.Error("a failure changed the cover")
 	}
 }

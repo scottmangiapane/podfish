@@ -117,16 +117,17 @@ func openImage(file io.ReadSeeker) (format string, err error) {
 	return format, nil
 }
 
-// saved has the names of our copies for everything that's saved on the server.
+// saved has the names of our copies for everything that's saved on the server, and
+// of covers that we can't download again.
 func (s *Store) saved() (map[string]bool, error) {
 	var urls []string
 	err := s.db.Raw(`
 		SELECT episodes.image_url FROM episodes
 		JOIN saved_episodes ON saved_episodes.episode_id = episodes.episode_id AND saved_episodes.path <> ''
 		UNION
-		SELECT podcasts.image_url FROM podcasts WHERE EXISTS (SELECT 1 FROM episodes
+		SELECT podcasts.image_url FROM podcasts WHERE podcasts.image_url LIKE ? OR EXISTS (SELECT 1 FROM episodes
 			JOIN saved_episodes ON saved_episodes.episode_id = episodes.episode_id AND saved_episodes.path <> ''
-			WHERE episodes.podcast_id = podcasts.podcast_id)`).Scan(&urls).Error
+			WHERE episodes.podcast_id = podcasts.podcast_id)`, importedPrefix+"%").Scan(&urls).Error
 	names := map[string]bool{}
 	for _, url := range urls {
 		for _, size := range []Size{Small, Large} {
