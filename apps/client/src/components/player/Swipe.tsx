@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   interpolate, makeMutable, useAnimatedReaction, useAnimatedStyle, useSharedValue, withSpring, withTiming,
 } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 
 const FADE_DISTANCE = 160; // Long enough to see the mini player move.
 const FAST = 800; // Points per second. Quick swipes count even when they're short.
@@ -13,10 +13,18 @@ const START_DISTANCE = 12;
 
 // Shared, because swiping up on the mini player moves a different page.
 const opening = {
+  isReady: makeMutable(false), // Whether the page is there yet.
   offset: makeMutable(0),
   start: makeMutable(0), // Where the mini player is.
-  state: makeMutable<"swiping" | "opened" | "canceled">("swiping"),
+  state: makeMutable<"swiping" | "opening" | "opened" | "canceled">("swiping"),
 };
+
+function finishOpening() {
+  "worklet";
+  opening.offset.set(withTiming(0, { duration: 200 }, (finished) => {
+    if (finished) opening.state.set("opened");
+  }));
+}
 
 interface TSwipeDownProps {
   children: ReactNode;
@@ -37,6 +45,7 @@ export function SwipeDown({ children, isOpening, onOpen, onSwipe }: TSwipeDownPr
       transform: [{ translateY: opening.offset.get() }],
     };
   });
+  useEffect(() => () => opening.isReady.set(false), []);
   // This also runs at the start, since a quick swipe can end before the page is ready.
   useAnimatedReaction(() => isOpening ? opening.state.get() : null, (state, previous) => {
     if (state === previous) return;
@@ -65,9 +74,17 @@ export function SwipeDown({ children, isOpening, onOpen, onSwipe }: TSwipeDownPr
   });
   return (
     <GestureDetector gesture={gesture}>
-      <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>
+      <Animated.View onLayout={() => scheduleOnUI(setReady)} style={[{ flex: 1 }, style]}>{children}</Animated.View>
     </GestureDetector>
   );
+}
+
+/** Quick swipes can end before the page is ready. Without waiting for it, it would suddenly appear at the end. */
+function setReady() {
+  "worklet";
+  if (opening.isReady.get()) return;
+  opening.isReady.set(true);
+  if (opening.state.get() === "opening") finishOpening();
 }
 
 interface TSwipeUpProps {
@@ -80,9 +97,12 @@ interface TSwipeUpProps {
 export function SwipeUp({ children, onStart }: TSwipeUpProps) {
   const { height } = useWindowDimensions();
   const style = useAnimatedStyle(() => {
-    const isSwiping = opening.state.get() === "swiping"; // Once the page is open, this goes back to where it was.
-    return { transform: [{ translateY: isSwiping ? opening.offset.get() - opening.start.get() : 0 }] };
+    const isMoving = opening.state.get() === "swiping" || opening.state.get() === "opening";
+    // Once the page is open, this goes back to where it was.
+    return { transform: [{ translateY: isMoving ? opening.offset.get() - opening.start.get() : 0 }] };
   });
+  // Otherwise, it could come back halfway up, such as if the last episode ends during a swipe.
+  useEffect(() => () => opening.state.set("opened"), []);
   const gesture = usePanGesture({
     activeOffsetY: -START_DISTANCE,
     failOffsetX: MAX_SIDEWAYS,
@@ -100,9 +120,13 @@ export function SwipeUp({ children, onStart }: TSwipeUpProps) {
     onDeactivate: ({ canceled, translationY, velocityY }) => {
       // Flicking back down means they changed their mind.
       const isFarEnough = velocityY < -FAST || (translationY < -height / 4 && velocityY < FAST);
-      const isOpened = !canceled && isFarEnough;
-      opening.offset.set(withTiming(isOpened ? 0 : opening.start.get(), { duration: 200 }, (finished) => {
-        if (finished) opening.state.set(isOpened ? "opened" : "canceled");
+      if (!canceled && isFarEnough) {
+        opening.state.set("opening");
+        if (opening.isReady.get()) finishOpening();
+        return;
+      }
+      opening.offset.set(withTiming(opening.start.get(), { duration: 200 }, (finished) => {
+        if (finished) opening.state.set("canceled");
       }));
     },
   });

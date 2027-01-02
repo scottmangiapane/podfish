@@ -48,7 +48,7 @@ export default function Cover({ large = false, path, radius = "medium", size, ti
           recyclingKey={url}
           source={showLarge ? coverSource(path, url, "large") : small}
           style={{ height: "100%", width: "100%" }}
-          transition={150}
+          transition={showLarge ? 0 : 150} // Fading from the small one would make it pale for a moment.
         />
       ) : (
         <Text aria-hidden color="dim" size={20} weight="bold">{title.charAt(0).toUpperCase()}</Text>

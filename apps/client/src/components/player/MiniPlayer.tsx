@@ -1,4 +1,5 @@
 import { Link, useRouter } from "expo-router";
+import { useEffect } from "react";
 import { View } from "react-native";
 
 import Cover from "@/components/Cover";
@@ -8,6 +9,7 @@ import { SwipeUp } from "@/components/player/Swipe";
 import ProgressBar from "@/components/ProgressBar";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
+import { saveCovers } from "@/covers/coverSource";
 import { formatDuration } from "@/format";
 import { useNavigation } from "@/layout";
 import { playback } from "@/player/playback";
@@ -19,6 +21,11 @@ export default function MiniPlayer() {
   const navigation = useNavigation();
   const router = useRouter();
   const { duration, playing, position, track } = playback.use((state) => state);
+
+  useEffect(() => {
+    if (track) void saveCovers(track); // So that the player has them as soon as it opens.
+  }, [track]);
+
   if (!track) return null;
   return (
     <SwipeUp onStart={() => router.navigate({ pathname: "/player", params: { swiping: "true" } })}>
