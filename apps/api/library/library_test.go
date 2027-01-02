@@ -342,6 +342,9 @@ func TestProblemsPauseSaving(t *testing.T) {
 	f.addEpisode("b", "Two", day)
 	f.must(f.Request("a"))
 	f.minFree = 1 << 62
+	if f.CheckSpace(1) == nil {
+		t.Error("imports shouldn't use the space that's kept free")
+	}
 	f.work()
 	if f.Check() != errFull || f.get("a").Attempts != 0 {
 		t.Errorf("got %v", f.Check())
