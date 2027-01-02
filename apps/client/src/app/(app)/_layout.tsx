@@ -29,7 +29,8 @@ export default function AppLayout() {
 
   return (
     <View style={{ backgroundColor: colors.background, flex: 1 }}>
-      <View style={{ flex: 1, flexDirection: "row" }}>
+      {/* Above the tabs, which the mini player covers while it's swiped up. */}
+      <View style={{ flex: 1, flexDirection: "row", zIndex: 1 }}>
         {navigation === "sidebar" && <Sidebar />}
         {navigation === "side-tabs" && <TabBar vertical />}
         <View style={{ flex: 1, ...(navigation !== "tabs" && { paddingBottom: insets.bottom, paddingRight: insets.right }) }}>

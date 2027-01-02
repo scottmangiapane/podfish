@@ -10,7 +10,7 @@ import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 
 import { useColors } from "@/theme";
 
-const APPEAR_DURATION = 80;
+const APPEAR_DURATION = 150;
 const DURATION = 350;
 const FAST = 800; // Points per second. Quick swipes count even when they're short.
 const MAX_SIDEWAYS: [number, number] = [-20, 20];
@@ -33,7 +33,7 @@ type TState =
 
 // Shared, because the mini player and the page move together.
 const sheet = {
-  isReady: makeMutable(false), // Whether the page is there yet, so that both can move.
+  isReady: makeMutable(false), // Whether the page is there, and covers the mini player.
   miniPlayer: makeMutable({ left: 0, top: 0, width: 0 }),
   offset: makeMutable(0),
   state: makeMutable<TState>("idle"),
@@ -52,6 +52,12 @@ function slide(to: number, state: TState, isSwipe: boolean) {
   sheet.offset.set(withTiming(to, { duration: DURATION, easing }, (finished) => {
     if (finished) sheet.state.set(state);
   }));
+}
+
+function useProgress() {
+  const { height } = useWindowDimensions();
+  // Styles only follow values that they use directly, not ones inside of functions that they call.
+  return useDerivedValue(() => 1 - sheet.offset.get() / getBottom(height));
 }
 
 function startClosing(height: number, isSwipe: boolean) {
@@ -81,8 +87,7 @@ export function SwipeDown({ children, miniPlayer, onClosed }: TSwipeDownProps) {
   const visibility = useSharedValue(0);
   const dragStart = useSharedValue(0);
 
-  // Styles only follow values that they use directly, not ones inside of functions that they call.
-  const progress = useDerivedValue(() => 1 - sheet.offset.get() / getBottom(height));
+  const progress = useProgress();
 
   const moveStyle = useAnimatedStyle(() => ({
     opacity: visibility.get(),
@@ -122,14 +127,11 @@ export function SwipeDown({ children, miniPlayer, onClosed }: TSwipeDownProps) {
     if (sheet.state.get() === "idle") { // It was opened by a tap.
       sheet.offset.set(getBottom(height));
       sheet.state.set("opening");
+      slide(0, "open", false);
     }
-    // The cover takes a moment to show up, so this fades in over the real mini player before anything moves. Most of the
-    // fade is at the end, when the cover is there.
-    visibility.set(withTiming(1, { duration: APPEAR_DURATION, easing: Easing.in(Easing.cubic) }, (finished) => {
-      if (!finished) return;
-      sheet.isReady.set(true);
-      // Quick swipes can already be over, so they look the same as a tap.
-      if (sheet.state.get() === "opening") slide(0, "open", false);
+    // By now, the mini player can be anywhere on its way up.
+    visibility.set(withTiming(1, { duration: APPEAR_DURATION }, (finished) => {
+      if (finished) sheet.isReady.set(true);
     }));
   }
 
@@ -160,7 +162,11 @@ export function SwipeDown({ children, miniPlayer, onClosed }: TSwipeDownProps) {
       {/* Opening and closing are animated here. This is for leaving in other ways, such as opening the show notes. */}
       <Stack.Screen options={{ animation: isOpen ? "slide_from_bottom" : "none" }} />
       <GestureDetector gesture={gesture}>
-        <Animated.View onLayout={() => scheduleOnUI(setReady)} style={[{ flex: 1 }, moveStyle]}>
+        <Animated.View
+          needsOffscreenAlphaCompositing // Otherwise, the mini player flickers, since each part of the page fades separately.
+          onLayout={() => scheduleOnUI(setReady)}
+          style={[{ flex: 1 }, moveStyle]}
+        >
           {/* The same color as the mini player, which seems to grow into it. */}
           <Animated.View style={[{ backgroundColor: colors.player, inset: 0, position: "absolute" }, sheetStyle]} />
           <Animated.View style={[{ flex: 1 }, pageStyle]}>{children}</Animated.View>
@@ -186,14 +192,22 @@ interface TSwipeUpProps {
 
 /** Pulls up a page that follows the finger, then opens the rest of the way or goes back down. */
 export function SwipeUp({ children, onStart }: TSwipeUpProps) {
-  const { height } = useWindowDimensions();
-  const missed = useSharedValue(0); // How far the finger went before the page was ready.
+  const colors = useColors();
+  const { height, width } = useWindowDimensions();
+  const progress = useProgress();
   const ref = useAnimatedRef<View>();
+  // Once the page covers it, this goes back to where it was.
+  const isStill = useDerivedValue(() => {
+    return sheet.state.get() === "idle" || (sheet.state.get() === "open" && sheet.isReady.get());
+  });
   const style = useAnimatedStyle(() => {
     // It moves behind the page, so that it's already in the right place whenever the page is see-through.
-    const isStill = sheet.state.get() === "idle" || sheet.state.get() === "open";
-    return { transform: [{ translateY: isStill ? 0 : sheet.offset.get() - sheet.miniPlayer.get().top }] };
+    return { transform: [{ translateY: isStill.get() ? 0 : sheet.offset.get() - sheet.miniPlayer.get().top }] };
   });
+  const sheetStyle = useAnimatedStyle(() => ({
+    left: -sheet.miniPlayer.get().left,
+    opacity: isStill.get() ? 0 : interpolate(progress.get(), SHEET_FADE, [0, 1], "clamp"),
+  }));
   // It goes away when the last episode ends, which can happen during a swipe.
   useEffect(() => () => {
     sheet.miniPlayer.set({ left: 0, top: 0, width: 0 });
@@ -205,18 +219,12 @@ export function SwipeUp({ children, onStart }: TSwipeUpProps) {
     failOffsetY: START_DISTANCE,
     onActivate: ({ translationY }) => {
       savePlace(ref);
-      missed.set(translationY);
-      sheet.offset.set(sheet.miniPlayer.get().top);
+      sheet.offset.set(sheet.miniPlayer.get().top + translationY);
       sheet.state.set("swiping");
       scheduleOnRN(onStart);
     },
     onUpdate: ({ translationY }) => {
-      // Moving without the page would leave a gap below the mini player, and the page would suddenly appear in it.
-      if (!sheet.isReady.get()) {
-        missed.set(translationY);
-        return;
-      }
-      sheet.offset.set(Math.max(0, sheet.miniPlayer.get().top + Math.min(0, translationY - missed.get())));
+      sheet.offset.set(Math.max(0, sheet.miniPlayer.get().top + Math.min(0, translationY)));
     },
     onDeactivate: ({ canceled, translationY, velocityY }) => {
       // Flicking back down means they changed their mind.
@@ -226,14 +234,20 @@ export function SwipeUp({ children, onStart }: TSwipeUpProps) {
         return;
       }
       sheet.state.set("opening");
-      if (sheet.isReady.get()) slide(0, "open", true);
+      slide(0, "open", true);
     },
   });
   return (
     <GestureDetector gesture={gesture}>
       {/* This part stays still, since it's used to find where the mini player normally is. */}
       <View collapsable={false} onLayout={() => scheduleOnUI(savePlace, ref)} ref={ref}>
-        <Animated.View style={style}>{children}</Animated.View>
+        <Animated.View style={style}>
+          {/* Stands in for the page, which takes a moment to load. */}
+          <Animated.View
+            style={[{ backgroundColor: colors.player, height, pointerEvents: "none", position: "absolute", top: 0, width }, sheetStyle]}
+          />
+          {children}
+        </Animated.View>
       </View>
     </GestureDetector>
   );
