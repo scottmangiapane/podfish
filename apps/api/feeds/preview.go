@@ -18,17 +18,22 @@ type Preview struct {
 	Latest       []models.Episode // PublishedAt is zero if the feed has no usable date
 }
 
-// Contents returns the title and episodes of a feed without saving anything.
-func (s *Service) Contents(ctx context.Context, rss string) (string, []models.Episode, error) {
+// read gets a feed without saving anything.
+func (s *Service) read(ctx context.Context, rss string) (*parsedFeed, error) {
 	rss, err := NormalizeURL(rss)
 	if err != nil {
-		return "", nil, err
+		return nil, err
 	}
 	res, err := fetch(ctx, s.client, rss, "", "")
 	if err != nil {
-		return "", nil, err
+		return nil, err
 	}
-	feed, err := parse(res.body)
+	return parse(res.body)
+}
+
+// Contents returns the title and episodes of a feed without saving anything.
+func (s *Service) Contents(ctx context.Context, rss string) (string, []models.Episode, error) {
+	feed, err := s.read(ctx, rss)
 	if err != nil {
 		return "", nil, err
 	}
@@ -37,15 +42,7 @@ func (s *Service) Contents(ctx context.Context, rss string) (string, []models.Ep
 
 // Preview reads a feed without saving anything.
 func (s *Service) Preview(ctx context.Context, rss string) (*Preview, error) {
-	rss, err := NormalizeURL(rss)
-	if err != nil {
-		return nil, err
-	}
-	res, err := fetch(ctx, s.client, rss, "", "")
-	if err != nil {
-		return nil, err
-	}
-	feed, err := parse(res.body)
+	feed, err := s.read(ctx, rss)
 	if err != nil {
 		return nil, err
 	}

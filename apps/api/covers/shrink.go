@@ -22,15 +22,9 @@ func shrink(file io.ReadSeeker, size Size) (_ []byte, err error) {
 	}()
 
 	// A tiny file can claim to be enormous, so check before decoding it.
-	if _, err := file.Seek(0, io.SeekStart); err != nil {
-		return nil, err
-	}
-	config, _, err := image.DecodeConfig(file)
+	config, _, err := readConfig(file)
 	if err != nil {
 		return nil, err
-	}
-	if config.Width <= 0 || config.Height <= 0 || config.Width > maxPixels/config.Height {
-		return nil, errors.New("image dimensions are too large")
 	}
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return nil, err
@@ -85,4 +79,31 @@ func average(src image.Image, factor int) *image.RGBA {
 		}
 	}
 	return dst
+}
+
+// readConfig returns the size and type of an image without opening all of it.
+func readConfig(file io.ReadSeeker) (config image.Config, format string, err error) {
+	defer func() { // Like in shrink.
+		if recover() != nil {
+			err = errors.New("image is broken")
+		}
+	}()
+	size, err := file.Seek(0, io.SeekEnd)
+	if err != nil {
+		return image.Config{}, "", err
+	}
+	if size > maxFileSize {
+		return image.Config{}, "", errors.New("image file is too large")
+	}
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return image.Config{}, "", err
+	}
+	config, format, err = image.DecodeConfig(file)
+	if err != nil {
+		return image.Config{}, "", err
+	}
+	if config.Width <= 0 || config.Height <= 0 || config.Width > maxPixels/config.Height {
+		return image.Config{}, "", errors.New("image dimensions are too large")
+	}
+	return config, format, nil
 }

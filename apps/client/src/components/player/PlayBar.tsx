@@ -10,6 +10,7 @@ import SpeedButton from "@/components/player/SpeedButton";
 import VolumeControl from "@/components/player/VolumeControl";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
+import { coverPaths } from "@/covers/coverSource";
 import { playback } from "@/player/playback";
 import { RADIUS, useColors } from "@/theme";
 
@@ -44,7 +45,7 @@ export default function PlayBar() {
               padding: 8,
             }}
           >
-            <Cover path={`/episodes/${track.id}/cover`} radius="small" size={56} title={track.podcastTitle} url={track.artworkUrl} />
+            <Cover path={coverPaths.episode(track.id)} radius="small" size={56} title={track.podcastTitle} url={track.artworkUrl} />
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} weight="semibold">{track.title}</Text>
               <PlayerSubtitle color="dim" numberOfLines={1} size={14}>{track.podcastTitle}</PlayerSubtitle>

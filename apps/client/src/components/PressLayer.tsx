@@ -1,7 +1,11 @@
 import { View, type ViewStyle } from "react-native";
 
-import type { TTouchState } from "@/components/Touchable";
 import { useColors, type TColors } from "@/theme";
+
+export interface TTouchState {
+  hovered?: boolean; // Only browsers have this.
+  pressed: boolean;
+}
 
 interface TProps {
   color?: keyof TColors;

@@ -17,6 +17,7 @@ import { PageHeader } from "@/components/Page";
 import PodcastRow from "@/components/podcasts/PodcastRow";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
+import { coverPaths } from "@/covers/coverSource";
 import { useSettled } from "@/hooks/useSettled";
 import { useNavigation, usePagePadding } from "@/layout";
 import { toTrack } from "@/player/Player";
@@ -116,7 +117,8 @@ function Podcasts({ podcasts }: { podcasts: TPodcast[] }) {
         const title = podcastName(podcast);
         return (
           <PodcastRow
-            id={podcast.podcast_id}
+            coverPath={coverPaths.podcast(podcast.podcast_id)}
+            href={{ pathname: "/podcasts/[id]", params: { id: podcast.podcast_id } }}
             imageUrl={podcast.image_url}
             key={podcast.podcast_id}
             label={title}

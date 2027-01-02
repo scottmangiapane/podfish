@@ -46,11 +46,7 @@ func (s *Service) PrepareChange(ctx context.Context, podcast models.Podcast, rss
 		}
 	}
 
-	res, err := fetch(ctx, s.client, rss, "", "")
-	if err != nil {
-		return nil, err
-	}
-	feed, err := parse(res.body)
+	feed, err := s.read(ctx, rss)
 	if err != nil {
 		return nil, err
 	}

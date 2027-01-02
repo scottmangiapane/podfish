@@ -2,9 +2,11 @@ import { useState } from "react";
 
 import { useCheckFeed } from "@/api/podcasts";
 import { useSavePodcast } from "@/api/saving";
-import type { TPodcast, TSaveMode } from "@/api/types";
+import type { TPodcast } from "@/api/types";
 import IconButton from "@/components/IconButton";
-import Sheet, { SheetError, SheetItem } from "@/components/Sheet";
+import CheckFeedItem from "@/components/podcasts/CheckFeedItem";
+import SaveModeItems from "@/components/podcasts/SaveModeItems";
+import Sheet, { SheetError } from "@/components/Sheet";
 import { podcastName } from "@/podcasts/podcasts";
 import { session } from "@/session";
 
@@ -39,27 +41,6 @@ export default function PodcastMenu({ podcast }: { podcast: TPodcast }) {
           <SheetError error={save.error ?? checkFeed.error} />
         </Sheet>
       )}
-    </>
-  );
-}
-
-/** For feeds that are gone, or that only say that a subscription has ended. */
-export function CheckFeedItem({ checked, onChange }: { checked: boolean; onChange: (check: boolean) => void }) {
-  return (
-    <SheetItem
-      icon={checked ? "sync-disabled" : "sync"}
-      label={checked ? "Stop checking this feed" : "Check this feed again"}
-      onPress={() => onChange(!checked)}
-    />
-  );
-}
-
-export function SaveModeItems({ mode, onChoose }: { mode: TSaveMode; onChoose: (mode: TSaveMode) => void }) {
-  return (
-    <>
-      <SheetItem icon="cloud-queue" label="Save new episodes on server" onPress={() => onChoose("new")} selected={mode === "new"} />
-      <SheetItem icon="cloud-done" label="Save all episodes on server" onPress={() => onChoose("all")} selected={mode === "all"} />
-      <SheetItem icon="cloud-off" label="Don't save automatically" onPress={() => onChoose("off")} selected={mode === "off"} />
     </>
   );
 }

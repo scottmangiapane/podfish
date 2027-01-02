@@ -2,9 +2,7 @@ package covers
 
 import (
 	"crypto/sha256"
-	"errors"
 	"fmt"
-	"image"
 	"io"
 	"os"
 	"path/filepath"
@@ -65,13 +63,13 @@ func (s *Store) Import(url string, file io.ReadSeeker) (_, extension string, err
 
 // CheckImage is quicker than opening all of it, but can't tell if it's cut off.
 func CheckImage(file io.ReadSeeker) error {
-	_, err := openImage(file)
+	_, _, err := readConfig(file)
 	return err
 }
 
 // copy makes the sizes that we don't have yet, and returns the type of the image.
 func (s *Store) copy(url string, file io.ReadSeeker) (string, error) {
-	format, err := openImage(file)
+	_, format, err := readConfig(file)
 	if err != nil {
 		return "", err
 	}
@@ -89,32 +87,6 @@ func (s *Store) copy(url string, file io.ReadSeeker) (string, error) {
 		}
 	}
 	return extensions[format], nil
-}
-
-func openImage(file io.ReadSeeker) (format string, err error) {
-	defer func() { // Like in shrink.
-		if recover() != nil {
-			err = errors.New("image is broken")
-		}
-	}()
-	size, err := file.Seek(0, io.SeekEnd)
-	if err != nil {
-		return "", err
-	}
-	if size > maxFileSize {
-		return "", errors.New("image file is too large")
-	}
-	if _, err := file.Seek(0, io.SeekStart); err != nil {
-		return "", err
-	}
-	config, format, err := image.DecodeConfig(file)
-	if err != nil {
-		return "", err
-	}
-	if config.Width <= 0 || config.Height <= 0 || config.Width > maxPixels/config.Height {
-		return "", errors.New("image dimensions are too large")
-	}
-	return format, nil
 }
 
 // saved has the names of our copies for everything that's saved on the server, and

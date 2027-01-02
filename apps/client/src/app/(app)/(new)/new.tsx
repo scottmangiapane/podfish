@@ -10,6 +10,7 @@ import IconButton from "@/components/IconButton";
 import { PageHeader } from "@/components/Page";
 import PodcastRow from "@/components/podcasts/PodcastRow";
 import Sheet, { SheetError, SheetItem } from "@/components/Sheet";
+import { coverPaths } from "@/covers/coverSource";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
@@ -53,7 +54,8 @@ function GroupRow({ episodes }: { episodes: TEpisode[] }) {
   const title = `${episodes.length} new episodes`;
   return (
     <PodcastRow
-      id={podcast_id}
+      coverPath={coverPaths.podcast(podcast_id)}
+      href={{ pathname: "/podcasts/[id]", params: { id: podcast_id } }}
       imageUrl={podcast_image_url}
       label={`${title} from ${podcast_title}`}
       podcastTitle={podcast_title}

@@ -5,6 +5,7 @@ import type { TEpisode } from "@/api/types";
 import CoverRow from "@/components/CoverRow";
 import Sheet, { SheetError, SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
+import { coverPaths } from "@/covers/coverSource";
 
 /** An episode that can't be opened until someone subscribes to its podcast again. */
 export default function UnsubscribedRow({ episode }: { episode: TEpisode }) {
@@ -21,7 +22,7 @@ export default function UnsubscribedRow({ episode }: { episode: TEpisode }) {
     <>
       <CoverRow
         artworkUrl={image_url || podcast_image_url}
-        coverPath={`/episodes/${episode_id}/cover`}
+        coverPath={coverPaths.episode(episode_id)}
         label={`Options for ${title}`}
         onPress={() => setOpen(true)}
         podcastTitle={podcast_title}

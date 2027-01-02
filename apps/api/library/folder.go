@@ -3,9 +3,7 @@ package library
 import (
 	"errors"
 	"fmt"
-	"log"
 	"os"
-	"path"
 	"slices"
 	"strings"
 
@@ -27,19 +25,6 @@ var (
 	errMissing    = &Problem{"The folder for saved episodes is empty, but it shouldn't be. Is its drive connected?"}
 	errUnwritable = &Problem{"The server can't write to the folder for saved episodes. With Docker, it has to belong to user 1000."}
 )
-
-// Open returns an episode's file, or an error that matches os.ErrNotExist.
-func (l *Library) Open(saved models.SavedEpisode) (*os.File, error) {
-	if saved.Path == "" {
-		return nil, os.ErrNotExist
-	}
-	root, err := os.OpenRoot(l.dir)
-	if err != nil {
-		return nil, err
-	}
-	defer root.Close()
-	return root.Open(saved.Path)
-}
 
 // Check returns what's stopping episodes from being saved, if anything.
 func (l *Library) Check() *Problem {
@@ -81,35 +66,4 @@ func (l *Library) isEmpty() bool {
 	return err != nil || !slices.ContainsFunc(entries, func(entry os.DirEntry) bool {
 		return !strings.HasPrefix(entry.Name(), ".")
 	})
-}
-
-func (l *Library) removeFiles(paths ...string) {
-	root, err := os.OpenRoot(l.dir)
-	if err != nil {
-		log.Printf("Error opening the podcasts folder: %v", err)
-		return
-	}
-	defer root.Close()
-	for _, name := range paths {
-		if name == "" {
-			continue
-		}
-		if err := root.Remove(name); err != nil && !errors.Is(err, os.ErrNotExist) {
-			log.Printf("Error deleting a saved episode: %v", err)
-		}
-		root.Remove(path.Dir(name)) // This only works once it's empty.
-	}
-}
-
-// deletePartials cleans up after a crash.
-func (l *Library) deletePartials() {
-	entries, err := os.ReadDir(l.dir)
-	if err != nil {
-		return
-	}
-	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), marker) && strings.HasSuffix(entry.Name(), partialSuffix) {
-			l.removeFiles(entry.Name())
-		}
-	}
 }

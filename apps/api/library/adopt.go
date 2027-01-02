@@ -15,12 +15,6 @@ import (
 	"podfish/api/models"
 )
 
-// ErrTooLarge and ErrNotAudio are why a file can't be imported.
-var (
-	ErrNotAudio = errors.New("isn't audio")
-	ErrTooLarge = errors.New("is larger than 2 GB")
-)
-
 // CheckAudio returns the type of an audio file and its extension.
 func CheckAudio(file *os.File) (contentType, extension string, err error) {
 	info, err := file.Stat()
@@ -28,7 +22,7 @@ func CheckAudio(file *os.File) (contentType, extension string, err error) {
 		return "", "", err
 	}
 	if info.Size() > maxFileSize {
-		return "", "", ErrTooLarge
+		return "", "", errors.New("is larger than 2 GB")
 	}
 	start := make([]byte, 512)
 	count, err := file.ReadAt(start, 0)
@@ -41,7 +35,7 @@ func CheckAudio(file *os.File) (contentType, extension string, err error) {
 	}
 	contentType, extension = detectAudio(start[:count], claimed)
 	if contentType == "" {
-		return "", "", ErrNotAudio
+		return "", "", errors.New("isn't audio")
 	}
 	return contentType, extension, nil
 }
@@ -55,7 +49,7 @@ func (l *Library) CheckSpace(size int64) error {
 	if err != nil {
 		return err
 	}
-	if uint64(size) > free-l.minFree {
+	if free < l.minFree || uint64(size) > free-l.minFree {
 		return fmt.Errorf("there isn't enough space for another %.1f GB", float64(size)/1e9)
 	}
 	return nil
@@ -114,8 +108,7 @@ func (l *Library) AdoptImage(episodeID string, file io.ReadSeeker, extension str
 		Path      string
 		CoverPath string
 	}
-	err := l.db.Table("saved_episodes").Select("saved_episodes.path, podcasts.cover_path").
-		Joins("JOIN episodes ON episodes.episode_id = saved_episodes.episode_id").
+	err := savedEpisodes(l.db).Select("saved_episodes.path, podcasts.cover_path").
 		Joins("JOIN podcasts ON podcasts.podcast_id = episodes.podcast_id").
 		Where("saved_episodes.episode_id = ? AND saved_episodes.path <> ''", episodeID).
 		Take(&saved).Error
@@ -155,6 +148,19 @@ func (l *Library) AdoptCover(podcast *models.Podcast, file io.ReadSeeker, extens
 	return l.replaceCover(root, folder, podcast, file, extension)
 }
 
+// SavedIDs has the episodes of a podcast that we have files for.
+func (l *Library) SavedIDs(podcastID string) (map[string]bool, error) {
+	var episodeIDs []string
+	err := savedEpisodes(l.db).
+		Where("episodes.podcast_id = ? AND saved_episodes.path <> ''", podcastID).
+		Pluck("saved_episodes.episode_id", &episodeIDs).Error
+	saved := map[string]bool{}
+	for _, episodeID := range episodeIDs {
+		saved[episodeID] = true
+	}
+	return saved, err
+}
+
 // FindSame returns the title of an episode of a podcast that already has the same audio.
 func (l *Library) FindSame(podcastID string, file *os.File) (string, error) {
 	info, err := file.Stat()
@@ -162,8 +168,7 @@ func (l *Library) FindSame(podcastID string, file *os.File) (string, error) {
 		return "", err
 	}
 	var saved []struct{ Path, Title string }
-	err = l.db.Table("saved_episodes").Select("saved_episodes.path, episodes.title").
-		Joins("JOIN episodes ON episodes.episode_id = saved_episodes.episode_id").
+	err = savedEpisodes(l.db).Select("saved_episodes.path, episodes.title").
 		Where("episodes.podcast_id = ? AND saved_episodes.path <> '' AND saved_episodes.size = ?", podcastID, info.Size()).
 		Find(&saved).Error
 	if err != nil || len(saved) == 0 {

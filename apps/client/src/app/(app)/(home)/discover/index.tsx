@@ -6,7 +6,6 @@ import { useCanDiscover, useDiscoverSearch, usePopular } from "@/api/discover";
 import { useSubscriptions } from "@/api/podcasts";
 import type { TFoundPodcast, TPodcast } from "@/api/types";
 import Button from "@/components/Button";
-import CoverRow from "@/components/CoverRow";
 import Field from "@/components/Field";
 import Icon from "@/components/Icon";
 import LoadStatus from "@/components/LoadStatus";
@@ -15,8 +14,10 @@ import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import CategoryRow from "@/components/podcasts/CategoryRow";
 import ImportPodcasts from "@/components/podcasts/ImportPodcasts";
+import PodcastRow from "@/components/podcasts/PodcastRow";
 import PodcastTile from "@/components/podcasts/PodcastTile";
 import Text from "@/components/Text";
+import { coverPaths } from "@/covers/coverSource";
 import { useCoverGrid } from "@/hooks/useCoverGrid";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useSettled } from "@/hooks/useSettled";
@@ -66,7 +67,6 @@ function AddLink({ rss }: { rss: string }) {
 
 function Results({ words }: { words: string }) {
   const padding = usePagePadding();
-  const router = useRouter();
   const settledWords = useSettled(words, TYPING_MS);
   const query = useDiscoverSearch(isLink(settledWords) ? "" : settledWords);
   const { data: subscriptions } = useSubscriptions();
@@ -82,18 +82,16 @@ function Results({ words }: { words: string }) {
       renderItem={({ item }) => {
         const subscribed = findSubscribed(subscriptions, item.rss);
         return (
-          <CoverRow
-            artworkUrl={item.image_url}
-            coverPath={coverPath(item)}
+          <PodcastRow
+            coverPath={coverPaths.found(item)}
+            href={hrefFor(item, subscribed)}
+            imageUrl={item.image_url}
             label={item.title}
             mark={subscribed && <Icon color="accent" name="check" size={16} />}
-            onPress={() => router.push(hrefFor(item, subscribed))}
             podcastTitle={item.title}
             subtitle={[subscribed && "Subscribed", item.author].filter(Boolean).join(", ")}
             title={item.title}
-          >
-            <View style={{ alignItems: "center", width: 44 }}><Icon color="dim" name="chevron-right" /></View>
-          </CoverRow>
+          />
         );
       }}
       style={{ flex: 1 }}
@@ -131,7 +129,7 @@ function Popular() {
           numColumns={columns}
           renderItem={({ item }) => (
             <PodcastTile
-              coverPath={coverPath(item)}
+              coverPath={coverPaths.found(item)}
               href={hrefFor(item, findSubscribed(subscriptions, item.rss))}
               imageUrl={item.image_url}
               title={item.title}
@@ -155,10 +153,6 @@ function OtherWays() {
       <ImportPodcasts />
     </View>
   );
-}
-
-function coverPath({ cover_token }: TFoundPodcast) {
-  return `/discover/covers/${cover_token}`;
 }
 
 function hrefFor({ id }: TFoundPodcast, subscribed: TPodcast | undefined): Href {

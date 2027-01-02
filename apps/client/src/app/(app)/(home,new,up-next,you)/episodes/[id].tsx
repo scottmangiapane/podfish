@@ -13,11 +13,12 @@ import FormattedText from "@/components/FormattedText";
 import LoadStatus from "@/components/LoadStatus";
 import Text from "@/components/Text";
 import TextLink from "@/components/TextLink";
+import { coverPaths } from "@/covers/coverSource";
 import { formatDate } from "@/format";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useTrackPlayback } from "@/hooks/useTrackPlayback";
 import { plainText } from "@/html";
 import { useIsWide, usePagePadding, usePageTop } from "@/layout";
-import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { describeTime, progress } from "@/player/progress";
 
@@ -48,13 +49,12 @@ export default function Episode() {
 function Details({ episode }: { episode: TEpisodeDetails }) {
   const isWide = useIsWide();
   const track = toTrack(episode);
-  const isCurrent = playback.use((state) => state.track?.id === track.id);
-  const isPlaying = playback.use((state) => isCurrent && state.playing);
+  const { isPlaying, toggle } = useTrackPlayback(track);
   const saved = progress.use((state) => state.episodes[track.id]);
   const time = describeTime(track.duration, saved);
   return (
     <>
-      <CoverHeader path={`/episodes/${track.id}/cover`} title={track.podcastTitle} url={track.artworkUrl}>
+      <CoverHeader path={coverPaths.episode(track.id)} title={track.podcastTitle} url={track.artworkUrl}>
         <TextLink
           href={{ pathname: "/podcasts/[id]", params: { id: track.podcastId } }}
           label={track.podcastTitle}
@@ -68,7 +68,7 @@ function Details({ episode }: { episode: TEpisodeDetails }) {
         <Button
           icon={isPlaying ? "pause" : "play-arrow"}
           label={isPlaying ? "Pause" : saved?.position && !saved.played ? "Resume" : "Play"}
-          onPress={() => isCurrent ? playback.toggle() : playback.playTrack(track)}
+          onPress={toggle}
         />
         <EpisodeMenu track={track} />
         <DownloadMark episodeId={track.id} />

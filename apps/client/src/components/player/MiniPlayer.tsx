@@ -9,7 +9,7 @@ import { SwipeUp } from "@/components/player/Swipe";
 import ProgressBar from "@/components/ProgressBar";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
-import { saveCovers } from "@/covers/coverSource";
+import { coverPaths, saveCovers } from "@/covers/coverSource";
 import { formatDuration } from "@/format";
 import { useNavigation } from "@/layout";
 import { playback } from "@/player/playback";
@@ -65,7 +65,7 @@ export function MiniPlayerCard({ isCopy = false }: { isCopy?: boolean }) {
           <View aria-hidden>
             <Cover
               fades={!isCopy} // The real one is already showing it.
-              path={`/episodes/${track.id}/cover`}
+              path={coverPaths.episode(track.id)}
               radius="small"
               size={48}
               title={track.podcastTitle}

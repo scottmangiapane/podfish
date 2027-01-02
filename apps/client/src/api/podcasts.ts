@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { queryClient } from "@/api/queryClient";
+import { queryClient, refresh } from "@/api/queryClient";
 import { request } from "@/api/request";
 import type { TImportResult, TPodcast } from "@/api/types";
 import { queue } from "@/player/queue";
@@ -46,8 +46,7 @@ export function useCheckFeed() {
   return useMutation({
     mutationFn: ({ check, id }: { check: boolean; id: string }) =>
       request(`/podcasts/${id}`, { body: { check_feed: check }, method: "PUT" }),
-    onSettled: () =>
-      Promise.all(["episodes", "saving", "subscriptions"].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+    onSettled: () => refresh("episodes", "saving", "subscriptions"),
   });
 }
 
@@ -83,7 +82,7 @@ export function useUnsubscribe() {
 export function useResubscribe() {
   return useMutation({
     mutationFn: (id: string) => request<TPodcast>(`/subscriptions/${id}`, { method: "POST" }),
-    onSuccess: () => Promise.all([refreshSubscriptions(), queryClient.invalidateQueries({ queryKey: ["episodes"] })]),
+    onSuccess: () => Promise.all([refreshSubscriptions(), refresh("episodes")]),
   });
 }
 

@@ -1,8 +1,16 @@
 import { Image } from "expo-image";
 
+import { serverSource } from "@/api/serverSource";
+import type { TFoundPodcast } from "@/api/types";
 import { loadCoverColor } from "@/covers/coverColors";
 import type { TTrack } from "@/player/Player";
-import { serverSource } from "@/serverSource";
+
+/** Where our copies of covers are, for coverSource. */
+export const coverPaths = {
+  episode: (id: string) => `/episodes/${id}/cover`,
+  found: ({ cover_token }: TFoundPodcast) => `/discover/covers/${cover_token}`,
+  podcast: (id: string) => `/subscriptions/${id}/cover`,
+};
 
 /** The path is of the copy on our server. The original's address only tells us when the cover changes, even if it's just a new image at the same one. */
 export function coverSource(path: string, url: string, size: "large" | "small") {
@@ -22,7 +30,7 @@ function hash(text: string) {
 export async function saveCovers(track: TTrack) {
   const { artworkUrl, id } = track;
   if (!artworkUrl) return;
-  const path = `/episodes/${id}/cover`;
+  const path = coverPaths.episode(id);
   await Promise.allSettled([
     loadCoverColor(track),
     Image.loadAsync(coverSource(path, artworkUrl, "small")),

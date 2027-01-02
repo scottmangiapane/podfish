@@ -1,12 +1,12 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from "expo-audio";
 import { Platform } from "react-native";
 
+import type { TSource } from "@/api/serverSource";
 import { downloads } from "@/player/downloads";
 import { headphones } from "@/player/headphones";
 import { getLockScreenCover } from "@/player/lockScreenCover";
 import { SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS, type TPlayer, type TPlayerStatus, type TTrack } from "@/player/Player";
 import { audioSources } from "@/player/sources";
-import type { TSource } from "@/serverSource";
 
 const END_SECONDS = 5; // How much to play if the audio has become too short to go back to the same place.
 

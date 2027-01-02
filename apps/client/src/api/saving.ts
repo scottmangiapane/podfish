@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 
-import { queryClient } from "@/api/queryClient";
+import { refresh } from "@/api/queryClient";
 import { request } from "@/api/request";
 import type { TSaveMode, TSaving } from "@/api/types";
 
@@ -55,5 +55,5 @@ export function useRetrySaving() {
 }
 
 function refreshSaving() {
-  return Promise.all(["episodes", "saving", "subscriptions"].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+  return refresh("episodes", "saving", "subscriptions");
 }

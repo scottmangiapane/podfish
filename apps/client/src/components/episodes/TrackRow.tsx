@@ -4,6 +4,7 @@ import CoverRow from "@/components/CoverRow";
 import DownloadMark from "@/components/episodes/DownloadMark";
 import EpisodeSheet from "@/components/episodes/EpisodeSheet";
 import PlayEpisodeButton from "@/components/episodes/PlayEpisodeButton";
+import { coverPaths } from "@/covers/coverSource";
 import { formatDate, formatDuration } from "@/format";
 import type { TTrack } from "@/player/Player";
 import { describeTime, progress, realDuration } from "@/player/progress";
@@ -25,7 +26,7 @@ export default function TrackRow({ children, date, showProgress = false, track }
     <>
       <CoverRow
         artworkUrl={track.artworkUrl}
-        coverPath={`/episodes/${track.id}/cover`}
+        coverPath={coverPaths.episode(track.id)}
         label={`Options for ${track.title}`}
         mark={<DownloadMark episodeId={track.id} />}
         onPress={() => setOpen(true)}

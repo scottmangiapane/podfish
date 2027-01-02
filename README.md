@@ -145,6 +145,7 @@ Where things are in `apps/api`:
 
 Where things are in `apps/client`:
 
+- `src`: what everything shares is at the top, such as the session, the theme, and the layout for different screens.
 - `src/app`: the pages. The folders match their addresses, and the ones in parentheses are tabs.
 - `src/components`: what the pages are made of. Parts that are used all over are at the top, and the rest are grouped by what they show.
 - `src/api`: requests to the server, along with their types.

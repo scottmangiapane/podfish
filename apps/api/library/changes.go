@@ -29,8 +29,7 @@ func (l *Library) Remove(episodeID string) error {
 		models.SavedEpisode
 		PodcastID string
 	}
-	err := l.db.Table("saved_episodes").Select("saved_episodes.*, episodes.podcast_id").
-		Joins("JOIN episodes ON episodes.episode_id = saved_episodes.episode_id").
+	err := savedEpisodes(l.db).Select("saved_episodes.*, episodes.podcast_id").
 		Where("saved_episodes.episode_id = ?", episodeID).
 		Find(&saved).Error
 	if err != nil || saved.EpisodeID == "" {

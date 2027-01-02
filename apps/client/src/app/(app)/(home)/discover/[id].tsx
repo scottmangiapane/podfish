@@ -11,6 +11,7 @@ import Message from "@/components/Message";
 import Page from "@/components/Page";
 import PodcastIntro from "@/components/podcasts/PodcastIntro";
 import Text from "@/components/Text";
+import { coverPaths } from "@/covers/coverSource";
 import { formatCount, formatDate, formatDuration } from "@/format";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useSubscribe } from "@/hooks/useSubscribe";
@@ -38,7 +39,7 @@ export default function PodcastPreview() {
     >
       <PodcastIntro
         author={podcast.author}
-        coverPath={`/discover/covers/${podcast.cover_token}`}
+        coverPath={coverPaths.found(podcast)}
         description={data?.description ?? ""}
         imageUrl={podcast.image_url}
         onCollapse={() => scroll.current?.scrollTo({ animated: false, y: 0 })}

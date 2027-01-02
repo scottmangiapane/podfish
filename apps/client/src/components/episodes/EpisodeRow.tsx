@@ -10,6 +10,7 @@ import Icon from "@/components/Icon";
 import RowTouchable from "@/components/RowTouchable";
 import Text from "@/components/Text";
 import { formatDate, formatDuration } from "@/format";
+import { useTrackPlayback } from "@/hooks/useTrackPlayback";
 import { playback } from "@/player/playback";
 import { toTrack } from "@/player/Player";
 import { progress, realDuration } from "@/player/progress";
@@ -18,8 +19,7 @@ import { useColors } from "@/theme";
 export default function EpisodeRow({ episode }: { episode: TEpisode }) {
   const colors = useColors();
   const track = toTrack(episode);
-  const isCurrent = playback.use((state) => state.track?.id === episode.episode_id);
-  const isPlaying = playback.use((state) => isCurrent && state.playing);
+  const { isCurrent, isPlaying } = useTrackPlayback(track);
   const wasPlayed = progress.use((state) => state.episodes[episode.episode_id]?.played ?? false);
   const played = wasPlayed && !isPlaying;
   const savedPosition = progress.use((state) => state.episodes[episode.episode_id]?.position ?? 0);

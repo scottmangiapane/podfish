@@ -14,6 +14,7 @@ import SpeedButton from "@/components/player/SpeedButton";
 import { SwipeDown, useSlideDown } from "@/components/player/Swipe";
 import VolumeControl from "@/components/player/VolumeControl";
 import Text from "@/components/Text";
+import { coverPaths } from "@/covers/coverSource";
 import { useLeavePlayer } from "@/hooks/useLeavePlayer";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useHasPlayBar } from "@/layout";
@@ -46,7 +47,7 @@ export default function Player() {
   if (!track || isHidden) return null;
 
   const cover = coverSize >= MIN_COVER && (
-    <Cover large path={`/episodes/${track.id}/cover`} radius="large" size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
+    <Cover large path={coverPaths.episode(track.id)} radius="large" size={coverSize} title={track.podcastTitle} url={track.artworkUrl} />
   );
   const controls = (
     <>

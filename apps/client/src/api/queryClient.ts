@@ -28,6 +28,11 @@ connection.subscribe(() => {
   void queryClient.refetchQueries({ predicate: isUnanswered, type: "active" });
 });
 
+/** Reloads everything whose key starts with one of these. */
+export function refresh(...keys: string[]) {
+  return Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+}
+
 function isUnanswered({ state: { error } }: Query) {
   return error instanceof ApiError && error.status === 0;
 }

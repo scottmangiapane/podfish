@@ -1,9 +1,7 @@
 package library
 
 import (
-	"errors"
 	"fmt"
-	"os"
 	"path"
 	"strings"
 	"time"
@@ -15,7 +13,10 @@ import (
 	"podfish/api/models"
 )
 
-const shortIDLength = 8
+const (
+	maxNameBytes  = 150 // Most file systems allow 255, and there's a date and an extension too.
+	shortIDLength = 8
+)
 
 // withID keeps names apart, and makes it clear which one is which.
 func withID(name, id string) string {
@@ -57,9 +58,8 @@ func (l *Library) folder(podcastID string) (string, error) {
 // It can't be used if it's shared with another podcast.
 func oldFolder(tx *gorm.DB, podcastID string) (string, error) {
 	var saved []struct{ Path, PodcastID string }
-	err := tx.Table("saved_episodes").
+	err := savedEpisodes(tx).
 		Select("saved_episodes.path, episodes.podcast_id").
-		Joins("JOIN episodes ON episodes.episode_id = saved_episodes.episode_id").
 		Where("saved_episodes.path <> ''").
 		Find(&saved).Error
 	if err != nil {
@@ -94,31 +94,6 @@ func audioName(folder, episodeID, title string, publishedAt time.Time) string {
 
 // isKnown is false for episodes without a date, which are in 1970 to keep their order.
 func isKnown(publishedAt time.Time) bool { return publishedAt.Year() > 1970 }
-
-// reserveName finds a name that isn't in use, and creates an empty file there so
-// that nothing else takes it. The current file, if any, can be replaced.
-func reserveName(root *os.Root, base, extension, current string) (string, error) {
-	if err := root.MkdirAll(path.Dir(base), 0o755); err != nil {
-		return "", err
-	}
-	for i := 1; ; i++ {
-		name := base + extension
-		if i > 1 {
-			name = fmt.Sprintf("%s (%d)%s", base, i, extension)
-		}
-		if name == current {
-			return name, nil // Replaces the old copy.
-		}
-		file, err := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
-		if errors.Is(err, os.ErrExist) {
-			continue
-		}
-		if err != nil {
-			return "", err
-		}
-		return name, file.Close()
-	}
-}
 
 // cleanName makes a title from a feed safe to use as a file name, including on
 // network drives that are shared with Windows.

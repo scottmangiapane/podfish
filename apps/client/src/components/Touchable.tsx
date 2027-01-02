@@ -1,13 +1,8 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 
-import PressLayer from "@/components/PressLayer";
+import PressLayer, { type TTouchState } from "@/components/PressLayer";
 import type { TColors } from "@/theme";
-
-export interface TTouchState {
-  hovered?: boolean; // Only browsers have this.
-  pressed: boolean;
-}
 
 const PRESS_DELAY = 100; // Starting to scroll or swipe shouldn't look like a press. Quick taps still show up at the end.
 

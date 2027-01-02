@@ -78,6 +78,16 @@ func (ctl *Controller) setCover(episode *listedEpisode) {
 	episode.PodcastImageURL = ctl.covers.Address(episode.PodcastImageURL)
 }
 
+func (ctl *Controller) sendEpisodes(c *gin.Context, action string, query *gorm.DB) {
+	episodes := []listedEpisode{}
+	if err := query.Find(&episodes).Error; err != nil {
+		middleware.AbortInternal(c, action, err)
+		return
+	}
+	ctl.setCovers(episodes)
+	c.JSON(http.StatusOK, episodes)
+}
+
 type episodesQuery struct {
 	Cursor    string `form:"cursor"`
 	Limit     int    `form:"limit,default=50" binding:"min=1,max=200"`
@@ -128,13 +138,7 @@ func (ctl *Controller) GetEpisodes(c *gin.Context) {
 		query = query.Where("episodes.episode_id IN ?", ids)
 	}
 
-	episodes := []listedEpisode{}
-	if err := query.Limit(req.Limit).Find(&episodes).Error; err != nil {
-		middleware.AbortInternal(c, "get episodes", err)
-		return
-	}
-	ctl.setCovers(episodes)
-	c.JSON(http.StatusOK, episodes)
+	ctl.sendEpisodes(c, "get episodes", query.Limit(req.Limit))
 }
 
 // @Tags episodes
@@ -143,21 +147,14 @@ func (ctl *Controller) GetEpisodes(c *gin.Context) {
 // @Success 200 {object} []controllers.listedEpisode
 func (ctl *Controller) GetNewEpisodes(c *gin.Context) {
 	userID := middleware.GetUserID(c)
-	episodes := []listedEpisode{}
-	err := listEpisodes(ctl.db, userID).
+	query := listEpisodes(ctl.db, userID).
 		Joins("LEFT JOIN progress ON progress.episode_id = episodes.episode_id AND progress.user_id = ?", userID).
 		Where("NOT subscriptions.hide_new").
 		Where("episodes.published_at > ?", database.Now().Add(-newEpisodeAge)).
 		Where("progress.episode_id IS NULL OR (progress.position = 0 AND NOT progress.played)").
 		Order("episodes.published_at DESC, episodes.episode_id DESC").
-		Limit(maxListedEpisodes).
-		Find(&episodes).Error
-	if err != nil {
-		middleware.AbortInternal(c, "get new episodes", err)
-		return
-	}
-	ctl.setCovers(episodes)
-	c.JSON(http.StatusOK, episodes)
+		Limit(maxListedEpisodes)
+	ctl.sendEpisodes(c, "get new episodes", query)
 }
 
 // @Tags episodes
@@ -166,19 +163,12 @@ func (ctl *Controller) GetNewEpisodes(c *gin.Context) {
 // @Success 200 {object} []controllers.listedEpisode
 func (ctl *Controller) GetInProgressEpisodes(c *gin.Context) {
 	userID := middleware.GetUserID(c)
-	episodes := []listedEpisode{}
-	err := listEpisodes(ctl.db, userID).
+	query := listEpisodes(ctl.db, userID).
 		Joins("JOIN progress ON progress.episode_id = episodes.episode_id AND progress.user_id = ?", userID).
 		Where("progress.position > 0 AND NOT progress.played").
 		Order("progress.updated_at DESC, episodes.episode_id").
-		Limit(maxListedEpisodes).
-		Find(&episodes).Error
-	if err != nil {
-		middleware.AbortInternal(c, "get episodes in progress", err)
-		return
-	}
-	ctl.setCovers(episodes)
-	c.JSON(http.StatusOK, episodes)
+		Limit(maxListedEpisodes)
+	ctl.sendEpisodes(c, "get episodes in progress", query)
 }
 
 // @Tags episodes
@@ -217,8 +207,7 @@ func (ctl *Controller) GetNextEpisodes(c *gin.Context) {
 		return
 	}
 	userID := middleware.GetUserID(c)
-	episodes := []listedEpisode{}
-	err := ctl.db.
+	query := ctl.db.
 		Table("(?) AS listed", listEpisodes(ctl.db, userID).
 			Select(listedColumns+", (episodes.published_at, episodes.episode_id) > (?, ?) AS is_newer", episode.PublishedAt, episode.EpisodeID).
 			Joins("LEFT JOIN progress ON progress.episode_id = episodes.episode_id AND progress.user_id = ?", userID).
@@ -228,14 +217,8 @@ func (ctl *Controller) GetNextEpisodes(c *gin.Context) {
 		Order(`is_newer DESC,
 			CASE WHEN is_newer THEN published_at END, CASE WHEN is_newer THEN episode_id END,
 			published_at DESC, episode_id DESC`).
-		Limit(maxNextEpisodes).
-		Find(&episodes).Error
-	if err != nil {
-		middleware.AbortInternal(c, "get next episodes", err)
-		return
-	}
-	ctl.setCovers(episodes)
-	c.JSON(http.StatusOK, episodes)
+		Limit(maxNextEpisodes)
+	ctl.sendEpisodes(c, "get next episodes", query)
 }
 
 func (ctl *Controller) findEpisode(c *gin.Context, id string) (*models.Episode, bool) {

@@ -1,5 +1,5 @@
+import { serverSource, type TSource } from "@/api/serverSource";
 import type { TTrack } from "@/player/Player";
-import { serverSource, type TSource } from "@/serverSource";
 
 /** Where an episode's audio can come from, best first. */
 export function audioSources(track: TTrack): TSource[] {

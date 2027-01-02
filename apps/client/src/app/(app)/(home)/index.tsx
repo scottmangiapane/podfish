@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useRef } from "react";
 import { FlatList, View } from "react-native";
 
-import { useAddHref } from "@/api/discover";
+import { useCanDiscover } from "@/api/discover";
 import { useSubscriptions } from "@/api/podcasts";
 import Button from "@/components/Button";
 import IconButton from "@/components/IconButton";
@@ -11,6 +11,7 @@ import OfflineBar from "@/components/OfflineBar";
 import { PageHeader } from "@/components/Page";
 import PodcastTile from "@/components/podcasts/PodcastTile";
 import Text from "@/components/Text";
+import { coverPaths } from "@/covers/coverSource";
 import { useCoverGrid } from "@/hooks/useCoverGrid";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
@@ -19,7 +20,7 @@ import { podcastName } from "@/podcasts/podcasts";
 import { search } from "@/search";
 
 export default function Podcasts() {
-  const addHref = useAddHref();
+  const addHref = useCanDiscover() ? "/discover" : "/add";
   const hasSidebarSearch = useNavigation() === "sidebar";
   const padding = usePagePadding();
   const router = useRouter();
@@ -66,7 +67,7 @@ export default function Podcasts() {
           ref={list}
           renderItem={({ item }) => (
             <PodcastTile
-              coverPath={`/subscriptions/${item.podcast_id}/cover`}
+              coverPath={coverPaths.podcast(item.podcast_id)}
               href={{ pathname: "/podcasts/[id]", params: { id: item.podcast_id } }}
               imageUrl={item.image_url}
               title={podcastName(item)}

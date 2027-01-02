@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { queryClient } from "@/api/queryClient";
+import { refresh } from "@/api/queryClient";
 import { request } from "@/api/request";
 import type { TDevice, TInvite, TUser } from "@/api/types";
 
@@ -21,7 +21,7 @@ export function useDevices() {
 export function useSignOutDevice() {
   return useMutation({
     mutationFn: (id: string) => request(`/sessions/${id}`, { method: "DELETE" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["devices"] }),
+    onSuccess: () => refresh("devices"),
   });
 }
 
@@ -32,7 +32,7 @@ export function useUsers() {
 export function useRemoveUser() {
   return useMutation({
     mutationFn: (id: string) => request(`/users/${id}`, { method: "DELETE" }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
+    onSettled: () => refresh("users"),
   });
 }
 
@@ -40,7 +40,7 @@ export function useTrustUser() {
   return useMutation({
     mutationFn: ({ id, trusted }: { id: string; trusted: boolean }) =>
       request(`/users/${id}`, { body: { is_trusted: trusted }, method: "PUT" }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
+    onSettled: () => refresh("users"),
   });
 }
 
@@ -51,7 +51,7 @@ export function useInvites() {
 export function useCancelInvite() {
   return useMutation({
     mutationFn: (id: string) => request(`/invites/${id}`, { method: "DELETE" }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["invites"] }),
+    onSettled: () => refresh("invites"),
   });
 }
 
@@ -63,6 +63,6 @@ export function useCreateLink() {
       const { url } = await request<{ url: string }>(path, { method: "POST" });
       return { url, user };
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["invites"] }),
+    onSuccess: () => refresh("invites"),
   });
 }

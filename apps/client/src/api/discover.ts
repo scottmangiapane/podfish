@@ -1,5 +1,4 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { Href } from "expo-router";
 
 import { queryClient } from "@/api/queryClient";
 import { ApiError, request } from "@/api/request";
@@ -19,11 +18,6 @@ async function getStatus() {
     if (error instanceof ApiError && error.status === 404) return { is_enabled: false }; // The server is older.
     throw error;
   }
-}
-
-/** The page for adding podcasts. */
-export function useAddHref(): Href {
-  return useCanDiscover() ? "/discover" : "/add";
 }
 
 export function useDiscoverSearch(words: string) {

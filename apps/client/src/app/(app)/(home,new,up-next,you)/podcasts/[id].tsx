@@ -16,6 +16,7 @@ import PodcastIntro from "@/components/podcasts/PodcastIntro";
 import PodcastMenu from "@/components/podcasts/PodcastMenu";
 import Text from "@/components/Text";
 import Touchable from "@/components/Touchable";
+import { coverPaths } from "@/covers/coverSource";
 import { formatCount } from "@/format";
 import { useGoBack } from "@/hooks/useGoBack";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -95,7 +96,7 @@ function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast, schedule
     <View style={{ gap: 20, paddingBottom: 20, paddingTop: pageTop }}>
       <PodcastIntro
         author={podcast.author}
-        coverPath={`/subscriptions/${podcast.podcast_id}/cover`}
+        coverPath={coverPaths.podcast(podcast.podcast_id)}
         description={podcast.description}
         imageUrl={podcast.image_url}
         onCollapse={onCollapse}

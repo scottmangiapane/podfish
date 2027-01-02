@@ -15,7 +15,6 @@ import (
 
 const (
 	maxFileSize  = 2 << 30
-	maxNameBytes = 150 // Most file systems allow 255, and there's a date and an extension too.
 	stallTimeout = time.Minute
 )
 

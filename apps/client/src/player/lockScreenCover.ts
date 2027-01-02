@@ -2,13 +2,13 @@ import { Directory, File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
 import { Platform } from "react-native";
 
-import { coverSource } from "@/covers/coverSource";
+import { coverPaths, coverSource } from "@/covers/coverSource";
 import type { TTrack } from "@/player/Player";
 
 /** The lock screen can't send our token, so native apps give it a file instead. */
 export async function getLockScreenCover(track: TTrack) {
   if (!track.artworkUrl) return undefined;
-  const { cacheKey, headers, uri } = coverSource(`/episodes/${track.id}/cover`, track.artworkUrl, "large");
+  const { cacheKey, headers, uri } = coverSource(coverPaths.episode(track.id), track.artworkUrl, "large");
   if (Platform.OS === "web") return uri;
 
   try {

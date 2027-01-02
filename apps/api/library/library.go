@@ -118,6 +118,12 @@ func (l *Library) addAutomatic() error {
 		ON CONFLICT DO NOTHING`, database.Now(), models.SaveAll, models.SaveNew).Error
 }
 
+// savedEpisodes also has the rest of what we know about each episode.
+func savedEpisodes(db *gorm.DB) *gorm.DB {
+	return db.Table("saved_episodes").
+		Joins("JOIN episodes ON episodes.episode_id = saved_episodes.episode_id")
+}
+
 type job struct {
 	models.SavedEpisode
 	AudioURL    string
@@ -130,9 +136,8 @@ func (l *Library) next() (*job, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	var jobs []job
-	err := l.db.Table("saved_episodes").
+	err := savedEpisodes(l.db).
 		Select("saved_episodes.*, episodes.audio_url, episodes.podcast_id, episodes.published_at, episodes.title").
-		Joins("JOIN episodes ON episodes.episode_id = saved_episodes.episode_id").
 		Where("saved_episodes.next_attempt_at <= ?", database.Now()).
 		Order("saved_episodes.is_manual DESC, episodes.published_at DESC").
 		Limit(concurrency + 1).
