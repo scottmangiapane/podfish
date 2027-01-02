@@ -1,6 +1,6 @@
 import { Link, useRouter } from "expo-router";
 import { useEffect } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import Cover from "@/components/Cover";
 import IconButton from "@/components/IconButton";
@@ -15,6 +15,9 @@ import { useNavigation } from "@/layout";
 import { playback } from "@/player/playback";
 import { SKIP_FORWARD_SECONDS } from "@/player/Player";
 import { RADIUS, useColors } from "@/theme";
+
+// Browsers ignore "box-none" unless it's in a style sheet, and then the row blocks the link behind it.
+const styles = StyleSheet.create({ touchesGoThrough: { pointerEvents: "box-none" } });
 
 export default function MiniPlayer() {
   const router = useRouter();
@@ -56,7 +59,7 @@ export function MiniPlayerCard({ isCopy = false }: { isCopy?: boolean }) {
           style={{ borderRadius: RADIUS.medium, inset: 0, position: "absolute" }}
         />
       </Link>
-      <View style={{ alignItems: "center", flexDirection: "row", padding: 8, pointerEvents: "box-none" }}>
+      <View style={[{ alignItems: "center", flexDirection: "row", padding: 8 }, styles.touchesGoThrough]}>
         <View style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12, pointerEvents: "none" }}>
           {/* Screen readers get these from the link. */}
           <View aria-hidden>
