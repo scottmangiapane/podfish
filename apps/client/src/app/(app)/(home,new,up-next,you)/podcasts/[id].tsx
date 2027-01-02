@@ -102,6 +102,7 @@ function PodcastHeader({ isOldestFirst, onCollapse, onReverse, podcast, schedule
         title={title}
       />
       {isOutdated(podcast) && <Message error={new Error(`Couldn't check for new episodes: ${podcast.last_sync_error}`)} />}
+      {podcast.check_feed === false && <Text color="dim" size={14}>{"This podcast isn't checked for new episodes."}</Text>}
       <Message error={unsubscribe.error} />
       <View style={{ alignItems: "center", flexDirection: "row", gap: 8 }}>
         <Button icon="check" label="Subscribed" loading={unsubscribe.isPending} onPress={() => setConfirming(true)} variant="secondary" />

@@ -14,7 +14,7 @@ export interface TInvite {
 
 export interface TPodcast {
   podcast_id: string;
-  rss: string;
+  rss: string; // Empty if nobody knows it.
   title: string;
   author: string;
   description: string;
@@ -23,6 +23,7 @@ export interface TPodcast {
   last_sync_error: string;
   episode_count?: number; // Older servers don't send it.
   hide_new: boolean;
+  check_feed?: boolean; // Older servers don't send it, and always do.
   save_mode: TSaveMode;
 }
 
@@ -68,6 +69,7 @@ export interface TPlayedEpisode extends TEpisode {
 export interface TEpisodeDetails extends TEpisode {
   description: string; // HTML
   in_feed: boolean;
+  is_last_copy?: boolean; // It's saved on the server, but may not be available anywhere else.
 }
 
 export interface TDevice {
@@ -100,5 +102,7 @@ export interface TSavedPodcast {
   failed: number;
   error: string;
   bytes: number;
-  removed: number; // Saved ones that are no longer in the feed.
+  removed: number; // Saved ones that may not be available anywhere else.
+  check_feed: boolean;
+  has_feed: boolean;
 }

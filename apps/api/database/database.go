@@ -17,7 +17,9 @@ import (
 )
 
 //go:embed migrations/*.sql
-var migrations embed.FS
+var embedded embed.FS
+
+var migrations fs.FS = embedded
 
 // Close moves everything into the main database file. Until then, recent changes
 // are in a second file, which is easy to miss when making a backup.
@@ -89,7 +91,7 @@ func runMigrations(db *gorm.DB) error {
 			if count > 0 {
 				continue
 			}
-			sql, err := migrations.ReadFile(file)
+			sql, err := fs.ReadFile(migrations, file)
 			if err != nil {
 				return err
 			}

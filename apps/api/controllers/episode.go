@@ -37,6 +37,9 @@ type listedEpisode struct {
 	// These are only in the history.
 	ListenedAt    *time.Time `json:"listened_at,omitempty"`
 	NotSubscribed bool       `json:"not_subscribed,omitempty"`
+
+	// This is only in the details.
+	IsLastCopy bool `json:"is_last_copy,omitempty"` // It's saved, but may not be available anywhere else.
 }
 
 type episodeDetails struct {
@@ -189,6 +192,8 @@ func (ctl *Controller) GetEpisode(c *gin.Context) {
 	}
 	details := episodeDetails{Description: episode.Description, InFeed: episode.InFeed}
 	err := listEpisodes(ctl.db, middleware.GetUserID(c)).
+		Select(listedColumns+`, COALESCE(saved_episodes.path <> '', FALSE)
+			AND NOT (episodes.in_feed AND podcasts.check_feed) AS is_last_copy`).
 		Where("episodes.episode_id = ?", episode.EpisodeID).
 		Take(&details.listedEpisode).Error
 	if err != nil {

@@ -2,6 +2,9 @@ package models
 
 import "time"
 
+// UnknownGUID starts the IDs of imported episodes that came without one.
+const UnknownGUID = "podfish:"
+
 type Episode struct {
 	EpisodeID   string    `json:"episode_id" gorm:"primaryKey"`
 	PodcastID   string    `json:"podcast_id"`

@@ -103,7 +103,11 @@ func (l *Library) download(ctx context.Context, job *job) (*models.SavedEpisode,
 		return nil, err
 	}
 
-	name, err := reserveName(root, job, extension)
+	folder, err := l.folder(job.PodcastID)
+	if err != nil {
+		return nil, err
+	}
+	name, err := reserveName(root, audioName(folder, job.EpisodeID, job.Title, job.PublishedAt), extension, job.Path)
 	if err != nil {
 		return nil, errUnwritable
 	}

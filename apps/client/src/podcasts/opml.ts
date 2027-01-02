@@ -3,7 +3,7 @@ import { podcastName } from "@/podcasts/podcasts";
 
 /** Makes a file that other podcast apps can import. */
 export function toOPML(podcasts: Pick<TPodcast, "rss" | "title">[]) {
-  const outlines = podcasts.map((podcast) => {
+  const outlines = podcasts.filter(({ rss }) => rss).map((podcast) => {
     const name = escape(podcastName(podcast));
     return `    <outline type="rss" text="${name}" title="${name}" xmlUrl="${escape(podcast.rss)}"/>\n`;
   });

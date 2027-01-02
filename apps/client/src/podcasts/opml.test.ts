@@ -8,4 +8,5 @@ test("exported podcasts are escaped", () => {
 
 test("podcasts without a title use their address", () => {
   expect(toOPML([{ rss: "https://example.com/feed", title: "" }])).toContain('text="https://example.com/feed"');
+  expect(toOPML([{ rss: "", title: "No address" }])).not.toContain("<outline");
 });

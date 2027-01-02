@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"podfish/api/internal/testdb"
+	"podfish/api/models"
 )
 
 func pngOf(t *testing.T, width, height int) []byte {
@@ -169,5 +170,38 @@ func TestDeleteUnused(t *testing.T) {
 	entries, _ := os.ReadDir(store.dir)
 	if len(entries) != 1 || entries[0].Name() != "recent.jpg" {
 		t.Fatalf("got %v, want only recent.jpg", entries)
+	}
+}
+
+func TestSavedCoversAreKept(t *testing.T) {
+	store := newStore(t)
+	now := time.Now()
+	for _, value := range []any{
+		&models.Podcast{PodcastID: "p", RSS: "p", ImageURL: "podcast"},
+		&models.Episode{EpisodeID: "saved", PodcastID: "p", GUID: "1", ImageURL: "saved"},
+		&models.Episode{EpisodeID: "other", PodcastID: "p", GUID: "2", ImageURL: "other"},
+		&models.SavedEpisode{EpisodeID: "saved", Path: "x.mp3"},
+	} {
+		if err := store.db.Create(value).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := now.Add(-2 * keepUnused)
+	for _, url := range []string{"podcast", "saved", "other"} {
+		for _, size := range []Size{Small, Large} {
+			if err := errors.Join(os.WriteFile(store.path(url, size), []byte("x"), 0o600), os.Chtimes(store.path(url, size), old, old)); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := store.DeleteUnused(); err != nil {
+		t.Fatal(err)
+	}
+	for url, want := range map[string]bool{"podcast": true, "saved": true, "other": false} {
+		for _, size := range []Size{Small, Large} {
+			if _, err := os.Stat(store.path(url, size)); (err == nil) != want {
+				t.Errorf("%s: kept is %v, want %v", url, err == nil, want)
+			}
+		}
 	}
 }

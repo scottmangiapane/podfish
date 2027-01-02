@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 	"time"
 
 	"podfish/api/database"
@@ -45,6 +46,9 @@ func (s *Store) loadVersions() error {
 // recheckIfDue looks for a new image in the background. Until it's ready, or if
 // anything goes wrong, we keep using the one we have.
 func (s *Store) recheckIfDue(url string) {
+	if strings.HasPrefix(url, importedPrefix) {
+		return
+	}
 	cover := models.Cover{URL: url}
 	if err := s.db.Limit(1).Find(&cover, "url = ?", url).Error; err != nil {
 		log.Printf("Error checking the age of a cover: %v", err)

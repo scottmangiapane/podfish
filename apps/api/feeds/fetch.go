@@ -37,7 +37,8 @@ type response struct {
 	notModified  bool
 }
 
-func normalizeURL(input string) (string, error) {
+// NormalizeURL returns a feed's address the way that it's saved.
+func NormalizeURL(input string) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(input))
 	if err != nil || u.Hostname() == "" || len(input) > 2048 {
 		return "", errInvalidURL

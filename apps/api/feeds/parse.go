@@ -38,6 +38,9 @@ func newDescriptionPolicy() *bluemonday.Policy {
 	return policy
 }
 
+// CleanDescription only keeps basic formatting.
+func CleanDescription(html string) string { return descriptionPolicy.Sanitize(html) }
+
 func parse(body []byte) (*parsedFeed, error) {
 	feed, err := gofeed.NewParser().Parse(bytes.NewReader(body))
 	if err != nil {

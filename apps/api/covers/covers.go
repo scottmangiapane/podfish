@@ -224,15 +224,20 @@ func (s *Store) write(path string, data []byte) error {
 	return err
 }
 
-// DeleteUnused removes covers that nobody has looked at in a while.
+// DeleteUnused removes covers that nobody has looked at in a while, except for
+// those of saved episodes. Their originals may be gone.
 func (s *Store) DeleteUnused() error {
 	entries, err := os.ReadDir(s.dir)
 	if err != nil {
 		return err
 	}
+	saved, err := s.saved()
+	if err != nil {
+		return err
+	}
 	for _, entry := range entries {
 		info, err := entry.Info()
-		if err != nil || info.IsDir() || time.Since(info.ModTime()) < keepUnused {
+		if err != nil || info.IsDir() || time.Since(info.ModTime()) < keepUnused || saved[entry.Name()] {
 			continue
 		}
 		if err := os.Remove(filepath.Join(s.dir, entry.Name())); err != nil && !errors.Is(err, os.ErrNotExist) {

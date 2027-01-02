@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Podfish archive",
+  "description": "A podcast and its downloaded episodes. See archives.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "podcast", "episodes"],
+  "properties": {
+    "version": { "const": 1 },
+    "podcast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "rss"],
+      "properties": {
+        "title": { "type": "string", "pattern": "\\S" },
+        "rss": {
+          "description": "The feed's address, or null if it's unknown. Never make one up.",
+          "type": ["string", "null"],
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://"
+        },
+        "check_feed": {
+          "description": "Whether to check the feed for new episodes. True by default if there's an address.",
+          "type": "boolean"
+        },
+        "author": { "type": "string" },
+        "description": { "description": "Can have basic HTML.", "type": "string" },
+        "cover": { "description": "An image file.", "type": "string" }
+      }
+    },
+    "episodes": {
+      "description": "If any dates are unknown, the oldest come first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "title", "published"],
+        "properties": {
+          "file": { "description": "An audio file, inside of the podcast's folder.", "type": "string", "minLength": 1 },
+          "title": { "type": "string", "pattern": "\\S" },
+          "published": {
+            "description": "A time with a time zone, only a day, or null if it's unknown. Never make one up.",
+            "type": ["string", "null"],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2}))?$"
+          },
+          "guid": { "description": "The feed's ID for the episode. Never make one up.", "type": "string" },
+          "duration": { "description": "In seconds.", "type": "integer", "minimum": 0 },
+          "description": { "description": "Can have basic HTML.", "type": "string" },
+          "image": { "description": "An image file, if it's different from the cover.", "type": "string" }
+        }
+      }
+    }
+  }
+}

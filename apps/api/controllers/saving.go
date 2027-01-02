@@ -19,7 +19,9 @@ type savedPodcast struct {
 	Failed    int    `json:"failed"`
 	Error     string `json:"error"`   // from one of the failures
 	Bytes     int64  `json:"bytes"`   // used by all of its files
-	Removed   int    `json:"removed"` // saved episodes that are no longer in the feed
+	Removed   int    `json:"removed"` // saved episodes that may not be available anywhere else
+	CheckFeed bool   `json:"check_feed"`
+	HasFeed   bool   `json:"has_feed"` // or whether its address is unknown
 }
 
 type savingResponse struct {
@@ -37,13 +39,14 @@ func (ctl *Controller) GetSaving(c *gin.Context) {
 	// This leaves out feed URLs, since admins may not follow all of these.
 	err := ctl.db.Table("podcasts").
 		Select(`podcasts.podcast_id, COALESCE(NULLIF(podcasts.title, ''), 'Untitled') AS title, podcasts.save_mode,
+			podcasts.check_feed, podcasts.rss <> '' AS has_feed,
 			(SELECT COUNT(*) FROM subscriptions WHERE subscriptions.podcast_id = podcasts.podcast_id) AS followers,
 			COALESCE(SUM(saved.path <> ''), 0) AS saved,
 			COALESCE(SUM(saved.next_attempt_at IS NOT NULL), 0) AS waiting,
 			COALESCE(SUM(saved.next_attempt_at IS NULL AND saved.error <> ''), 0) AS failed,
 			COALESCE(MAX(saved.error), '') AS error,
 			COALESCE(SUM(saved.size), 0) AS bytes,
-			COALESCE(SUM(saved.path <> '' AND NOT saved.in_feed), 0) AS removed`).
+			COALESCE(SUM(saved.path <> '' AND NOT (saved.in_feed AND podcasts.check_feed)), 0) AS removed`).
 		Joins(`LEFT JOIN (SELECT saved_episodes.*, episodes.podcast_id, episodes.in_feed FROM saved_episodes
 			JOIN episodes ON episodes.episode_id = saved_episodes.episode_id) saved ON saved.podcast_id = podcasts.podcast_id`).
 		Group("podcasts.podcast_id").
@@ -118,6 +121,10 @@ func (ctl *Controller) PostSavedPodcastRetry(c *gin.Context) {
 // @Success 204
 func (ctl *Controller) PostSavedEpisode(c *gin.Context) {
 	if episode, ok := ctl.findEpisode(c, c.Param("id")); ok {
+		if episode.AudioURL == "" {
+			middleware.Abort(c, http.StatusUnprocessableEntity, "This episode was imported, so it can't be downloaded again")
+			return
+		}
 		finish(c, "save episode", ctl.library.Request(episode.EpisodeID))
 	}
 }

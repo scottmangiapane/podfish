@@ -5,6 +5,7 @@ import { serverSource, type TSource } from "@/serverSource";
 export function audioSources(track: TTrack): TSource[] {
   const publisher = { uri: track.audioUrl };
   const saved = serverSource(`/episodes/${track.id}/audio`);
+  if (!track.audioUrl) return [saved]; // It was imported.
   // Even if we don't know of a saved copy, there may be one by now.
   return track.saveState === "saved" ? [saved, publisher] : [publisher, saved];
 }

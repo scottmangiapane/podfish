@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { useCheckFeed } from "@/api/podcasts";
 import { useDeleteSavedPodcast, useRetrySaving, useSavePodcast, useSaving } from "@/api/saving";
 import type { TSavedPodcast } from "@/api/types";
 import ConfirmSheet from "@/components/ConfirmSheet";
@@ -8,7 +9,7 @@ import IconButton from "@/components/IconButton";
 import LoadStatus from "@/components/LoadStatus";
 import Message from "@/components/Message";
 import Page from "@/components/Page";
-import { SaveModeItems } from "@/components/podcasts/PodcastMenu";
+import { CheckFeedItem, SaveModeItems } from "@/components/podcasts/PodcastMenu";
 import { SettingsRow, SettingsSection } from "@/components/Settings";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import Text from "@/components/Text";
@@ -19,6 +20,7 @@ const MODES = { all: "All episodes", new: "New episodes", off: "Not automatic" }
 export default function Storage() {
   const query = useSaving();
   const savePodcast = useSavePodcast();
+  const checkFeed = useCheckFeed();
   const retry = useRetrySaving();
   const deletePodcast = useDeleteSavedPodcast();
   const [chosen, setChosen] = useState<TSavedPodcast | null>(null);
@@ -42,7 +44,7 @@ export default function Storage() {
         </Text>
       ) : <LoadStatus query={query} />}
       {data && data.problem !== "" && <Message error={new Error(data.problem)} />}
-      <Message error={savePodcast.error ?? retry.error ?? deletePodcast.error} />
+      <Message error={savePodcast.error ?? checkFeed.error ?? retry.error ?? deletePodcast.error} />
       {data && data.podcasts.length > 0 && (
         <SettingsSection title="Podcasts">
           {data.podcasts.map((podcast) => (
@@ -75,6 +77,12 @@ export default function Storage() {
           {chosen.error !== "" && (
             <SheetItem icon="replay" label="Try again now" onPress={() => choose(() => retry.mutate(chosen.podcast_id))} />
           )}
+          {chosen.has_feed && (
+            <CheckFeedItem
+              checked={chosen.check_feed}
+              onChange={(check) => choose(() => checkFeed.mutate({ check, id: chosen.podcast_id }))}
+            />
+          )}
           <SheetItem
             color="danger"
             icon="delete-outline"
@@ -102,12 +110,13 @@ export default function Storage() {
   );
 }
 
-function describe({ bytes, followers, save_mode, saved, waiting }: TSavedPodcast) {
+function describe({ bytes, check_feed, followers, save_mode, saved, waiting }: TSavedPodcast) {
   return [
     MODES[save_mode],
     `${saved} saved`,
     waiting > 0 && `${waiting} waiting`,
     bytes > 0 && formatBytes(bytes),
+    check_feed === false && "feed not checked",
     formatCount(followers, "follower"),
   ].filter(Boolean).join(", ");
 }
@@ -115,7 +124,7 @@ function describe({ bytes, followers, save_mode, saved, waiting }: TSavedPodcast
 function warn({ followers, removed }: TSavedPodcast) {
   return [
     followers > 0 && `${formatCount(followers, "person", "people")} ${followers === 1 ? "follows" : "follow"} this podcast.`,
-    removed > 0 && `${formatCount(removed, "episode")} ${removed === 1 ? "is" : "are"} no longer in the feed, so you may not be able to get ${removed === 1 ? "it" : "them"} back.`,
+    removed > 0 && `${formatCount(removed, "episode")} may not be available anywhere else, so you might never get ${removed === 1 ? "it" : "them"} back.`,
     "New episodes won't be saved anymore.",
   ].filter(Boolean).join(" ");
 }

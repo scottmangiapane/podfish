@@ -143,3 +143,35 @@ func TestDeletingOneSavedEpisode(t *testing.T) {
 	}
 	a.request("DELETE", "/saving/episodes/nothing", admin, nil, 404)
 }
+
+func TestStoppingAFeed(t *testing.T) {
+	a := newApp(t, nil)
+	go a.library.Run(t.Context())
+	admin := a.signUp(models.LinkSetup, "admin")
+	friend := a.signUp(models.LinkInvite, "friend")
+	podcastID, episodeID := a.follow(admin, audioFeed(t).URL)
+	a.request("POST", "/saving/episodes/"+episodeID, admin, nil, 204)
+	a.waitForSave(admin, episodeID)
+	isLastCopy := func() bool {
+		_, episode := a.request("GET", "/episodes/"+episodeID, admin, nil, 200)
+		return episode["is_last_copy"] == true
+	}
+	if isLastCopy() {
+		t.Error("it's still in the feed")
+	}
+
+	path := "/podcasts/" + podcastID
+	a.request("PUT", path, friend, gin.H{"check_feed": false}, 403)
+	a.request("PUT", path, admin, gin.H{}, 422)
+	a.request("PUT", "/podcasts/nothing", admin, gin.H{"check_feed": false}, 404)
+	a.request("PUT", path, admin, gin.H{"check_feed": false}, 204)
+	_, podcast := a.request("GET", "/subscriptions/"+podcastID, admin, nil, 200)
+	_, overview := a.request("GET", "/saving", admin, nil, 200)
+	saved := overview["podcasts"].([]any)[0].(map[string]any)
+	if podcast["check_feed"] != false || saved["check_feed"] != false || saved["has_feed"] != true || saved["removed"] != 1.0 || !isLastCopy() {
+		t.Errorf("got %v and %v", podcast, saved)
+	}
+
+	a.db.Model(&models.Episode{}).Where("episode_id = ?", episodeID).Update("audio_url", "")
+	a.request("POST", "/saving/episodes/"+episodeID, admin, nil, 422) // There's nowhere to get it from.
+}

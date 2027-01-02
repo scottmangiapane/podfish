@@ -19,4 +19,6 @@ type SavedEpisode struct {
 	ContentType   string
 	Size          int64
 	SavedAt       *time.Time
+	ImagePath     string // the original image, which can be shared with other episodes or the podcast
+	ImageTriedAt  *time.Time
 }

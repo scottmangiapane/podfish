@@ -1,8 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
-import { useDeleteSavedEpisode } from "@/api/saving";
-import ConfirmSheet from "@/components/ConfirmSheet";
+import DeleteSavedSheet from "@/components/episodes/DeleteSavedSheet";
 import SaveItems from "@/components/episodes/SaveItems";
 import Sheet, { SheetItem } from "@/components/Sheet";
 import { downloads } from "@/player/downloads";
@@ -21,7 +20,6 @@ interface TProps {
 export default function EpisodeSheet({ onClose, showLinks = false, track }: TProps) {
   const router = useRouter();
   const canSave = useCanSave();
-  const deleteSaved = useDeleteSavedEpisode();
   const [confirming, setConfirming] = useState(false);
   const isCurrent = playback.use((state) => state.track?.id === track.id);
   const download = downloads.use(({ items }) => items.find((item) => item.track.id === track.id)?.state);
@@ -36,19 +34,7 @@ export default function EpisodeSheet({ onClose, showLinks = false, track }: TPro
     };
   }
 
-  if (confirming) {
-    return (
-      <ConfirmSheet
-        error={deleteSaved.error}
-        icon="delete-outline"
-        label="Delete from server"
-        message="If the podcast has removed this episode, you can't get it back."
-        onCancel={onClose}
-        onConfirm={() => deleteSaved.mutate(track.id, { onSuccess: onClose })}
-        title={`Delete ${track.title} from the server?`}
-      />
-    );
-  }
+  if (confirming) return <DeleteSavedSheet onClose={onClose} track={track} />;
   return (
     <Sheet onClose={onClose} title={track.title}>
       {!isCurrent && (

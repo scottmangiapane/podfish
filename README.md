@@ -64,7 +64,7 @@ Podcasts sometimes remove old episodes. To keep a copy, open the options of a po
 
 Admins can do this, along with people they trust under "People and invites". The "Storage" page shows what's saved and how much space it uses.
 
-The files go in the `podcasts` folder next to `compose.yaml`, with readable names. To keep them somewhere else, such as a network drive, set this in `.env` and run `docker compose up -d`:
+The files go in the `podcasts` folder next to `compose.yaml`, with readable names. Each podcast also gets its original images and a `podfish.json` with its details, in [a format that other apps can use](docs/archives.md). That includes the address of its feed, so be careful about sharing the folder if you have private podcasts. To keep them somewhere else, such as a network drive, set this in `.env` and run `docker compose up -d`:
 
     PODCASTS_DIR=/mnt/nas/podcasts
 
@@ -73,6 +73,12 @@ The server runs as user 1000. If the "Storage" page says that it can't write to 
     sudo chown 1000 /mnt/nas/podcasts
 
 Saving pauses when less than 5 GB is free.
+
+If a feed is gone, or only says that a subscription has ended, open the podcast's options and choose "Stop checking this feed". What's there stays. If you subscribe to it again and get a different link, switch to that. It shows what will change and asks first:
+
+    docker compose exec api api change-feed "Podcast title" <new address>
+
+To bring in podcasts that you downloaded with something else, see [Podcast archives](docs/archives.md).
 
 ## Update it
 
@@ -89,7 +95,7 @@ Accounts, subscriptions, queues, and listening history only exist on your server
     docker compose run --rm -T api tar -cz -C /data . > backup.tar.gz
     docker compose up -d
 
-This doesn't include episodes that are saved on the server. Those can be large, so copy the `podcasts` folder separately.
+This doesn't include episodes that are saved on the server. Those can be large, so copy the `podcasts` folder separately. That matters most for episodes that aren't available anywhere else.
 
 Keep the file somewhere private, on another computer, along with your settings in `.env`. To restore it, here or on a new server, run this. It replaces everything that's there now:
 
@@ -127,6 +133,8 @@ Where things are in `apps/api`:
 - `models` and `database/migrations`: the tables. To change one, add a migration with the next number. Never edit an old one, since servers only run each of them once.
 - `feeds`: reading podcasts and their episodes. `worker` checks them for new ones.
 - `library`: episodes that are saved on the server.
+- `archive` and `importer`: moving podcasts to and from other apps. The format is in [docs](docs/archives.md).
+- `commands`: what admins can do from a terminal.
 - `covers`: our smaller copies of cover images.
 - `directory`: finding podcasts with Podcast Index.
 - `httpclient`: every request to somewhere else goes through this, so that nobody can use the server to reach your own network.

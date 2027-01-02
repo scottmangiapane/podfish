@@ -1,6 +1,9 @@
 package feeds
 
 import (
+	"slices"
+	"strings"
+
 	"gorm.io/gorm"
 
 	"podfish/api/models"
@@ -27,16 +30,24 @@ func updateGUIDs(tx *gorm.DB, podcastID string, episodes []models.Episode) error
 		inFeed[episode.GUID] = true
 	}
 	missing := map[episodeKey][]string{}
+	var unknown []models.Episode
 	for _, episode := range saved {
 		known[episode.GUID] = true
 		if inFeed[episode.GUID] {
 			continue
+		}
+		if strings.HasPrefix(episode.GUID, models.UnknownGUID) {
+			unknown = append(unknown, episode)
 		}
 		for _, key := range episodeKeys(episode) {
 			missing[key] = append(missing[key], episode.EpisodeID)
 		}
 	}
 
+	update := func(episodeID, guid string) error {
+		known[guid] = true
+		return tx.Model(&models.Episode{}).Where("episode_id = ?", episodeID).Update("guid", guid).Error
+	}
 	used := map[string]bool{}
 	for _, episode := range episodes {
 		if known[episode.GUID] || episode.PublishedAt.IsZero() {
@@ -48,11 +59,25 @@ func updateGUIDs(tx *gorm.DB, podcastID string, episodes []models.Episode) error
 				continue
 			}
 			used[ids[0]] = true
-			err := tx.Model(&models.Episode{}).Where("episode_id = ?", ids[0]).Update("guid", episode.GUID).Error
-			if err != nil {
+			if err := update(ids[0], episode.GUID); err != nil {
 				return err
 			}
 			break
+		}
+	}
+
+	// Imported episodes may only have a day instead of an exact time.
+	episodes = slices.DeleteFunc(slices.Clone(episodes), func(episode models.Episode) bool { return known[episode.GUID] })
+	for _, episode := range unknown {
+		if used[episode.EpisodeID] {
+			continue
+		}
+		matches := FindSimilar(episodes, episode.Title, episode.PublishedAt)
+		if len(matches) != 1 || len(FindSimilar(unknown, matches[0].Title, matches[0].PublishedAt)) != 1 {
+			continue
+		}
+		if err := update(episode.EpisodeID, matches[0].GUID); err != nil {
+			return err
 		}
 	}
 	return nil

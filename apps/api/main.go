@@ -3,13 +3,11 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
-	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -17,6 +15,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
+	"podfish/api/commands"
 	"podfish/api/config"
 	"podfish/api/controllers"
 	"podfish/api/covers"
@@ -40,34 +39,33 @@ func main() {
 		log.Fatal(err)
 	}
 
-	switch args := os.Args[1:]; {
-	case len(args) == 0:
-		err = serve(cfg, db)
-	case len(args) == 2 && args[0] == "reset-password":
-		err = printResetLink(cfg, db, args[1])
-	default:
-		err = errors.New("usage: api [reset-password <username>]")
-	}
+	err = run(cfg, db, os.Args[1:])
 	err = errors.Join(err, database.Close(db))
 	if err != nil {
 		log.Fatal(err)
 	}
 }
 
-func serve(cfg config.Config, db *gorm.DB) error {
+func run(cfg config.Config, db *gorm.DB, args []string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-
-	if err := printSetupLink(cfg, db); err != nil {
-		return err
-	}
 	client := httpclient.New(cfg.PrivateFeeds...)
 	service := feeds.NewService(db, cfg.FeedPollInterval, client)
 	store, err := covers.NewStore(db, filepath.Join(filepath.Dir(cfg.DatabasePath), "covers"), client)
 	if err != nil {
 		return err
 	}
-	lib := library.New(db, cfg.PodcastsDir, client)
+	lib := library.New(db, cfg.PodcastsDir, client, store)
+	if len(args) > 0 {
+		command := commands.Commands{
+			Config: cfg, Covers: store, DB: db, Feeds: service, In: os.Stdin, Library: lib, Out: os.Stdout,
+		}
+		return command.Run(ctx, args)
+	}
+
+	if err := printSetupLink(cfg, db); err != nil {
+		return err
+	}
 	dir := directory.New(client, cfg.PodcastIndexURL, cfg.PodcastIndexKey, cfg.PodcastIndexSecret)
 	gin.SetMode(gin.ReleaseMode)
 	router, err := controllers.NewRouter(cfg, db, dir, service, store, lib)
@@ -114,22 +112,5 @@ func printSetupLink(cfg config.Config, db *gorm.DB) error {
 		return err
 	}
 	log.Printf("No accounts yet. Create the admin account within 24 hours at: %v", url)
-	return nil
-}
-
-func printResetLink(cfg config.Config, db *gorm.DB, username string) error {
-	var user models.User
-	err := db.First(&user, "username = ?", strings.ToLower(username)).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return fmt.Errorf("no user named %q", username)
-	}
-	if err != nil {
-		return err
-	}
-	url, err := security.CreateLink(db, cfg.PublicURL, models.LinkReset, &user.UserID)
-	if err != nil {
-		return err
-	}
-	fmt.Printf("This link works once and expires in 24 hours:\n%s\n", url)
 	return nil
 }

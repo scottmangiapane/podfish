@@ -40,7 +40,7 @@ func watchMoves(client *http.Client) (*http.Client, func() string) {
 		return nil
 	}
 	return &watched, func() string {
-		if moved, err := normalizeURL(movedTo); err == nil {
+		if moved, err := NormalizeURL(movedTo); err == nil {
 			return moved
 		}
 		return ""
@@ -87,8 +87,8 @@ func saveOldFeed(tx *gorm.DB, rss, podcastID string) error {
 	return tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(&oldFeed{RSS: rss, PodcastID: podcastID}).Error
 }
 
-// find returns the podcast with an address that it has now or had before.
-func (s *Service) find(rss string) (*models.Podcast, error) {
+// Find returns the podcast with an address that it has now or had before.
+func (s *Service) Find(rss string) (*models.Podcast, error) {
 	var podcast models.Podcast
 	err := s.db.
 		Where("rss = ? OR podcast_id IN (SELECT podcast_id FROM old_feeds WHERE rss = ?)", rss, rss).

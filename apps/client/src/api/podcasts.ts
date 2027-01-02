@@ -41,6 +41,16 @@ export function useHideNew() {
   });
 }
 
+/** For everyone who follows it. */
+export function useCheckFeed() {
+  return useMutation({
+    mutationFn: ({ check, id }: { check: boolean; id: string }) =>
+      request(`/podcasts/${id}`, { body: { check_feed: check }, method: "PUT" }),
+    onSettled: () =>
+      Promise.all(["episodes", "saving", "subscriptions"].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+  });
+}
+
 export function useAddPodcast() {
   return useMutation({
     mutationFn: async (rss: string) => {
@@ -82,5 +92,5 @@ function refreshSubscriptions() {
 }
 
 function isSyncing(podcast: TPodcast) {
-  return !podcast.last_sync_at && !podcast.last_sync_error;
+  return !podcast.last_sync_at && !podcast.last_sync_error && podcast.check_feed !== false;
 }

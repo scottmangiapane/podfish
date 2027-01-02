@@ -42,6 +42,9 @@ definitions:
         type: string
       in_feed:
         type: boolean
+      is_last_copy:
+        description: This is only in the details.
+        type: boolean
       listened_at:
         description: These are only in the history.
         type: string
@@ -99,6 +102,9 @@ definitions:
         type: string
       image_url:
         type: string
+      is_last_copy:
+        description: This is only in the details.
+        type: boolean
       listened_at:
         description: These are only in the history.
         type: string
@@ -135,6 +141,13 @@ definitions:
     required:
     - current_password
     - new_password
+    type: object
+  controllers.podcastSettings:
+    properties:
+      check_feed:
+        type: boolean
+    required:
+    - check_feed
     type: object
   controllers.previewEpisode:
     properties:
@@ -284,6 +297,8 @@ definitions:
       bytes:
         description: used by all of its files
         type: integer
+      check_feed:
+        type: boolean
       error:
         description: from one of the failures
         type: string
@@ -291,10 +306,13 @@ definitions:
         type: integer
       followers:
         type: integer
+      has_feed:
+        description: or whether its address is unknown
+        type: boolean
       podcast_id:
         type: string
       removed:
-        description: saved episodes that are no longer in the feed
+        description: saved episodes that may not be available anywhere else
         type: integer
       save_mode:
         type: string
@@ -383,6 +401,9 @@ definitions:
     properties:
       author:
         type: string
+      check_feed:
+        description: for new episodes
+        type: boolean
       description:
         type: string
       episode_count:
@@ -399,6 +420,7 @@ definitions:
       podcast_id:
         type: string
       rss:
+        description: empty if nobody knows it
         type: string
       save_mode:
         type: string
@@ -819,6 +841,28 @@ paths:
       responses:
         "204":
           description: No Content
+      tags:
+      - admin
+  /podcasts/{id}:
+    put:
+      description: This is for everyone. Podcasts without a feed address can't be
+        checked.
+      parameters:
+      - description: Podcast ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.podcastSettings'
+      responses:
+        "204":
+          description: No Content
+      summary: Choose whether to check a podcast's feed for new episodes
       tags:
       - admin
   /progress/sync:

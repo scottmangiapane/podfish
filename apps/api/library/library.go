@@ -12,6 +12,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"podfish/api/covers"
 	"podfish/api/database"
 	"podfish/api/models"
 )
@@ -24,6 +25,7 @@ const (
 
 type Library struct {
 	client  *http.Client
+	covers  *covers.Store
 	db      *gorm.DB
 	dir     string
 	minFree uint64
@@ -31,19 +33,23 @@ type Library struct {
 
 	mu     sync.Mutex
 	active map[string]bool
+
+	details details
 }
 
-func New(db *gorm.DB, dir string, client *http.Client) *Library {
+func New(db *gorm.DB, dir string, client *http.Client, store *covers.Store) *Library {
 	// Large files take a while, so stalled downloads are stopped another way.
 	downloads := *client
 	downloads.Timeout = 0
 	return &Library{
 		active:  map[string]bool{},
 		client:  &downloads,
+		covers:  store,
 		db:      db,
 		dir:     dir,
 		minFree: 5 << 30,
 		wake:    make(chan struct{}, 1),
+		details: newDetails(),
 	}
 }
 
@@ -55,6 +61,7 @@ func (l *Library) Run(ctx context.Context) {
 	defer ticker.Stop()
 	var wg sync.WaitGroup
 	defer wg.Wait()
+	wg.Go(func() { l.keepDetails(ctx) })
 	for {
 		if err := l.addAutomatic(); err != nil {
 			log.Printf("Error finding episodes to save: %v", err)
@@ -106,16 +113,17 @@ func (l *Library) addAutomatic() error {
 		WHERE (podcasts.save_mode = ? OR (podcasts.save_mode = ? AND episodes.created_at >= podcasts.save_mode_since
 			-- Feeds sometimes add old episodes again, or haven't been checked for the first time yet.
 			AND julianday(episodes.published_at) >= julianday(podcasts.save_mode_since) - 7))
+		AND episodes.audio_url <> '' -- Imported episodes may not have one.
 		AND NOT EXISTS (SELECT 1 FROM saved_episodes WHERE saved_episodes.episode_id = episodes.episode_id)
 		ON CONFLICT DO NOTHING`, database.Now(), models.SaveAll, models.SaveNew).Error
 }
 
 type job struct {
 	models.SavedEpisode
-	AudioURL     string
-	PodcastTitle string
-	PublishedAt  time.Time
-	Title        string
+	AudioURL    string
+	PodcastID   string
+	PublishedAt time.Time
+	Title       string
 }
 
 func (l *Library) next() (*job, error) {
@@ -123,9 +131,8 @@ func (l *Library) next() (*job, error) {
 	defer l.mu.Unlock()
 	var jobs []job
 	err := l.db.Table("saved_episodes").
-		Select("saved_episodes.*, episodes.audio_url, episodes.published_at, episodes.title, podcasts.title AS podcast_title").
+		Select("saved_episodes.*, episodes.audio_url, episodes.podcast_id, episodes.published_at, episodes.title").
 		Joins("JOIN episodes ON episodes.episode_id = saved_episodes.episode_id").
-		Joins("JOIN podcasts ON podcasts.podcast_id = episodes.podcast_id").
 		Where("saved_episodes.next_attempt_at <= ?", database.Now()).
 		Order("saved_episodes.is_manual DESC, episodes.published_at DESC").
 		Limit(concurrency + 1).
@@ -199,4 +206,5 @@ func (l *Library) save(ctx context.Context, job *job) {
 	case job.Path != "" && job.Path != saved.Path:
 		l.removeFiles(job.Path)
 	}
+	l.changed(job.PodcastID)
 }

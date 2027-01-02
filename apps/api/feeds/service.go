@@ -2,6 +2,7 @@
 package feeds
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"net/http"
@@ -34,13 +35,13 @@ func NewService(db *gorm.DB, pollInterval time.Duration, client *http.Client) *S
 // Add returns the podcast for a feed, fetching it first if it's new. Invalid
 // feeds are never saved.
 func (s *Service) Add(ctx context.Context, rss string) (*models.Podcast, error) {
-	rss, err := normalizeURL(rss)
+	rss, err := NormalizeURL(rss)
 	if err != nil {
 		return nil, err
 	}
 
-	podcast, err := s.find(rss)
-	if err == nil && podcast.LastSyncAt != nil {
+	podcast, err := s.Find(rss)
+	if err == nil && (podcast.LastSyncAt != nil || !podcast.CheckFeed) {
 		return podcast, nil
 	}
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
@@ -52,7 +53,7 @@ func (s *Service) Add(ctx context.Context, rss string) (*models.Podcast, error) 
 		return nil, err
 	}
 	if res.movedTo != "" {
-		if podcast, err := s.find(res.movedTo); err == nil && podcast.LastSyncAt != nil {
+		if podcast, err := s.Find(res.movedTo); err == nil && podcast.LastSyncAt != nil {
 			return podcast, saveOldFeed(s.db, rss, podcast.PodcastID)
 		}
 	}
@@ -72,7 +73,7 @@ func (s *Service) Add(ctx context.Context, rss string) (*models.Podcast, error) 
 
 // AddLater saves a feed without checking it. The worker fetches it soon after.
 func (s *Service) AddLater(rss, title string) (*models.Podcast, error) {
-	rss, err := normalizeURL(rss)
+	rss, err := NormalizeURL(rss)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +81,7 @@ func (s *Service) AddLater(rss, title string) (*models.Podcast, error) {
 }
 
 func (s *Service) findOrCreate(rss, title string) (*models.Podcast, error) {
-	if saved, err := s.find(rss); !errors.Is(err, gorm.ErrRecordNotFound) {
+	if saved, err := s.Find(rss); !errors.Is(err, gorm.ErrRecordNotFound) {
 		return saved, err
 	}
 	podcast := models.Podcast{
@@ -89,9 +90,9 @@ func (s *Service) findOrCreate(rss, title string) (*models.Podcast, error) {
 		Title:      title,
 		NextSyncAt: database.Now(),
 		SaveMode:   models.SaveOff,
+		CheckFeed:  true,
 	}
-	onConflict := clause.OnConflict{Columns: []clause.Column{{Name: "rss"}}, DoNothing: true}
-	if err := s.db.Clauses(onConflict).Create(&podcast).Error; err != nil {
+	if err := s.db.Clauses(clause.OnConflict{DoNothing: true}).Create(&podcast).Error; err != nil {
 		return nil, err
 	}
 	var saved models.Podcast
@@ -107,7 +108,7 @@ func (s *Service) ClaimDue(limit int) ([]models.Podcast, error) {
 	now := database.Now()
 	var due []models.Podcast
 	err := s.db.
-		Where("next_sync_at <= ?", now).
+		Where("check_feed AND next_sync_at <= ?", now).
 		Where("save_mode <> ? OR EXISTS (SELECT 1 FROM subscriptions WHERE subscriptions.podcast_id = podcasts.podcast_id)", models.SaveOff).
 		Order("next_sync_at").
 		Limit(limit).
@@ -143,7 +144,7 @@ func (s *Service) Sync(ctx context.Context, podcast *models.Podcast) error {
 		message = feedErr.Error()
 	}
 	backoff := min(s.pollInterval<<min(podcast.FailureCount, 10), maxRetryBackoff)
-	updateErr := s.db.Model(podcast).Updates(map[string]any{
+	updateErr := s.db.Model(podcast).Where("rss = ? AND check_feed", podcast.RSS).Updates(map[string]any{
 		"failure_count":   podcast.FailureCount + 1,
 		"last_sync_error": message,
 		"next_sync_at":    database.Now().Add(backoff),
@@ -187,6 +188,9 @@ func (s *Service) save(podcast *models.Podcast, res *response, feed *parsedFeed)
 	}
 
 	return s.db.Transaction(func(tx *gorm.DB) error {
+		if isCurrent, err := isCurrent(tx, podcast); err != nil || !isCurrent {
+			return err
+		}
 		if err := updateGUIDs(tx, podcast.PodcastID, feed.episodes); err != nil {
 			return err
 		}
@@ -206,14 +210,27 @@ func (s *Service) save(podcast *models.Podcast, res *response, feed *parsedFeed)
 		if feed.title != "" {
 			podcast.Title = feed.title
 		}
-		podcast.Author = feed.author
-		podcast.Description = feed.description
-		podcast.ImageURL = feed.imageURL
+		// What's missing may have been imported.
+		podcast.Author = cmp.Or(feed.author, podcast.Author)
+		podcast.Description = cmp.Or(feed.description, podcast.Description)
+		podcast.ImageURL = cmp.Or(feed.imageURL, podcast.ImageURL)
 		return s.markSynced(tx, podcast, res)
 	})
 }
 
+// isCurrent is false if an admin changed or stopped the feed since the sync started.
+func isCurrent(tx *gorm.DB, podcast *models.Podcast) (bool, error) {
+	var count int64
+	err := tx.Model(&models.Podcast{}).
+		Where("podcast_id = ? AND rss = ? AND check_feed", podcast.PodcastID, podcast.RSS).
+		Count(&count).Error
+	return count > 0, err
+}
+
 func (s *Service) markSynced(tx *gorm.DB, podcast *models.Podcast, res *response) error {
+	if isCurrent, err := isCurrent(tx, podcast); err != nil || !isCurrent {
+		return err
+	}
 	if err := followMove(tx, podcast, res.movedTo); err != nil {
 		return err
 	}
@@ -225,7 +242,8 @@ func (s *Service) markSynced(tx *gorm.DB, podcast *models.Podcast, res *response
 	podcast.LastSyncError = ""
 	podcast.NextSyncAt = now.Add(s.pollInterval)
 	// Someone may have changed these since the sync started.
-	return tx.Omit("save_mode", "save_mode_since").Save(podcast).Error
+	return tx.Omit("save_mode", "save_mode_since", "check_feed", "folder", "cover_path", "cover_from", "cover_tried_at").
+		Save(podcast).Error
 }
 
 func upsertEpisodes(tx *gorm.DB, episodes []models.Episode, columns []string) error {

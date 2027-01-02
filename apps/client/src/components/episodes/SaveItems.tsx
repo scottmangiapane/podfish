@@ -25,7 +25,7 @@ export default function SaveItems({ onClose, onDelete, track }: TProps) {
   const state = data?.save_state ?? track.saveState ?? "";
   return (
     <>
-      {state !== "waiting" && (
+      {state !== "waiting" && track.audioUrl !== "" && (
         <SheetItem icon="cloud-upload" label={LABELS[state]} onPress={() => save.mutate(track.id, { onSuccess: onClose })} />
       )}
       {isAdmin && state !== "" && (

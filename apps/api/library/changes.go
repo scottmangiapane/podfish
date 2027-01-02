@@ -25,18 +25,26 @@ func (l *Library) Request(episodeID string) error {
 // Remove deletes an episode's file or cancels its download. The row stays, so that
 // the podcast's setting doesn't bring it back until someone chooses to save all again.
 func (l *Library) Remove(episodeID string) error {
-	var saved models.SavedEpisode
-	if err := l.db.Find(&saved, "episode_id = ?", episodeID).Error; err != nil || saved.EpisodeID == "" {
+	var saved struct {
+		models.SavedEpisode
+		PodcastID string
+	}
+	err := l.db.Table("saved_episodes").Select("saved_episodes.*, episodes.podcast_id").
+		Joins("JOIN episodes ON episodes.episode_id = saved_episodes.episode_id").
+		Where("saved_episodes.episode_id = ?", episodeID).
+		Find(&saved).Error
+	if err != nil || saved.EpisodeID == "" {
 		return err
 	}
-	err := l.db.Model(&models.SavedEpisode{}).Where("episode_id = ?", episodeID).Updates(map[string]any{
-		"attempts": 0, "error": "", "next_attempt_at": nil, "path": "", "size": 0,
+	err = l.db.Model(&models.SavedEpisode{}).Where("episode_id = ?", episodeID).Updates(map[string]any{
+		"attempts": 0, "error": "", "next_attempt_at": nil, "path": "", "size": 0, "image_path": "", "image_tried_at": nil,
 	}).Error
 	if err != nil {
 		return err
 	}
 	l.removeFiles(saved.Path)
-	return nil
+	l.changed(saved.PodcastID)
+	return l.removeUnusedImage(saved.ImagePath)
 }
 
 // SetMode chooses what's saved from now on. It never deletes any files.
@@ -73,14 +81,17 @@ func (l *Library) Retry(podcastID string) error {
 
 // RemovePodcast stops saving a podcast and deletes all of its files.
 func (l *Library) RemovePodcast(podcastID string) error {
-	var paths []string
+	var paths, images []string
 	err := l.db.Transaction(func(tx *gorm.DB) error {
 		err := tx.Model(&models.Podcast{}).Where("podcast_id = ?", podcastID).Update("save_mode", models.SaveOff).Error
 		if err != nil {
 			return err
 		}
 		saved := tx.Model(&models.SavedEpisode{}).Where("path <> '' AND "+ofPodcast, podcastID)
-		if err := saved.Pluck("path", &paths).Error; err != nil {
+		if err := saved.Session(&gorm.Session{}).Pluck("path", &paths).Error; err != nil {
+			return err
+		}
+		if err := saved.Session(&gorm.Session{}).Where("image_path NOT IN (SELECT cover_path FROM podcasts)").Distinct().Pluck("image_path", &images).Error; err != nil {
 			return err
 		}
 		return tx.Delete(&models.SavedEpisode{}, ofPodcast, podcastID).Error
@@ -88,6 +99,7 @@ func (l *Library) RemovePodcast(podcastID string) error {
 	if err != nil {
 		return err
 	}
-	l.removeFiles(paths...)
+	l.removeFiles(append(images, paths...)...)
+	l.changed(podcastID)
 	return nil
 }

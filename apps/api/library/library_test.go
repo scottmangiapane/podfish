@@ -17,6 +17,8 @@ import (
 
 	"gorm.io/gorm"
 
+	"podfish/api/archive"
+	"podfish/api/covers"
 	"podfish/api/database"
 	"podfish/api/internal/testdb"
 	"podfish/api/models"
@@ -36,7 +38,9 @@ func newFixture(t *testing.T) *fixture {
 	f.server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { f.respond(w, r) }))
 	t.Cleanup(f.server.Close)
 	db := testdb.Open(t)
-	f.Library = New(db, filepath.Join(t.TempDir(), "podcasts"), f.server.Client())
+	store, err := covers.NewStore(db, filepath.Join(t.TempDir(), "covers"), f.server.Client())
+	f.must(err)
+	f.Library = New(db, filepath.Join(t.TempDir(), "podcasts"), f.server.Client(), store)
 	f.minFree = 0
 	now := database.Now()
 	f.create(&models.Podcast{PodcastID: "show", RSS: "https://example.com/rss", Title: "Show", SaveMode: models.SaveOff, NextSyncAt: now, CreatedAt: now})
@@ -67,6 +71,7 @@ func (f *fixture) work() {
 		job, err := f.next()
 		f.must(err)
 		if job == nil {
+			f.updateChangedDetails(context.Background())
 			return
 		}
 		f.save(context.Background(), job)
@@ -92,7 +97,7 @@ func (f *fixture) get(id string) (saved models.SavedEpisode) {
 
 func (f *fixture) files() (names []string) {
 	filepath.WalkDir(f.dir, func(path string, entry os.DirEntry, err error) error {
-		if err == nil && !entry.IsDir() && entry.Name() != marker {
+		if err == nil && !entry.IsDir() && entry.Name() != marker && entry.Name() != archive.FileName {
 			name, _ := filepath.Rel(f.dir, path)
 			names = append(names, name)
 		}
@@ -160,7 +165,7 @@ func TestSaveModes(t *testing.T) {
 	f.must(f.RemovePodcast("show"))
 	f.work()
 	f.wantFiles()
-	if _, err := os.Stat(filepath.Join(f.dir, "Show")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(f.dir, "Show [show]")); !errors.Is(err, os.ErrNotExist) {
 		t.Error("an empty folder was left behind")
 	}
 }
@@ -170,7 +175,7 @@ func TestSavingAgainKeepsTheOldFileUntilItWorks(t *testing.T) {
 	f.addEpisode("a", "One", day)
 	f.must(f.Request("a"))
 	f.work()
-	f.wantFiles("Show/2026-12-26 One.mp3")
+	f.wantFiles("Show [show]/2026-12-26 One [a].mp3")
 	content := func() string {
 		file, err := f.Open(f.get("a"))
 		if err != nil {
@@ -198,7 +203,7 @@ func TestSavingAgainKeepsTheOldFileUntilItWorks(t *testing.T) {
 		if saved.Error == "" || saved.NextAttemptAt == nil || content() != audio {
 			t.Errorf("%s: got %+v", name, saved)
 		}
-		f.wantFiles("Show/2026-12-26 One.mp3")
+		f.wantFiles("Show [show]/2026-12-26 One [a].mp3")
 	}
 
 	f.respond = func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, "ID3 fixed") }
@@ -207,7 +212,7 @@ func TestSavingAgainKeepsTheOldFileUntilItWorks(t *testing.T) {
 	if saved := f.get("a"); saved.Error != "" || saved.NextAttemptAt != nil || content() != "ID3 fixed" {
 		t.Errorf("got %+v", saved)
 	}
-	f.wantFiles("Show/2026-12-26 One.mp3")
+	f.wantFiles("Show [show]/2026-12-26 One [a].mp3")
 }
 
 func TestGivesUpUntilRetried(t *testing.T) {
@@ -229,7 +234,7 @@ func TestGivesUpUntilRetried(t *testing.T) {
 	f.respond = working
 	f.must(f.Retry("show"))
 	f.work()
-	f.wantFiles("Show/2026-12-26 One.mp3")
+	f.wantFiles("Show [show]/2026-12-26 One [a].mp3")
 }
 
 func TestCancelingWhileDownloading(t *testing.T) {
@@ -264,7 +269,7 @@ func TestShuttingDownKeepsFinishedDownloads(t *testing.T) {
 	if ctx.Err() == nil {
 		t.Fatal("it should have been canceled")
 	}
-	f.wantFiles("Show/2026-12-26 One.mp3")
+	f.wantFiles("Show [show]/2026-12-26 One [a].mp3")
 	if saved := f.get("a"); saved.Path == "" || saved.NextAttemptAt != nil {
 		t.Errorf("got %+v", saved)
 	}
@@ -322,7 +327,7 @@ func TestLinksCannotLeadOutside(t *testing.T) {
 	f := newFixture(t)
 	f.must(os.MkdirAll(f.dir, 0o755))
 	outside := t.TempDir()
-	f.must(os.Symlink(outside, filepath.Join(f.dir, "Show")))
+	f.must(os.Symlink(outside, filepath.Join(f.dir, "Show [show]")))
 	f.addEpisode("a", "One", day)
 	f.must(f.Request("a"))
 	f.work()
@@ -343,7 +348,7 @@ func TestProblemsPauseSaving(t *testing.T) {
 	}
 	f.minFree = 0
 	f.work()
-	f.wantFiles("Show/2026-12-26 One.mp3")
+	f.wantFiles("Show [show]/2026-12-26 One [a].mp3")
 
 	// The drive is disconnected, which leaves an empty folder.
 	f.must(os.Rename(f.dir, f.dir+"-drive"))
@@ -359,7 +364,7 @@ func TestProblemsPauseSaving(t *testing.T) {
 	f.must(os.Remove(f.dir))
 	f.must(os.Rename(f.dir+"-drive", f.dir))
 	f.work()
-	f.wantFiles("Show/2026-12-26 One.mp3", "Show/2026-12-26 Two.mp3")
+	f.wantFiles("Show [show]/2026-12-26 One [a].mp3", "Show [show]/2026-12-26 Two [b].mp3")
 
 	f.must(os.Remove(filepath.Join(f.dir, marker))) // Moved to another folder, without the hidden file.
 	if problem := f.Check(); problem != nil {

@@ -121,6 +121,7 @@ func NewRouter(cfg config.Config, db *gorm.DB, dir *directory.Directory, service
 
 	// Admin
 	admin := authorized.Group("/", middleware.RequireAdmin)
+	admin.PUT("/podcasts/:id", ctl.PutPodcast)
 	admin.GET("/invites", ctl.GetInvites)
 	admin.POST("/invites", ctl.PostInvite)
 	admin.DELETE("/invites/:id", ctl.DeleteInvite)

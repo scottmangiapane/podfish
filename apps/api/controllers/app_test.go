@@ -45,7 +45,7 @@ func newApp(t *testing.T, change func(*config.Config)) *app {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lib := library.New(db, t.TempDir(), client)
+	lib := library.New(db, t.TempDir(), client, store)
 	router, err := NewRouter(cfg, db, directory.New(client, cfg.PodcastIndexURL, cfg.PodcastIndexKey, cfg.PodcastIndexSecret), feeds.NewService(db, time.Hour, client), store, lib)
 	if err != nil {
 		t.Fatal(err)

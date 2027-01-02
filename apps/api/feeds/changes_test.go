@@ -206,3 +206,77 @@ func TestMovesThatLoseSomethingAreIgnored(t *testing.T) {
 		}
 	}
 }
+
+func TestStoppedFeeds(t *testing.T) {
+	db := testdb.Open(t)
+	title := "Before"
+	var during func()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if during != nil {
+			during()
+		}
+		fmt.Fprintf(w, `<rss version="2.0"><channel><title>%s</title></channel></rss>`, title)
+	}))
+	defer server.Close()
+	service := NewService(db, time.Hour, httpclient.New(loopback))
+	podcast, err := service.Add(t.Context(), server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.Model(podcast).Updates(map[string]any{"save_mode": models.SaveNew, "next_sync_at": database.Now()})
+
+	// Stopping it while it's being checked keeps what we have.
+	title = "Subscription ended"
+	during = func() { service.SetCheck(podcast.PodcastID, false) }
+	if err := service.Sync(t.Context(), podcast); err != nil {
+		t.Fatal(err)
+	}
+	var saved models.Podcast
+	db.First(&saved)
+	if saved.Title != "Before" || saved.CheckFeed {
+		t.Errorf("got %+v", saved)
+	}
+	db.Model(&saved).Update("next_sync_at", database.Now())
+	if due, err := service.ClaimDue(5); err != nil || len(due) != 0 {
+		t.Errorf("got %v, %v, want nothing to check", due, err)
+	}
+	during = nil
+	if result := service.SetCheck(podcast.PodcastID, true); result.Error != nil || result.RowsAffected != 1 {
+		t.Error(result.Error)
+	}
+	if due, _ := service.ClaimDue(5); len(due) != 1 {
+		t.Errorf("got %v, want it to be checked again", due)
+	}
+	db.Model(&saved).Updates(map[string]any{"rss": "", "check_feed": false})
+	if result := service.SetCheck(podcast.PodcastID, true); result.RowsAffected != 0 {
+		t.Error("there's no address to check")
+	}
+}
+
+func TestImportedEpisodesReturnToTheFeed(t *testing.T) {
+	db := testdb.Open(t)
+	body := feedOf()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, body) }))
+	defer server.Close()
+	service := NewService(db, time.Hour, httpclient.New(loopback))
+	podcast, err := service.Add(t.Context(), server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	day := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	for id, title := range map[string]string{"one": "1_ One", "twice": "Twice", "other": "Other"} {
+		db.Create(&models.Episode{EpisodeID: id, PodcastID: podcast.PodcastID, GUID: models.UnknownGUID + id, Title: title, PublishedAt: day})
+	}
+	body = feedOf(feedItem{"1: One", "a", someDate, "1.mp3"}, feedItem{"Twice", "b", someDate, "2.mp3"},
+		feedItem{"Twice", "c", "Tue, 01 Dec 2026 20:00:00 GMT", "3.mp3"}, feedItem{"Other", "d", "Sat, 05 Dec 2026 10:00:00 GMT", "4.mp3"})
+	if err := service.Sync(t.Context(), podcast); err != nil {
+		t.Fatal(err)
+	}
+	episodes := episodesByGUID(db)
+	if len(episodes) != 6 || episodes["a"].EpisodeID != "one" || !episodes["a"].InFeed {
+		t.Errorf("got %+v", episodes)
+	}
+	if episodes["b"].EpisodeID == "twice" || episodes["c"].EpisodeID == "twice" || episodes["d"].EpisodeID == "other" {
+		t.Error("unclear matches should stay separate")
+	}
+}
