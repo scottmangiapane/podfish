@@ -17,10 +17,8 @@ import { SKIP_FORWARD_SECONDS } from "@/player/Player";
 import { RADIUS, useColors } from "@/theme";
 
 export default function MiniPlayer() {
-  const colors = useColors();
-  const navigation = useNavigation();
   const router = useRouter();
-  const { duration, playing, position, track } = playback.use((state) => state);
+  const track = playback.use((state) => state.track);
 
   useEffect(() => {
     if (track) void saveCovers(track); // So that the player has them as soon as it opens.
@@ -28,56 +26,74 @@ export default function MiniPlayer() {
 
   if (!track) return null;
   return (
-    <SwipeUp onStart={() => router.navigate({ pathname: "/player", params: { swiping: "true" } })}>
-      <View
-        style={{
-          backgroundColor: colors.player,
-          borderRadius: RADIUS.medium,
-          boxShadow: colors.edge,
-          marginBottom: navigation === "tabs" ? 0 : 8, // Tabs already keep it away from the edge.
-          marginHorizontal: 12,
-          marginTop: 8,
-        }}
-      >
-        {/* Behind everything, so that all of it lights up. Touches go through to it, except on the buttons. */}
-        <Link asChild href="/player">
-          <Touchable
-            accessibilityLabel={`Open player, ${track.title}`}
-            style={{ borderRadius: RADIUS.medium, inset: 0, position: "absolute" }}
-          />
-        </Link>
-        <View style={{ alignItems: "center", flexDirection: "row", padding: 8, pointerEvents: "box-none" }}>
-          <View style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12, pointerEvents: "none" }}>
-            {/* Screen readers get these from the link. */}
-            <View aria-hidden>
-              <Cover path={`/episodes/${track.id}/cover`} radius="small" size={48} title={track.podcastTitle} url={track.artworkUrl} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text aria-hidden numberOfLines={1} weight="semibold">{track.title}</Text>
-              <PlayerSubtitle color="dim" numberOfLines={1} size={14}>
-                {duration > position ? `${formatDuration(duration - position)} left` : track.podcastTitle}
-              </PlayerSubtitle>
-            </View>
-          </View>
-          <IconButton
-            icon="forward-30"
-            iconSize={28}
-            label={`Skip forward ${SKIP_FORWARD_SECONDS} seconds`}
-            onPress={() => playback.skip(SKIP_FORWARD_SECONDS)}
-          />
-          <IconButton
-            color="accent"
-            icon={playing ? "pause" : "play-arrow"}
-            iconSize={32}
-            label={playing ? "Pause" : "Play"}
-            onPress={playback.toggle}
-          />
-        </View>
-        {/* Away from the edges, where it would look like a thick border. */}
-        <View style={{ marginBottom: 4, marginHorizontal: 8, pointerEvents: "none" }}>
-          <ProgressBar progress={duration > 0 ? position / duration : 0} />
-        </View>
-      </View>
+    <SwipeUp onStart={() => router.navigate("/player")}>
+      <MiniPlayerCard />
     </SwipeUp>
+  );
+}
+
+/** The player also has one of these, which it fades into when it's closed. */
+export function MiniPlayerCard({ isCopy = false }: { isCopy?: boolean }) {
+  const colors = useColors();
+  const navigation = useNavigation();
+  const { duration, playing, position, track } = playback.use((state) => state);
+  if (!track) return null;
+  return (
+    <View
+      style={{
+        backgroundColor: colors.player,
+        borderRadius: RADIUS.medium,
+        boxShadow: colors.edge,
+        marginBottom: navigation === "tabs" ? 0 : 8, // Tabs already keep it away from the edge.
+        marginHorizontal: 12,
+        marginTop: 8,
+      }}
+    >
+      {/* Behind everything, so that all of it lights up. Touches go through to it, except on the buttons. */}
+      <Link asChild href="/player">
+        <Touchable
+          accessibilityLabel={`Open player, ${track.title}`}
+          style={{ borderRadius: RADIUS.medium, inset: 0, position: "absolute" }}
+        />
+      </Link>
+      <View style={{ alignItems: "center", flexDirection: "row", padding: 8, pointerEvents: "box-none" }}>
+        <View style={{ alignItems: "center", flex: 1, flexDirection: "row", gap: 12, pointerEvents: "none" }}>
+          {/* Screen readers get these from the link. */}
+          <View aria-hidden>
+            <Cover
+              fades={!isCopy} // The real one is already showing it.
+              path={`/episodes/${track.id}/cover`}
+              radius="small"
+              size={48}
+              title={track.podcastTitle}
+              url={track.artworkUrl}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text aria-hidden numberOfLines={1} weight="semibold">{track.title}</Text>
+            <PlayerSubtitle color="dim" numberOfLines={1} size={14}>
+              {duration > position ? `${formatDuration(duration - position)} left` : track.podcastTitle}
+            </PlayerSubtitle>
+          </View>
+        </View>
+        <IconButton
+          icon="forward-30"
+          iconSize={28}
+          label={`Skip forward ${SKIP_FORWARD_SECONDS} seconds`}
+          onPress={() => playback.skip(SKIP_FORWARD_SECONDS)}
+        />
+        <IconButton
+          color="accent"
+          icon={playing ? "pause" : "play-arrow"}
+          iconSize={32}
+          label={playing ? "Pause" : "Play"}
+          onPress={playback.toggle}
+        />
+      </View>
+      {/* Away from the edges, where it would look like a thick border. */}
+      <View style={{ marginBottom: 4, marginHorizontal: 8, pointerEvents: "none" }}>
+        <ProgressBar progress={duration > 0 ? position / duration : 0} />
+      </View>
+    </View>
   );
 }

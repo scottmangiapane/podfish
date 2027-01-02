@@ -51,12 +51,11 @@ export default function RootLayout() {
             <Stack.Screen name="(app)" />
             <Stack.Screen
               name="player"
-              options={({ route }) => ({
-                // Swiping up on the mini player moves it instead.
-                animation: route.params && "swiping" in route.params && route.params.swiping ? "none" : "slide_from_bottom",
+              options={{
+                animation: "none", // SwipeDown animates it instead.
                 contentStyle: { backgroundColor: "transparent" }, // Shows the page behind it while it's swiped away.
                 presentation: Platform.OS === "web" ? "card" : "transparentModal",
-              })}
+              }}
             />
           </Stack.Protected>
           <Stack.Protected guard={userId === undefined}>

@@ -8,6 +8,7 @@ import { session } from "@/session";
 import { RADIUS, useColors } from "@/theme";
 
 interface TProps {
+  fades?: boolean; // Whether it fades in once it loads.
   large?: boolean;
   path: string;
   radius?: keyof typeof RADIUS;
@@ -16,7 +17,7 @@ interface TProps {
   url: string;
 }
 
-export default function Cover({ large = false, path, radius = "medium", size, title, url }: TProps) {
+export default function Cover({ fades = true, large = false, path, radius = "medium", size, title, url }: TProps) {
   const colors = useColors();
   session.use((state) => state); // The sources below depend on it.
   const [failed, setFailed] = useState<{ large: boolean; url: string } | null>(null);
@@ -48,7 +49,7 @@ export default function Cover({ large = false, path, radius = "medium", size, ti
           recyclingKey={url}
           source={showLarge ? coverSource(path, url, "large") : small}
           style={{ height: "100%", width: "100%" }}
-          transition={showLarge ? 0 : 150} // Fading from the small one would make it pale for a moment.
+          transition={showLarge || !fades ? 0 : 150} // Fading from the small one would make it pale for a moment.
         />
       ) : (
         <Text aria-hidden color="dim" size={20} weight="bold">{title.charAt(0).toUpperCase()}</Text>

@@ -1,4 +1,3 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,12 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Cover from "@/components/Cover";
 import IconButton from "@/components/IconButton";
 import CoverTint from "@/components/player/CoverTint";
+import { MiniPlayerCard } from "@/components/player/MiniPlayer";
 import PlayControls from "@/components/player/PlayControls";
 import PlayerMenu from "@/components/player/PlayerMenu";
 import PlayerSubtitle from "@/components/player/PlayerSubtitle";
 import Scrubber from "@/components/player/Scrubber";
 import SpeedButton from "@/components/player/SpeedButton";
-import { SwipeDown } from "@/components/player/Swipe";
+import { SwipeDown, useSlideDown } from "@/components/player/Swipe";
 import VolumeControl from "@/components/player/VolumeControl";
 import Text from "@/components/Text";
 import { useLeavePlayer } from "@/hooks/useLeavePlayer";
@@ -31,8 +31,7 @@ export default function Player() {
   const isHidden = useHasPlayBar(); // It has the same controls.
   const { height, width } = useWindowDimensions();
   const leavePlayer = useLeavePlayer();
-  const router = useRouter();
-  const { swiping } = useLocalSearchParams<{ swiping?: string }>(); // Whether the mini player is being swiped up.
+  const slideDown = useSlideDown(leavePlayer);
   const track = playback.use((state) => state.track);
   usePageTitle(track?.title ?? "Now playing");
   const isSideways = width > height && width >= 560 && height < 600;
@@ -60,7 +59,7 @@ export default function Player() {
     </>
   );
   return (
-    <SwipeDown isOpening={swiping !== undefined} onOpen={() => router.setParams({ swiping: undefined })} onSwipe={() => leavePlayer()}>
+    <SwipeDown miniPlayer={<MiniPlayerCard isCopy />} onClosed={() => leavePlayer()}>
       <View style={{ backgroundColor: colors.background, flex: 1 }}>
         <CoverTint track={track}>
           <View
@@ -80,7 +79,7 @@ export default function Player() {
                 icon="keyboard-arrow-down"
                 iconSize={32}
                 label="Close player"
-                onPress={() => leavePlayer()}
+                onPress={() => slideDown()}
               />
               {!isSideways && <Text color="dim" size={14} weight="semibold">Now playing</Text>}
               <View style={{ alignItems: "center", flexDirection: "row", gap: 4 }}>
